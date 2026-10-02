@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.Events;
 
 public class StatSystem : MonoBehaviour
@@ -8,17 +9,25 @@ public class StatSystem : MonoBehaviour
     public float health = 100;
     public float maxHealth = 100;
 
-    [SerializeField] private Animation damageAnimation;
+
+[FormerlySerializedAs("damageAnimation")]
+    [SerializeField]
+    private Animation _damageAnimation;
     public SliderIndicator healthIndicator;
 
-    [SerializeField] private ParticleSystem damageParticles;
+
+[FormerlySerializedAs("damageParticles")]
+    [SerializeField]
+    private ParticleSystem _damageParticles;
 
     public UnityEvent<float> OnHealthChanged;
     public UnityEvent<float> OnDeath;
 
     // Prevent lag from excessive event calls or excessive slider value changes, and allow for smooth animation
-    private float lastDamageTime = 0;
-    [SerializeField] private float damageCooldown = 0.5f;
+    private float _lastDamageTime = 0;
+[FormerlySerializedAs("damageCooldown")]
+    [SerializeField]
+    private float _damageCooldown = 0.5f;
 
     private void Start()
     {
@@ -40,13 +49,13 @@ public class StatSystem : MonoBehaviour
                 healthIndicator.UpdateUI(health, maxHealth);
         }
 
-        if (Time.time - lastDamageTime < damageCooldown)
+        if (Time.time - _lastDamageTime < _damageCooldown)
             return;
-        damageCooldown = Time.time;
+        _damageCooldown = Time.time;
 
-        if (damageAnimation != null)
+        if (_damageAnimation != null)
         {
-            damageAnimation.Play();
+            _damageAnimation.Play();
         }
         if (healthIndicator != null)
             healthIndicator.UpdateUI(health, maxHealth);

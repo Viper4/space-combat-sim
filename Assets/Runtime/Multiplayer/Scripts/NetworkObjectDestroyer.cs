@@ -2,16 +2,25 @@ using System;
 using FishNet;
 using FishNet.Object;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class NetworkObjectDestroyer : NetworkBehaviour
 {
     [Header("Non-Owner")]
-    [SerializeField] private GameObject[] nonOwnerGOsToDestroy;
-    [SerializeField] private Behaviour[] nonOwnerBehaviorsToDestroy;
+[FormerlySerializedAs("nonOwnerGOsToDestroy")]
+    [SerializeField]
+    private GameObject[] _nonOwnerGOsToDestroy;
+[FormerlySerializedAs("nonOwnerBehaviorsToDestroy")]
+    [SerializeField]
+    private Behaviour[] _nonOwnerBehaviorsToDestroy;
 
     [Header("Non-Server")]
-    [SerializeField] private GameObject[] nonServerGOsToDestroy;
-    [SerializeField] private Behaviour[] nonServerBehaviorsToDestroy;
+[FormerlySerializedAs("nonServerGOsToDestroy")]
+    [SerializeField]
+    private GameObject[] _nonServerGOsToDestroy;
+[FormerlySerializedAs("nonServerBehaviorsToDestroy")]
+    [SerializeField]
+    private Behaviour[] _nonServerBehaviorsToDestroy;
 
     public override void OnStartNetwork()
     {
@@ -29,48 +38,48 @@ public class NetworkObjectDestroyer : NetworkBehaviour
     {
         Debug.Log(GameLog.ObjectLog(this, $"Hid critical objects on {name}"));
         // Keep everything disabled for safety until client starts
-        for(int i = 0; i < nonOwnerGOsToDestroy.Length; i++)
+        for(int i = 0; i < _nonOwnerGOsToDestroy.Length; i++)
         {
-            nonOwnerGOsToDestroy[i].SetActive(false);
+            _nonOwnerGOsToDestroy[i].SetActive(false);
         }
-        for(int i = 0; i < nonOwnerBehaviorsToDestroy.Length; i++)
+        for(int i = 0; i < _nonOwnerBehaviorsToDestroy.Length; i++)
         {
-            nonOwnerBehaviorsToDestroy[i].enabled = false;
+            _nonOwnerBehaviorsToDestroy[i].enabled = false;
         }
 
-        for(int i = 0; i < nonServerGOsToDestroy.Length; i++)
+        for(int i = 0; i < _nonServerGOsToDestroy.Length; i++)
         {
-            nonServerGOsToDestroy[i].SetActive(false);
+            _nonServerGOsToDestroy[i].SetActive(false);
         }
-        for(int i = 0; i < nonServerBehaviorsToDestroy.Length; i++)
+        for(int i = 0; i < _nonServerBehaviorsToDestroy.Length; i++)
         {
-            nonServerBehaviorsToDestroy[i].enabled = false;
+            _nonServerBehaviorsToDestroy[i].enabled = false;
         }
     }
 
     private void ShowOwnerObjects()
     {
         Debug.Log(GameLog.ObjectLog(this, $"Showing Owner objects on {name}."));
-        for(int i = 0; i < nonOwnerGOsToDestroy.Length; i++)
+        for(int i = 0; i < _nonOwnerGOsToDestroy.Length; i++)
         {
-            nonOwnerGOsToDestroy[i].SetActive(true);
+            _nonOwnerGOsToDestroy[i].SetActive(true);
         }
-        for(int i = 0; i < nonOwnerBehaviorsToDestroy.Length; i++)
+        for(int i = 0; i < _nonOwnerBehaviorsToDestroy.Length; i++)
         {
-            nonOwnerBehaviorsToDestroy[i].enabled = true;
+            _nonOwnerBehaviorsToDestroy[i].enabled = true;
         }
     }
 
     private void ShowServerObjects()
     {
         Debug.Log(GameLog.ObjectLog(this, $"Showing Server objects on {name}."));
-        for(int i = 0; i < nonServerGOsToDestroy.Length; i++)
+        for(int i = 0; i < _nonServerGOsToDestroy.Length; i++)
         {
-            nonServerGOsToDestroy[i].SetActive(true);
+            _nonServerGOsToDestroy[i].SetActive(true);
         }
-        for(int i = 0; i < nonServerBehaviorsToDestroy.Length; i++)
+        for(int i = 0; i < _nonServerBehaviorsToDestroy.Length; i++)
         {
-            nonServerBehaviorsToDestroy[i].enabled = true;
+            _nonServerBehaviorsToDestroy[i].enabled = true;
         }
     }
 
@@ -86,13 +95,13 @@ public class NetworkObjectDestroyer : NetworkBehaviour
         if (!IsOwner)
         {
             Debug.Log(GameLog.ObjectLog(this, $"Destroying non-owner objects for {name}."));
-            for(int i = 0; i < nonOwnerGOsToDestroy.Length; i++)
+            for(int i = 0; i < _nonOwnerGOsToDestroy.Length; i++)
             {
-                Destroy(nonOwnerGOsToDestroy[i]);
+                Destroy(_nonOwnerGOsToDestroy[i]);
             }
-            for(int i = 0; i < nonOwnerBehaviorsToDestroy.Length; i++)
+            for(int i = 0; i < _nonOwnerBehaviorsToDestroy.Length; i++)
             {
-                Destroy(nonOwnerBehaviorsToDestroy[i]);
+                Destroy(_nonOwnerBehaviorsToDestroy[i]);
             }
         }
         else
@@ -103,13 +112,13 @@ public class NetworkObjectDestroyer : NetworkBehaviour
         if (!IsServerInitialized)
         {
             Debug.Log(GameLog.ObjectLog(this, $"Destroying non-server objects for {name}."));
-            for(int i = 0; i < nonServerGOsToDestroy.Length; i++)
+            for(int i = 0; i < _nonServerGOsToDestroy.Length; i++)
             {
-                Destroy(nonServerGOsToDestroy[i]);
+                Destroy(_nonServerGOsToDestroy[i]);
             }
-            for(int i = 0; i < nonServerBehaviorsToDestroy.Length; i++)
+            for(int i = 0; i < _nonServerBehaviorsToDestroy.Length; i++)
             {
-                Destroy(nonServerBehaviorsToDestroy[i]);
+                Destroy(_nonServerBehaviorsToDestroy[i]);
             }
         }
         else

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using SpaceStuff;
 using FishNet.Object;
 using FishNet.Connection;
@@ -7,23 +8,35 @@ using FishNet.Serializing;
 [RequireComponent(typeof(ScaledRigidbody))]
 public class RadarTarget : NetworkBehaviour
 {
-    private uint id;
+    private uint _id;
 
-    [HideInInspector] public ScaledRigidbody scaledRigidbody { get; private set; }
-    [Header("RadarTarget")] public string team;
+    [HideInInspector]
+    public ScaledRigidbody scaledRigidbody { get; private set; }
+    [Header("RadarTarget")]
+    public string team;
     public Radar attachedRadar;
     public bool alertWhenTargeting = true;
-    [Range(0f, 1f), Tooltip("Percentage of this target's effective radar radius that is reduced by.")]
+    [Range(0f, 1f)]
+    [Tooltip("Percentage of this target's effective radar radius that is reduced by.")]
     public float stealthReduction = 0f;
-    [SerializeField, Tooltip("Target pings radars for passive listening with this trigger.")] private ScaledCollider emissionTrigger;
+[FormerlySerializedAs("emissionTrigger")]
+    [SerializeField]
+    [Tooltip("Target pings radars for passive listening with this trigger.")]
+    private ScaledCollider _emissionTrigger;
 
     // Assuming only one player with one rader and HUD
-    [HideInInspector] public int radarIndex = -1;
-    [HideInInspector] public bool passivelyDetected;
-    [HideInInspector] public bool activelyDetected;
-    [HideInInspector] public int collidersInActiveRadar = 0;
-    [HideInInspector] public RadarIcon radarIcon;
-    [HideInInspector] public int turretsTargeting;
+    [HideInInspector]
+    public int radarIndex = -1;
+    [HideInInspector]
+    public bool passivelyDetected;
+    [HideInInspector]
+    public bool activelyDetected;
+    [HideInInspector]
+    public int collidersInActiveRadar = 0;
+    [HideInInspector]
+    public RadarIcon radarIcon;
+    [HideInInspector]
+    public int turretsTargeting;
 
     public bool useScaleForBounds;
     /// <summary>
@@ -31,8 +44,8 @@ public class RadarTarget : NetworkBehaviour
     /// </summary>
     public Renderer[] boundsRenderers;
 
-    private bool IsOwnerOrOffline => NetworkObject == null || IsOffline || IsOwner;
-    private bool IsServerOrOffline => NetworkObject == null || IsOffline || IsServerInitialized;
+    private bool _IsOwnerOrOffline => NetworkObject == null || IsOffline || IsOwner;
+    private bool _IsServerOrOffline => NetworkObject == null || IsOffline || IsServerInitialized;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
@@ -46,7 +59,7 @@ public class RadarTarget : NetworkBehaviour
             boundsRenderers = scaledRigidbody.scaledTransform.CloneTrackedRenderers();
         }
 
-        id = RadarRegistry.Register(this);
+        _id = RadarRegistry.Register(this);
     }
 
     public override void WritePayload(NetworkConnection connection, Writer writer)
@@ -68,12 +81,12 @@ public class RadarTarget : NetworkBehaviour
             scaledRigidbody.OnScaledTriggerEnter -= OnScaledTriggerEnter;
             scaledRigidbody.OnScaledTriggerExit -= OnScaledTriggerExit;
         }
-        RadarRegistry.Unregister(id);
+        RadarRegistry.Unregister(_id);
     }
 
     private void OnScaledTriggerEnter(ScaledCollider source, ScaledCollider other)
     {
-        if (!IsServerOrOffline || emissionTrigger == null || source.id != emissionTrigger.id || other.isTrigger)
+        if (!_IsServerOrOffline || _emissionTrigger == null || source.id != _emissionTrigger.id || other.isTrigger)
             return;
         if (other.scaledRigidbody.TryGetComponent<Radar>(out var otherRadar))
         {
@@ -90,7 +103,7 @@ public class RadarTarget : NetworkBehaviour
 
     private void OnScaledTriggerExit(ScaledCollider source, ScaledCollider other)
     {
-        if (!IsServerOrOffline || emissionTrigger == null || source.id != emissionTrigger.id || other.isTrigger)
+        if (!_IsServerOrOffline || _emissionTrigger == null || source.id != _emissionTrigger.id || other.isTrigger)
             return;
         if (other.scaledRigidbody.TryGetComponent<Radar>(out var otherRadar))
         {
@@ -107,7 +120,7 @@ public class RadarTarget : NetworkBehaviour
 
     public uint GetID()
     {
-        return id;
+        return _id;
     }
 
     /// <summary>
@@ -122,20 +135,20 @@ public class RadarTarget : NetworkBehaviour
 
     public void SetEmissionActive(bool value)
     {
-        if (emissionTrigger.enabled != value)
-            emissionTrigger.enabled = value;
+        if (_emissionTrigger.enabled != value)
+            _emissionTrigger.enabled = value;
     }
 
     public void SetEmissionTriggerRadius(double newRadius)
     {
-        if (emissionTrigger != null)
-            emissionTrigger.SetRadius(newRadius);
+        if (_emissionTrigger != null)
+            _emissionTrigger.SetRadius(newRadius);
     }
 
     public double GetEmissionTriggerRadius()
     {
-        if (!emissionTrigger.enabled)
+        if (!_emissionTrigger.enabled)
             return -1.0;
-        return emissionTrigger.GetRadius();
+        return _emissionTrigger.GetRadius();
     }
 }

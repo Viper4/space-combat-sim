@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class TransformChange : MonoBehaviour
 {
@@ -9,11 +10,16 @@ public class TransformChange : MonoBehaviour
     public event TransformChangeEvent OnPositionChange;
     public event TransformChangeEvent OnRotationChange;
 
-    [SerializeField] private bool trackPosition;
-    [SerializeField] private bool trackRotation;
 
-    private Vector3 lastPosition;
-    private Quaternion lastRotation;
+[FormerlySerializedAs("trackPosition")]
+    [SerializeField]
+    private bool _trackPosition;
+[FormerlySerializedAs("trackRotation")]
+    [SerializeField]
+    private bool _trackRotation;
+
+    private Vector3 _lastPosition;
+    private Quaternion _lastRotation;
 
     public virtual void TransformChanged()
     {
@@ -32,26 +38,26 @@ public class TransformChange : MonoBehaviour
 
     private void Start()
     {
-        lastPosition = transform.position;
-        lastRotation = transform.rotation;
+        _lastPosition = transform.position;
+        _lastRotation = transform.rotation;
     }
 
     private void FixedUpdate()
     {
-        bool differentPosition = trackPosition && (transform.position - lastPosition).sqrMagnitude > 0.001f;
-        bool differentRotation = trackRotation && transform.rotation != lastRotation;
+        bool differentPosition = _trackPosition && (transform.position - _lastPosition).sqrMagnitude > 0.001f;
+        bool differentRotation = _trackRotation && transform.rotation != _lastRotation;
         if(differentPosition || differentRotation)
         {
             TransformChanged();
         }
         if(differentPosition)
         {
-            lastPosition = transform.position;
+            _lastPosition = transform.position;
             PositionChanged();
         }
         if(differentRotation)
         {
-            lastRotation = transform.rotation;
+            _lastRotation = transform.rotation;
             RotationChanged();
         }
     }

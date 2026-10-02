@@ -1,17 +1,17 @@
 public class PIDController
 {
-    private float kP;
-    private float kI;
-    private float kD;
+    private float _kP;
+    private float _kI;
+    private float _kD;
 
-    private float integral;
-    private float previousError;
+    private float _integral;
+    private float _previousError;
 
     public PIDController(float p, float i, float d)
     {
-        kP = p;
-        kI = i;
-        kD = d;
+        _kP = p;
+        _kI = i;
+        _kD = d;
     }
 
     public float GetOutput(float error, float deltaTime)
@@ -19,13 +19,13 @@ public class PIDController
         if (deltaTime <= 0f)
             return 0f;
 
-        integral += error * deltaTime;
+        _integral += error * deltaTime;
 
-        float derivative = (error - previousError) / deltaTime;
+        float derivative = (error - _previousError) / deltaTime;
 
-        previousError = error;
+        _previousError = error;
 
-        return kP * error + kI * integral + kD * derivative;
+        return _kP * error + _kI * _integral + _kD * derivative;
     }
 
     public float GetOutput(float error, float measuredRate, float deltaTime)
@@ -33,14 +33,14 @@ public class PIDController
         if (deltaTime <= 0f)
             return 0f;
 
-        integral += error * deltaTime;
+        _integral += error * deltaTime;
 
-        return kP * error + kI * integral - kD * measuredRate;
+        return _kP * error + _kI * _integral - _kD * measuredRate;
     }
 
     public void Reset()
     {
-        integral = 0;
-        previousError = 0;
+        _integral = 0;
+        _previousError = 0;
     }
 }

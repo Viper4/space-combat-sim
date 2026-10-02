@@ -1,15 +1,19 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class Fader : MonoBehaviour
 {
     public static Fader instance;
 
-    [SerializeField] private Image fadeImage;
+
+[FormerlySerializedAs("fadeImage")]
+    [SerializeField]
+    private Image _fadeImage;
     public bool isFading = false;
-    private Coroutine fadeCoroutine;
+    private Coroutine _fadeCoroutine;
 
     private void Start()
     {
@@ -26,9 +30,9 @@ public class Fader : MonoBehaviour
 
     public void StartFade(float startAlpha, float endAlpha, float duration)
     {
-        if (fadeCoroutine != null)
-            StopCoroutine(fadeCoroutine);
-        fadeCoroutine = StartCoroutine(Fade(startAlpha, endAlpha, duration));
+        if (_fadeCoroutine != null)
+            StopCoroutine(_fadeCoroutine);
+        _fadeCoroutine = StartCoroutine(Fade(startAlpha, endAlpha, duration));
     }
 
     private IEnumerator Fade(float startAlpha, float endAlpha, float duration)
@@ -37,11 +41,11 @@ public class Fader : MonoBehaviour
         float timer = 0;
         while (timer < duration)
         {
-            fadeImage.color = new Color(fadeImage.color.r, fadeImage.color.g, fadeImage.color.b, Mathf.Lerp(startAlpha, endAlpha, timer / duration));
+            _fadeImage.color = new Color(_fadeImage.color.r, _fadeImage.color.g, _fadeImage.color.b, Mathf.Lerp(startAlpha, endAlpha, timer / duration));
             timer += Time.deltaTime;
             yield return new WaitForEndOfFrame();
         }
-        fadeImage.color = new Color(fadeImage.color.r, fadeImage.color.g, fadeImage.color.b, endAlpha);
+        _fadeImage.color = new Color(_fadeImage.color.r, _fadeImage.color.g, _fadeImage.color.b, endAlpha);
 
         isFading = false;
     }

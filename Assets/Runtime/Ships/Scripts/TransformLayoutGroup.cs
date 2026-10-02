@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [ExecuteAlways]
 public class TransformLayoutGroup : MonoBehaviour
@@ -16,7 +17,9 @@ public class TransformLayoutGroup : MonoBehaviour
         BottomRight
     }
 
-    [SerializeField] private StartPoint startPoint = StartPoint.Center;
+[FormerlySerializedAs("startPoint")]
+    [SerializeField]
+    private StartPoint _startPoint = StartPoint.Center;
 
     private enum LayoutAxis
     {
@@ -25,10 +28,17 @@ public class TransformLayoutGroup : MonoBehaviour
         Z
     }
 
-    [SerializeField] private LayoutAxis layoutAxis = LayoutAxis.X;
-    [SerializeField] private float spacing = 0.5f;
+[FormerlySerializedAs("layoutAxis")]
+    [SerializeField]
+    private LayoutAxis _layoutAxis = LayoutAxis.X;
+[FormerlySerializedAs("spacing")]
+    [SerializeField]
+    private float _spacing = 0.5f;
 
-    [SerializeField] private Transform label;
+
+[FormerlySerializedAs("label")]
+    [SerializeField]
+    private Transform _label;
 
     private void OnValidate()
     {
@@ -43,9 +53,9 @@ public class TransformLayoutGroup : MonoBehaviour
         if (childCount == 0)
             return;
 
-        float totalLength = (childCount - 1) * spacing;
+        float totalLength = (childCount - 1) * _spacing;
 
-        float startOffset = startPoint switch
+        float startOffset = _startPoint switch
         {
             StartPoint.Center => -totalLength * 0.5f,
 
@@ -69,9 +79,9 @@ public class TransformLayoutGroup : MonoBehaviour
             Transform child = transform.GetChild(i);
             Vector3 localPos = Vector3.zero;
 
-            float offset = startOffset + i * spacing;
+            float offset = startOffset + i * _spacing;
 
-            switch (layoutAxis)
+            switch (_layoutAxis)
             {
                 case LayoutAxis.X:
                     localPos.x = offset;
@@ -96,9 +106,9 @@ public class TransformLayoutGroup : MonoBehaviour
             }
         }
 
-        if (label != null)
+        if (_label != null)
         {
-            label.localPosition = midpoint;
+            _label.localPosition = midpoint;
         }
     }
 }

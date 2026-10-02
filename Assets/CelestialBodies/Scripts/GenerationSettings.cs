@@ -15,8 +15,11 @@ public class GenerationSettings : ScriptableObject
         BlackHole
     }
     public BodyType bodyType;
-    [ConditionalHide("bodyType", 0)] public Vector3[] scaleRange = new Vector3[2];
-    [ConditionalHide("bodyType", 0), Tooltip("In kg/m^3")] public Vector2 densityRange;
+    [ConditionalHide("bodyType", 0)]
+    public Vector3[] scaleRange = new Vector3[2];
+    [ConditionalHide("bodyType", 0)]
+    [Tooltip("In kg/m^3")]
+    public Vector2 densityRange;
 
     public enum StarType
     {
@@ -63,10 +66,13 @@ public class GenerationSettings : ScriptableObject
         public float maxTemperature;
         [Tooltip("If false, radius is computed from mass-luminosity + Stefan-Boltzmann (main sequence). If true, radius is sampled from min/maxRadius.")]
         public bool setRadius;
-        [ConditionalHide("setRadius"), Tooltip("Min radius in solar radii")]
+        [ConditionalHide("setRadius")]
+        [Tooltip("Min radius in solar radii")]
         public float minRadius;
-        [ConditionalHide("setRadius"), Tooltip("Max radius in solar radii")]
+        [ConditionalHide("setRadius")]
+        [Tooltip("Max radius in solar radii")]
         public float maxRadius;
     }
-    [ConditionalHide("bodyType", 1)] public StarTypeRule[] starDistributions;
+    [ConditionalHide("bodyType", 1)]
+    public StarTypeRule[] starDistributions;
 }

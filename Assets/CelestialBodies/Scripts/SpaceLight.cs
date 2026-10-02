@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using SpaceStuff;
 using System;
 
@@ -8,29 +9,44 @@ using System;
 public class SpaceLight : MonoBehaviour
 {
     public ScaledTransform scaledTransform {get; private set;}
-    private ScaledRigidbody scaledRigidbody;
-    private Material materialClone;
+    private ScaledRigidbody _scaledRigidbody;
+    private Material _materialClone;
 
-    [SerializeField] private Light worldLight;
-    [SerializeField] private float intensityMultiplier = 2f;
-    [SerializeField] private Gradient temperatureGradient;
-    [SerializeField] private float gradientMinTemperature = 1000f;
-    [SerializeField] private float gradientMaxTemperature = 20000f;
-    [SerializeField] private float cellTemperatureOffset = 1000f;
-    [SerializeField] private bool relativisticEffects;
+
+[FormerlySerializedAs("worldLight")]
+    [SerializeField]
+    private Light _worldLight;
+[FormerlySerializedAs("intensityMultiplier")]
+    [SerializeField]
+    private float _intensityMultiplier = 2f;
+[FormerlySerializedAs("temperatureGradient")]
+    [SerializeField]
+    private Gradient _temperatureGradient;
+[FormerlySerializedAs("gradientMinTemperature")]
+    [SerializeField]
+    private float _gradientMinTemperature = 1000f;
+[FormerlySerializedAs("gradientMaxTemperature")]
+    [SerializeField]
+    private float _gradientMaxTemperature = 20000f;
+[FormerlySerializedAs("cellTemperatureOffset")]
+    [SerializeField]
+    private float _cellTemperatureOffset = 1000f;
+[FormerlySerializedAs("relativisticEffects")]
+    [SerializeField]
+    private bool _relativisticEffects;
 
     public float intensity;
     public float temperature;
     public Color baseColor {get; private set;}
-    private Color cellColor;
-    private double radius;
-    private double luminosity;
-    private bool initialized = false;
-    private float redStd;
-    private float greenStd;
-    private float blueStd;
-    private float violetStd;
-    private float beamingFactor;
+    private Color _cellColor;
+    private double _radius;
+    private double _luminosity;
+    private bool _initialized = false;
+    private float _redStd;
+    private float _greenStd;
+    private float _blueStd;
+    private float _violetStd;
+    private float _beamingFactor;
 
     private void Awake()
     {
@@ -39,19 +55,19 @@ public class SpaceLight : MonoBehaviour
 
     public void Init()
     {
-        if (initialized)
+        if (_initialized)
             return;
-        initialized = true;
+        _initialized = true;
         scaledTransform = GetComponent<ScaledTransform>();
-        TryGetComponent(out scaledRigidbody);
-        materialClone = GetComponent<MeshRenderer>().material;
-        if (relativisticEffects)
+        TryGetComponent(out _scaledRigidbody);
+        _materialClone = GetComponent<MeshRenderer>().material;
+        if (_relativisticEffects)
         {
-            redStd = materialClone.GetFloat("_RedStd");
-            greenStd = materialClone.GetFloat("_GreenStd");
-            blueStd = materialClone.GetFloat("_BlueStd");
-            violetStd = materialClone.GetFloat("_VioletStd");
-            beamingFactor = materialClone.GetFloat("_BeamingFactor");
+            _redStd = _materialClone.GetFloat("_RedStd");
+            _greenStd = _materialClone.GetFloat("_GreenStd");
+            _blueStd = _materialClone.GetFloat("_BlueStd");
+            _violetStd = _materialClone.GetFloat("_VioletStd");
+            _beamingFactor = _materialClone.GetFloat("_BeamingFactor");
         }
     }
 
@@ -59,29 +75,29 @@ public class SpaceLight : MonoBehaviour
     {
         Init();
         this.temperature = temperature;
-        float clampedTemp = Mathf.Clamp(temperature, gradientMinTemperature, gradientMaxTemperature);
-        float t = Mathf.InverseLerp(gradientMinTemperature, gradientMaxTemperature, clampedTemp);
-        baseColor = temperatureGradient.Evaluate(t) * tint;
-        float cellTemperature = Mathf.Clamp(cellTemperatureOffset + temperature, gradientMinTemperature, gradientMaxTemperature);
-        cellColor = temperatureGradient.Evaluate(Mathf.InverseLerp(gradientMinTemperature, gradientMaxTemperature, cellTemperature));
-        worldLight.color = baseColor;
-        radius = Math.Max(Math.Max(scaledTransform.realScale.x, scaledTransform.realScale.y), scaledTransform.realScale.z);
-        luminosity = 4.0 * Math.PI * radius * radius * SpaceMath.stefanBoltzmann * temperature * temperature * temperature * temperature;
+        float clampedTemp = Mathf.Clamp(temperature, _gradientMinTemperature, _gradientMaxTemperature);
+        float t = Mathf.InverseLerp(_gradientMinTemperature, _gradientMaxTemperature, clampedTemp);
+        baseColor = _temperatureGradient.Evaluate(t) * tint;
+        float cellTemperature = Mathf.Clamp(_cellTemperatureOffset + temperature, _gradientMinTemperature, _gradientMaxTemperature);
+        _cellColor = _temperatureGradient.Evaluate(Mathf.InverseLerp(_gradientMinTemperature, _gradientMaxTemperature, cellTemperature));
+        _worldLight.color = baseColor;
+        _radius = Math.Max(Math.Max(scaledTransform.realScale.x, scaledTransform.realScale.y), scaledTransform.realScale.z);
+        _luminosity = 4.0 * Math.PI * _radius * _radius * SpaceMath.stefanBoltzmann * temperature * temperature * temperature * temperature;
 
-        radius = Math.Max(Math.Max(scaledTransform.realScale.x, scaledTransform.realScale.y), scaledTransform.realScale.z);
+        _radius = Math.Max(Math.Max(scaledTransform.realScale.x, scaledTransform.realScale.y), scaledTransform.realScale.z);
 
-        double relativeLuminosity = Math.Pow(radius, 2.0) * Math.Pow(temperature / 5778.0, 4.0);
+        double relativeLuminosity = Math.Pow(_radius, 2.0) * Math.Pow(temperature / 5778.0, 4.0);
 
-        float colorIntensity = (float)Math.Log10(relativeLuminosity + 1.0) * intensityMultiplier;
+        float colorIntensity = (float)Math.Log10(relativeLuminosity + 1.0) * _intensityMultiplier;
 
-        materialClone.SetColor("_BaseColor", baseColor * colorIntensity);
-        materialClone.SetColor("_CellColor", cellColor * colorIntensity);
+        _materialClone.SetColor("_BaseColor", baseColor * colorIntensity);
+        _materialClone.SetColor("_CellColor", _cellColor * colorIntensity);
         UpdateLight();
     }
 
     private void OnDestroy()
     {
-        Destroy(materialClone);
+        Destroy(_materialClone);
     }
 
     private void FixedUpdate()
@@ -99,29 +115,29 @@ public class SpaceLight : MonoBehaviour
         Vector3 direction = delta.normalized.ToVector3();
         if (direction.sqrMagnitude > 0.0001)
         {
-            worldLight.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+            _worldLight.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
         }
 
         // Inverse square law of light: f = L / (4piD^2)
         double sqrDistance = delta.sqrMagnitude;
-        double irradiance = luminosity / (4 * Math.PI * sqrDistance);
+        double irradiance = _luminosity / (4 * Math.PI * sqrDistance);
         intensity = (float)Math.Log10(irradiance + 1);
         if (intensity < float.Epsilon)
         {
-            if (worldLight.enabled)
-                worldLight.enabled = false;
+            if (_worldLight.enabled)
+                _worldLight.enabled = false;
         }
         else
         {
-            if (!worldLight.enabled)
-                worldLight.enabled = true;
-            worldLight.intensity = intensity;
+            if (!_worldLight.enabled)
+                _worldLight.enabled = true;
+            _worldLight.intensity = intensity;
         }
-        if (relativisticEffects)
+        if (_relativisticEffects)
         {
-            Vector3d relativeVelocity = scaledRigidbody.velocity - FloatingWorldOrigin.Instance.scaledRigidbody.velocity;
+            Vector3d relativeVelocity = _scaledRigidbody.velocity - FloatingWorldOrigin.Instance.scaledRigidbody.velocity;
             Vector3d toStar = FloatingWorldOrigin.Instance.scaledTransform.realPosition - scaledTransform.realPosition;
-            worldLight.color = GetDopplerColor(baseColor, relativeVelocity, toStar.normalized);
+            _worldLight.color = GetDopplerColor(baseColor, relativeVelocity, toStar.normalized);
         }
     }
 
@@ -161,7 +177,7 @@ public class SpaceLight : MonoBehaviour
 
         double relativeSpeedSquared = relativeVelocity.sqrMagnitude;
 
-        double relativeBetaSquared = Math.Min(relativeSpeedSquared / (ScaledSpacePhysics.speedOfLight * ScaledSpacePhysics.speedOfLight), 1.0 - 1e-6);
+        double relativeBetaSquared = Math.Min(relativeSpeedSquared / (ScaledSpacePhysics.SpeedOfLight * ScaledSpacePhysics.SpeedOfLight), 1.0 - 1e-6);
 
         double relativeBeta = Math.Sqrt(relativeBetaSquared);
         double relativeSpeed = Math.Sqrt(relativeSpeedSquared);
@@ -177,7 +193,7 @@ public class SpaceLight : MonoBehaviour
 
         float brightness = Mathf.Pow(
             (float)(1.0 / invDopplerFactor),
-            beamingFactor);
+            _beamingFactor);
 
         Vector3 rgb = new Vector3(
             Mathf.Max(color.r, 0f),
@@ -195,23 +211,23 @@ public class SpaceLight : MonoBehaviour
         float visibility = Mathf.Max(visR, Mathf.Max(visG, visB));
 
         float r =
-            Gaussian(shiftedR, RED_WAVELENGTH, redStd) * rgb.x +
-            Gaussian(shiftedG, RED_WAVELENGTH, redStd) * rgb.y +
-            Gaussian(shiftedB, RED_WAVELENGTH, redStd) * rgb.z;
+            Gaussian(shiftedR, RED_WAVELENGTH, _redStd) * rgb.x +
+            Gaussian(shiftedG, RED_WAVELENGTH, _redStd) * rgb.y +
+            Gaussian(shiftedB, RED_WAVELENGTH, _redStd) * rgb.z;
 
         float g =
-            Gaussian(shiftedR, GREEN_WAVELENGTH, greenStd) * rgb.x +
-            Gaussian(shiftedG, GREEN_WAVELENGTH, greenStd) * rgb.y +
-            Gaussian(shiftedB, GREEN_WAVELENGTH, greenStd) * rgb.z;
+            Gaussian(shiftedR, GREEN_WAVELENGTH, _greenStd) * rgb.x +
+            Gaussian(shiftedG, GREEN_WAVELENGTH, _greenStd) * rgb.y +
+            Gaussian(shiftedB, GREEN_WAVELENGTH, _greenStd) * rgb.z;
 
         float b =
-            Gaussian(shiftedR, BLUE_WAVELENGTH, blueStd) * rgb.x +
-            Gaussian(shiftedG, BLUE_WAVELENGTH, blueStd) * rgb.y +
-            Gaussian(shiftedB, BLUE_WAVELENGTH, blueStd) * rgb.z;
+            Gaussian(shiftedR, BLUE_WAVELENGTH, _blueStd) * rgb.x +
+            Gaussian(shiftedG, BLUE_WAVELENGTH, _blueStd) * rgb.y +
+            Gaussian(shiftedB, BLUE_WAVELENGTH, _blueStd) * rgb.z;
 
         // Violet contribution.
         float violet =
-            Gaussian(shiftedR, VIOLET_WAVELENGTH, violetStd) * rgb.x;
+            Gaussian(shiftedR, VIOLET_WAVELENGTH, _violetStd) * rgb.x;
 
         r += violet * 0.2f;
         b += violet * 1.0f;

@@ -3,53 +3,53 @@ using UnityEngine;
 
 public class TerrainChunk
 {
-    private TerrainChunk[] children;
-    private ShapeGenerator shapeGenerator;
-    private Vector3 localPosition;
-    private float width;
-    private int maxLOD;
-    private int detailLevel;
-    private int filterResolution;
-    private int colliderResolution;
-    private Vector3 localUp;
-    private Vector3 localRight;
-    private Vector3 localForward;
-    private TerrainChunkObject chunkObject;
-    private Vector3[] vertices;
+    private TerrainChunk[] _children;
+    private ShapeGenerator _shapeGenerator;
+    private Vector3 _localPosition;
+    private float _width;
+    private int _maxLOD;
+    private int _detailLevel;
+    private int _filterResolution;
+    private int _colliderResolution;
+    private Vector3 _localUp;
+    private Vector3 _localRight;
+    private Vector3 _localForward;
+    private TerrainChunkObject _chunkObject;
+    private Vector3[] _vertices;
 
-    public TerrainChunk(ShapeGenerator shapeGenerator, ShapeSettings settings, Vector3 localUp, int row, int col, int rootLOD)
+    public TerrainChunk(ShapeGenerator _shapeGenerator, ShapeSettings settings, Vector3 _localUp, int row, int col, int rootLOD)
     {
-        this.shapeGenerator = shapeGenerator;
-        filterResolution = settings.meshFilterResolution;
-        colliderResolution = settings.meshColliderResolution;
-        width = 1f / rootLOD;
-        maxLOD = settings.levelOfDetail;
-        detailLevel = 0;
-        this.localUp = localUp;
-        localRight = new Vector3(localUp.y, localUp.z, localUp.x);
-        localForward = Vector3.Cross(localUp, localRight);
-        localPosition = localUp + (((2f * row + 1f) / rootLOD) - 1f) * localRight + (((2f * col + 1f) / rootLOD) - 1f) * localForward;
-        localRight /= rootLOD;
-        localForward /= rootLOD;
+        this._shapeGenerator = _shapeGenerator;
+        _filterResolution = settings.meshFilterResolution;
+        _colliderResolution = settings.meshColliderResolution;
+        _width = 1f / rootLOD;
+        _maxLOD = settings.levelOfDetail;
+        _detailLevel = 0;
+        this._localUp = _localUp;
+        _localRight = new Vector3(_localUp.y, _localUp.z, _localUp.x);
+        _localForward = Vector3.Cross(_localUp, _localRight);
+        _localPosition = _localUp + (((2f * row + 1f) / rootLOD) - 1f) * _localRight + (((2f * col + 1f) / rootLOD) - 1f) * _localForward;
+        _localRight /= rootLOD;
+        _localForward /= rootLOD;
     }
 
-    public TerrainChunk(ShapeGenerator shapeGenerator, Vector3 localPosition, float width, int filterResolution, int colliderResolution, int maxLOD, int detailLevel, Vector3 localUp, Vector3 localRight, Vector3 localForward)
+    public TerrainChunk(ShapeGenerator _shapeGenerator, Vector3 _localPosition, float _width, int _filterResolution, int _colliderResolution, int _maxLOD, int _detailLevel, Vector3 _localUp, Vector3 _localRight, Vector3 _localForward)
     {
-        this.shapeGenerator = shapeGenerator;
-        this.localPosition = localPosition;
-        this.width = width;
-        this.filterResolution = filterResolution;
-        this.colliderResolution = colliderResolution;
-        this.maxLOD = maxLOD;
-        this.detailLevel = detailLevel;
-        this.localUp = localUp;
-        this.localRight = localRight;
-        this.localForward = localForward;
+        this._shapeGenerator = _shapeGenerator;
+        this._localPosition = _localPosition;
+        this._width = _width;
+        this._filterResolution = _filterResolution;
+        this._colliderResolution = _colliderResolution;
+        this._maxLOD = _maxLOD;
+        this._detailLevel = _detailLevel;
+        this._localUp = _localUp;
+        this._localRight = _localRight;
+        this._localForward = _localForward;
     }
 
     private Vector3 GetPointOnCubeSphere(Vector2 percent)
     {
-        /*Vector3 pointOnUnitCube = localPosition + (2 * (percent.x - 0.5f) * localRight + 2 * (percent.y - 0.5f) * localForward);
+        /*Vector3 pointOnUnitCube = _localPosition + (2 * (percent.x - 0.5f) * _localRight + 2 * (percent.y - 0.5f) * _localForward);
         float x2 = pointOnUnitCube.x * pointOnUnitCube.x;
         float y2 = pointOnUnitCube.y * pointOnUnitCube.y;
         float z2 = pointOnUnitCube.z * pointOnUnitCube.z;
@@ -59,36 +59,36 @@ public class TerrainChunk
         pointOnUnitSphere.z = pointOnUnitCube.z * Mathf.Sqrt(1f - x2 / 2f - y2 / 2f + x2 * y2 / 3f);
         return pointOnUnitSphere;*/
 
-        Vector3 pointOnUnitCube = localPosition + (2f * (percent.x - 0.5f) * localRight + 2f * (percent.y - 0.5f) * localForward);
+        Vector3 pointOnUnitCube = _localPosition + (2f * (percent.x - 0.5f) * _localRight + 2f * (percent.y - 0.5f) * _localForward);
         return pointOnUnitCube.normalized;
     }
 
     public void ConstructMesh()
     {
-        if (chunkObject == null)
+        if (_chunkObject == null)
             return;
-        Mesh filterMesh = chunkObject.meshFilter.sharedMesh; // Cant get shared mesh outside main thread
-        vertices = new Vector3[filterResolution * filterResolution]; // resolution vertices on each side of the mesh
-        int[] triangles = new int[(filterResolution - 1) * (filterResolution - 1) * 6]; // 2 triangles per square so (resolution - 1)^2 faces * 2 tris * 3 vertices per tri
+        Mesh filterMesh = _chunkObject.meshFilter.sharedMesh; // Cant get shared mesh outside main thread
+        _vertices = new Vector3[_filterResolution * _filterResolution]; // resolution _vertices on each side of the mesh
+        int[] triangles = new int[(_filterResolution - 1) * (_filterResolution - 1) * 6]; // 2 triangles per square so (resolution - 1)^2 faces * 2 tris * 3 _vertices per tri
         int triangleIndex = 0;
         Vector2[] uv = filterMesh.uv;
 
         int i = 0;
-        for (int y = 0; y < filterResolution; y++)
+        for (int y = 0; y < _filterResolution; y++)
         {
-            for (int x = 0; x < filterResolution; x++)
+            for (int x = 0; x < _filterResolution; x++)
             {
-                vertices[i] = shapeGenerator.EvaluatePointOnSphere(GetPointOnCubeSphere(new Vector2(x, y) / (filterResolution - 1)));
+                _vertices[i] = _shapeGenerator.EvaluatePointOnSphere(GetPointOnCubeSphere(new Vector2(x, y) / (_filterResolution - 1)));
 
-                if (x != filterResolution - 1 && y != filterResolution - 1)
+                if (x != _filterResolution - 1 && y != _filterResolution - 1)
                 {
                     triangles[triangleIndex] = i;
-                    triangles[triangleIndex + 1] = i + filterResolution + 1;
-                    triangles[triangleIndex + 2] = i + filterResolution;
+                    triangles[triangleIndex + 1] = i + _filterResolution + 1;
+                    triangles[triangleIndex + 2] = i + _filterResolution;
 
                     triangles[triangleIndex + 3] = i;
                     triangles[triangleIndex + 4] = i + 1;
-                    triangles[triangleIndex + 5] = i + filterResolution + 1;
+                    triangles[triangleIndex + 5] = i + _filterResolution + 1;
                     triangleIndex += 6;
                 }
                 i++;
@@ -99,7 +99,7 @@ public class TerrainChunk
             return;
 
         filterMesh.Clear();
-        filterMesh.vertices = vertices;
+        filterMesh.vertices = _vertices;
         filterMesh.triangles = triangles;
         filterMesh.RecalculateNormals();
         if (filterMesh.uv.Length == uv.Length)
@@ -108,34 +108,34 @@ public class TerrainChunk
 
     public void ConstructMeshCollider()
     {
-        if (colliderResolution <= 0 || shapeGenerator.settings.fullBodyCollider)
+        if (_colliderResolution <= 0 || _shapeGenerator.settings.fullBodyCollider)
             return;
-        if(chunkObject.meshCollider == null)
+        if(_chunkObject.meshCollider == null)
         {
-            chunkObject.meshCollider = chunkObject.meshFilter.gameObject.AddComponent<MeshCollider>();
-            chunkObject.meshCollider.sharedMesh = new Mesh();
+            _chunkObject.meshCollider = _chunkObject.meshFilter.gameObject.AddComponent<MeshCollider>();
+            _chunkObject.meshCollider.sharedMesh = new Mesh();
         }
-        Mesh colliderMesh = chunkObject.meshCollider.sharedMesh;
-        Vector3[] colliderVertices = new Vector3[colliderResolution * colliderResolution];
-        int[] triangles = new int[(colliderResolution - 1) * (colliderResolution - 1) * 6];
+        Mesh colliderMesh = _chunkObject.meshCollider.sharedMesh;
+        Vector3[] colliderVertices = new Vector3[_colliderResolution * _colliderResolution];
+        int[] triangles = new int[(_colliderResolution - 1) * (_colliderResolution - 1) * 6];
         int triangleIndex = 0;
 
         int i = 0;
-        for (int y = 0; y < colliderResolution; y++)
+        for (int y = 0; y < _colliderResolution; y++)
         {
-            for (int x = 0; x < colliderResolution; x++)
+            for (int x = 0; x < _colliderResolution; x++)
             {
-                colliderVertices[i] = shapeGenerator.EvaluatePointOnSphere(GetPointOnCubeSphere(new Vector2(x, y) / (colliderResolution - 1)));
+                colliderVertices[i] = _shapeGenerator.EvaluatePointOnSphere(GetPointOnCubeSphere(new Vector2(x, y) / (_colliderResolution - 1)));
 
-                if (x != colliderResolution - 1 && y != colliderResolution - 1)
+                if (x != _colliderResolution - 1 && y != _colliderResolution - 1)
                 {
                     triangles[triangleIndex] = i;
-                    triangles[triangleIndex + 1] = i + colliderResolution + 1;
-                    triangles[triangleIndex + 2] = i + colliderResolution;
+                    triangles[triangleIndex + 1] = i + _colliderResolution + 1;
+                    triangles[triangleIndex + 2] = i + _colliderResolution;
 
                     triangles[triangleIndex + 3] = i;
                     triangles[triangleIndex + 4] = i + 1;
-                    triangles[triangleIndex + 5] = i + colliderResolution + 1;
+                    triangles[triangleIndex + 5] = i + _colliderResolution + 1;
                     triangleIndex += 6;
                 }
                 i++;
@@ -146,27 +146,27 @@ public class TerrainChunk
         colliderMesh.vertices = colliderVertices;
         colliderMesh.triangles = triangles;
         colliderMesh.RecalculateNormals();
-        chunkObject.meshCollider.convex = true;
+        _chunkObject.meshCollider.convex = true;
     }
 
     public void UpdateUVs(ColorGenerator colorGenerator)
     {
-        if (chunkObject == null || chunkObject.meshFilter == null)
+        if (_chunkObject == null || _chunkObject.meshFilter == null)
             return;
-        Vector2[] uv = new Vector2[filterResolution * filterResolution];
+        Vector2[] uv = new Vector2[_filterResolution * _filterResolution];
         int i = 0;
-        for (int y = 0; y < filterResolution; y++)
+        for (int y = 0; y < _filterResolution; y++)
         {
-            for (int x = 0; x < filterResolution; x++)
+            for (int x = 0; x < _filterResolution; x++)
             {
-                Vector3 vertexPosition = GetPointOnCubeSphere(new Vector2(x, y) / (filterResolution - 1));
+                Vector3 vertexPosition = GetPointOnCubeSphere(new Vector2(x, y) / (_filterResolution - 1));
                 // uv[i] = new Vector2(x, y);
                 uv[i] = new Vector2(colorGenerator.BiomePercentFromPoint(vertexPosition), 0f);
                 // uv[i] = Vector2.one;
                 i++;
             }
         }
-        chunkObject.meshFilter.sharedMesh.uv = uv;
+        _chunkObject.meshFilter.sharedMesh.uv = uv;
     }
 
     private bool IsBoundsVisible(Camera camera, Vector3 centerPoint)
@@ -175,11 +175,11 @@ public class TerrainChunk
         Plane[] planes = new Plane[6];
         GeometryUtility.CalculateFrustumPlanes(camera, planes);
 
-        if (!GeometryUtility.TestPlanesAABB(planes, chunkObject.meshRenderer.bounds))
+        if (!GeometryUtility.TestPlanesAABB(planes, _chunkObject.meshRenderer.bounds))
             return false;
         
         // Horizon test
-        Bounds chunkBounds = chunkObject.meshRenderer.bounds;
+        Bounds chunkBounds = _chunkObject.meshRenderer.bounds;
         Vector3 boundsMin = chunkBounds.min;
         Vector3 boundsMax = chunkBounds.max;
 
@@ -224,11 +224,11 @@ public class TerrainChunk
 
     public void RecursiveSetActive(bool active)
     {
-        if (chunkObject != null && chunkObject.gameObject.activeSelf != active)
-            chunkObject.gameObject.SetActive(active);
-        if (children == null || children.Length == 0)
+        if (_chunkObject != null && _chunkObject.gameObject.activeSelf != active)
+            _chunkObject.gameObject.SetActive(active);
+        if (_children == null || _children.Length == 0)
             return;
-        foreach(TerrainChunk child in children)
+        foreach(TerrainChunk child in _children)
         {
             if (child == null)
                 continue;
@@ -238,72 +238,72 @@ public class TerrainChunk
 
     public void GenerateEmptyTree(Transform parent, ColorGenerator colorGenerator)
     {
-        if (chunkObject == null)
+        if (_chunkObject == null)
         {
-            GameObject meshGO = new GameObject("Mesh (" + detailLevel + " LOD)");
+            GameObject meshGO = new GameObject("Mesh (" + _detailLevel + " LOD)");
             meshGO.transform.SetParent(parent, false);
-            chunkObject = meshGO.AddComponent<TerrainChunkObject>();
-            chunkObject.Init(this);
-            chunkObject.gameObject.layer = parent.gameObject.layer;
+            _chunkObject = meshGO.AddComponent<TerrainChunkObject>();
+            _chunkObject.Init(this);
+            _chunkObject.gameObject.layer = parent.gameObject.layer;
         }
 
-        if (!chunkObject.gameObject.activeSelf)
-            chunkObject.gameObject.SetActive(true);
-        chunkObject.meshRenderer.sharedMaterial = colorGenerator.materialInstance;
-        chunkObject.meshFilter.sharedMesh = new Mesh();
+        if (!_chunkObject.gameObject.activeSelf)
+            _chunkObject.gameObject.SetActive(true);
+        _chunkObject.meshRenderer.sharedMaterial = colorGenerator.materialInstance;
+        _chunkObject.meshFilter.sharedMesh = new Mesh();
     }
 
     private void IncreaseLOD()
     {
-        if (chunkObject != null && chunkObject.gameObject.activeSelf)
-            chunkObject.gameObject.SetActive(false);
+        if (_chunkObject != null && _chunkObject.gameObject.activeSelf)
+            _chunkObject.gameObject.SetActive(false);
         
-        if (children == null || children.Length == 0)
+        if (_children == null || _children.Length == 0)
         {
-            children = new TerrainChunk[4];
-            float nextWidth = width * 0.5f;
-            Vector3 nextLocalRight = localRight * 0.5f;
-            Vector3 nextLocalForward = localForward * 0.5f;
-            children[0] = new TerrainChunk(
-                shapeGenerator, 
-                localPosition + nextLocalRight - nextLocalForward, 
+            _children = new TerrainChunk[4];
+            float nextWidth = _width * 0.5f;
+            Vector3 nextLocalRight = _localRight * 0.5f;
+            Vector3 nextLocalForward = _localForward * 0.5f;
+            _children[0] = new TerrainChunk(
+                _shapeGenerator, 
+                _localPosition + nextLocalRight - nextLocalForward, 
                 nextWidth,
-                filterResolution, colliderResolution, maxLOD, detailLevel + 1, 
-                localUp, nextLocalRight, nextLocalForward); // Top left
-            children[1] = new TerrainChunk(
-                shapeGenerator, 
-                localPosition + nextLocalRight + nextLocalForward, 
+                _filterResolution, _colliderResolution, _maxLOD, _detailLevel + 1, 
+                _localUp, nextLocalRight, nextLocalForward); // Top left
+            _children[1] = new TerrainChunk(
+                _shapeGenerator, 
+                _localPosition + nextLocalRight + nextLocalForward, 
                 nextWidth,
-                filterResolution, colliderResolution, maxLOD, detailLevel + 1, 
-                localUp, nextLocalRight, nextLocalForward); // Top right
-            children[2] = new TerrainChunk(
-                shapeGenerator, 
-                localPosition - nextLocalRight + nextLocalForward, 
+                _filterResolution, _colliderResolution, _maxLOD, _detailLevel + 1, 
+                _localUp, nextLocalRight, nextLocalForward); // Top right
+            _children[2] = new TerrainChunk(
+                _shapeGenerator, 
+                _localPosition - nextLocalRight + nextLocalForward, 
                 nextWidth,
-                filterResolution, colliderResolution, maxLOD, detailLevel + 1, 
-                localUp, nextLocalRight, nextLocalForward); // Bottom right
-            children[3] = new TerrainChunk(
-                shapeGenerator, 
-                localPosition - nextLocalRight - nextLocalForward, 
+                _filterResolution, _colliderResolution, _maxLOD, _detailLevel + 1, 
+                _localUp, nextLocalRight, nextLocalForward); // Bottom right
+            _children[3] = new TerrainChunk(
+                _shapeGenerator, 
+                _localPosition - nextLocalRight - nextLocalForward, 
                 nextWidth,
-                filterResolution, colliderResolution, maxLOD, detailLevel + 1, 
-                localUp, nextLocalRight, nextLocalForward); // Bottom left
+                _filterResolution, _colliderResolution, _maxLOD, _detailLevel + 1, 
+                _localUp, nextLocalRight, nextLocalForward); // Bottom left
         }
     }
 
     public void GenerateTree(Vector3d realCamPos, ScaledTransform parent, ColorGenerator colorGenerator)
     {
-        Vector3 worldRenderPos = parent.transform.TransformPoint(localPosition);
+        Vector3 worldRenderPos = parent.transform.TransformPoint(_localPosition);
         double sqrDistance = (realCamPos - parent.TransformRenderPoint(worldRenderPos)).sqrMagnitude;
-        double realWidth = width * parent.realRadius;
+        double realWidth = _width * parent.realRadius;
 
-        if (detailLevel >= 0 && detailLevel < maxLOD && sqrDistance < 4.0 * realWidth * realWidth)
+        if (_detailLevel >= 0 && _detailLevel < _maxLOD && sqrDistance < 4.0 * realWidth * realWidth)
         {
             // Camera is close enough to this chunk which is also visible to the cam
-            // so we need to increase the LOD so generate children with higher LOD in this chunk
+            // so we need to increase the LOD so generate _children with higher LOD in this chunk
             IncreaseLOD();
 
-            foreach (TerrainChunk chunk in children)
+            foreach (TerrainChunk chunk in _children)
             {
                 chunk.GenerateTree(realCamPos, parent, colorGenerator);
             }
@@ -311,19 +311,19 @@ public class TerrainChunk
         else
         {
             // Just use this chunk's LOD
-            if (chunkObject == null)
+            if (_chunkObject == null)
             {
-                GameObject meshGO = new GameObject("Mesh (" + detailLevel + " LOD)");
+                GameObject meshGO = new GameObject("Mesh (" + _detailLevel + " LOD)");
                 meshGO.transform.SetParent(parent.transform, false);
-                chunkObject = meshGO.AddComponent<TerrainChunkObject>();
-                chunkObject.Init(this);
-                chunkObject.gameObject.layer = parent.gameObject.layer;
+                _chunkObject = meshGO.AddComponent<TerrainChunkObject>();
+                _chunkObject.Init(this);
+                _chunkObject.gameObject.layer = parent.gameObject.layer;
             }
 
-            if (!chunkObject.gameObject.activeSelf)
-                chunkObject.gameObject.SetActive(true);
-            chunkObject.meshRenderer.sharedMaterial = colorGenerator.materialInstance;
-            chunkObject.meshFilter.sharedMesh = new Mesh();
+            if (!_chunkObject.gameObject.activeSelf)
+                _chunkObject.gameObject.SetActive(true);
+            _chunkObject.meshRenderer.sharedMaterial = colorGenerator.materialInstance;
+            _chunkObject.meshFilter.sharedMesh = new Mesh();
             ConstructMesh();
             ConstructMeshCollider();
             UpdateUVs(colorGenerator);
@@ -341,29 +341,29 @@ public class TerrainChunk
     {
         Vector3 worldRenderPos;
         bool isVisible;
-        if (chunkObject != null)
+        if (_chunkObject != null)
         {
-            worldRenderPos = chunkObject.meshRenderer.bounds.center;
+            worldRenderPos = _chunkObject.meshRenderer.bounds.center;
             isVisible = IsBoundsVisible(Camera.main, parent.transform.position);
             // isVisible = IsMeshVisible(Camera.main, parent.transform, parent.transform.position, out worldRenderPos);
         }
         else
         {
-            worldRenderPos = parent.transform.TransformPoint(localPosition);
+            worldRenderPos = parent.transform.TransformPoint(_localPosition);
             isVisible = IsPointVisible(Camera.main, worldRenderPos, parent.transform.position);
         }
 
         double sqrDistance = (realCamPos - parent.TransformRenderPoint(worldRenderPos)).sqrMagnitude;
-        double realWidth = width * parent.realRadius;
+        double realWidth = _width * parent.realRadius;
 
-        if (isVisible && detailLevel >= 0 && detailLevel < maxLOD && sqrDistance < 4.0 * realWidth * realWidth)
+        if (isVisible && _detailLevel >= 0 && _detailLevel < _maxLOD && sqrDistance < 4.0 * realWidth * realWidth)
         {
             // Camera is close enough to this chunk which is also visible to the cam
-            // so we need to increase the LOD so generate children with higher LOD in this chunk
+            // so we need to increase the LOD so generate _children with higher LOD in this chunk
             IncreaseLOD();
 
             bool generated = false;
-            foreach (TerrainChunk chunk in children)
+            foreach (TerrainChunk chunk in _children)
             {
                 generated |= chunk.UpdateTree(realCamPos, parent, colorGenerator);
             }
@@ -372,26 +372,26 @@ public class TerrainChunk
         else
         {
             // Just use this chunk's LOD
-            if (chunkObject == null)
+            if (_chunkObject == null)
             {
-                GameObject meshGO = new GameObject("Mesh (" + detailLevel + " LOD)");
+                GameObject meshGO = new GameObject("Mesh (" + _detailLevel + " LOD)");
                 meshGO.transform.SetParent(parent.transform, false);
-                chunkObject = meshGO.AddComponent<TerrainChunkObject>();
-                chunkObject.Init(this);
-                chunkObject.gameObject.layer = parent.gameObject.layer;
-                chunkObject.meshFilter.sharedMesh = new Mesh();
-                chunkObject.meshRenderer.sharedMaterial = colorGenerator.materialInstance;
+                _chunkObject = meshGO.AddComponent<TerrainChunkObject>();
+                _chunkObject.Init(this);
+                _chunkObject.gameObject.layer = parent.gameObject.layer;
+                _chunkObject.meshFilter.sharedMesh = new Mesh();
+                _chunkObject.meshRenderer.sharedMaterial = colorGenerator.materialInstance;
                 ConstructMesh();
                 ConstructMeshCollider();
                 UpdateUVs(colorGenerator);
                 return true;
             }
-            if (chunkObject != null && !chunkObject.gameObject.activeSelf)
-                chunkObject.gameObject.SetActive(true);
+            if (_chunkObject != null && !_chunkObject.gameObject.activeSelf)
+                _chunkObject.gameObject.SetActive(true);
 
-            if (children != null && children.Length > 0)
+            if (_children != null && _children.Length > 0)
             {
-                foreach (TerrainChunk chunk in children)
+                foreach (TerrainChunk chunk in _children)
                 {
                     chunk.RecursiveSetActive(false);
                 }

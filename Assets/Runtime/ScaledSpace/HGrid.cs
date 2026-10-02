@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using NUnit.Framework;
 using SpaceStuff;
 using UnityEngine;
 
@@ -38,21 +37,21 @@ public class HGrid
         }
     }
 
-    private int maxLevels;
-    private double[] levelCellSizes;
-    private Dictionary<GridCell, List<ScaledCollider>> grids;
+    private int _maxLevels;
+    private double[] _levelCellSizes;
+    private Dictionary<GridCell, List<ScaledCollider>> _grids;
 
     public HGrid(int maxLevels, double baseCellSize, int scalingFactor)
     {
-        this.maxLevels = maxLevels;
-        grids = new Dictionary<GridCell, List<ScaledCollider>>();
+        this._maxLevels = maxLevels;
+        _grids = new Dictionary<GridCell, List<ScaledCollider>>();
 
-        levelCellSizes = new double[maxLevels];
-        levelCellSizes[0] = baseCellSize;
+        _levelCellSizes = new double[maxLevels];
+        _levelCellSizes[0] = baseCellSize;
         for (int i = 0; i < maxLevels; i++)
         {
             if (i > 0)
-                levelCellSizes[i] = levelCellSizes[i - 1] * scalingFactor;
+                _levelCellSizes[i] = _levelCellSizes[i - 1] * scalingFactor;
         }
     }
 
@@ -60,19 +59,19 @@ public class HGrid
     {
         double diameter = radius * 2.0;
 
-        for (int i = 0; i < maxLevels; i++)
+        for (int i = 0; i < _maxLevels; i++)
         {
-            if (diameter <= levelCellSizes[i])
+            if (diameter <= _levelCellSizes[i])
             {
                 return i;
             }
         }
-        return maxLevels - 1;
+        return _maxLevels - 1;
     }
 
     private GridCell GetCell(Vector3d pos, int level)
     {
-        double cellSize = levelCellSizes[level];
+        double cellSize = _levelCellSizes[level];
         return new GridCell(
             level,
             (int)Math.Floor(pos.x / cellSize),
@@ -83,15 +82,15 @@ public class HGrid
 
     public void Clear()
     {
-        grids.Clear();
+        _grids.Clear();
     }
 
     private void Insert(ScaledCollider collider, GridCell cell)
     {
-        if(!grids.TryGetValue(cell, out var list))
+        if(!_grids.TryGetValue(cell, out var list))
         {
             list = new List<ScaledCollider>();
-            grids.Add(cell, list);
+            _grids.Add(cell, list);
         }
         collider.listIndex = list.Count;
         list.Add(collider);
@@ -99,7 +98,7 @@ public class HGrid
 
     private void Remove(ScaledCollider collider, GridCell cell)
     {
-        if(!grids.TryGetValue(cell, out var list))
+        if(!_grids.TryGetValue(cell, out var list))
         {
             Debug.LogWarning($"[HGrid] Failed to remove {collider.id} {collider.name}");
             return;
@@ -183,7 +182,7 @@ public class HGrid
 
         // Check this level and above only — smaller objects do their own upward search,
         // so pairs are never missed and never double-checked at mismatched levels.
-        for (int level = baseLevel; level < maxLevels; level++)
+        for (int level = baseLevel; level < _maxLevels; level++)
         {
             GridCell center = GetCell(pos, level);
             // 3×3×3 neighborhood is sufficient: the inflation guarantee means a fast
@@ -194,7 +193,7 @@ public class HGrid
             for (int dz = -1; dz <= 1; dz++)
             {
                 GridCell cell = new GridCell(level, center.x + dx, center.y + dy, center.z + dz);
-                if (!grids.TryGetValue(cell, out var list))
+                if (!_grids.TryGetValue(cell, out var list))
                     continue;
 
                 foreach (ScaledCollider other in list)
@@ -210,9 +209,9 @@ public class HGrid
 
     public IEnumerable<ScaledCollider> GetOverlapCandidates(Vector3d position, double radius)
     {
-        for (int level = 0; level < maxLevels; level++)
+        for (int level = 0; level < _maxLevels; level++)
         {
-            double cellSize = levelCellSizes[level];
+            double cellSize = _levelCellSizes[level];
 
             // Largest collider radius that could exist at this level.
             double maxColliderRadius = cellSize * 0.5;
@@ -231,7 +230,7 @@ public class HGrid
             {
                 GridCell cell = new GridCell(level, x, y, z);
 
-                if (!grids.TryGetValue(cell, out var list))
+                if (!_grids.TryGetValue(cell, out var list))
                     continue;
 
                 foreach (ScaledCollider collider in list)
@@ -284,7 +283,7 @@ public class HGrid
 
     private void RaycastLevel(Vector3d origin, Vector3d direction, double maxDistance, int level, HashSet<uint> testedColliders, ref double closestDistance, ref ScaledCollider closestCollider, ref Vector3d closestPoint, ref Vector3d closestNormal)
     {
-        double cellSize = levelCellSizes[level];
+        double cellSize = _levelCellSizes[level];
 
         GridCell cell = GetCell(origin, level);
 
@@ -315,7 +314,7 @@ public class HGrid
         {
             GridCell currentCell = new GridCell(level, cell.x, cell.y, cell.z);
 
-            if (grids.TryGetValue(currentCell, out List<ScaledCollider> list))
+            if (_grids.TryGetValue(currentCell, out List<ScaledCollider> list))
             {
                 foreach (ScaledCollider collider in list)
                 {
@@ -395,7 +394,7 @@ public class HGrid
 
         HashSet<uint> testedColliders = new HashSet<uint>();
 
-        for (int level = 0; level < maxLevels; level++)
+        for (int level = 0; level < _maxLevels; level++)
         {
             RaycastLevel(origin, direction, maxDistance, level, testedColliders, ref closestDistance, ref closestCollider, ref closestPoint, ref closestNormal);
         }

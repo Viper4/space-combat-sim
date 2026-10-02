@@ -1,35 +1,46 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using System.Collections;
 
 public class TurretsUI : MonoBehaviour
 {
-    [SerializeField] private TurretSystem turretSystem;
-    [SerializeField] private Transform shipModel;
-    [SerializeField] private GameObject panelUI;
-    [SerializeField] private Transform panelParent;
-    [SerializeField] private TurretPanel panelPrefab;
+[FormerlySerializedAs("turretSystem")]
+    [SerializeField]
+    private TurretSystem _turretSystem;
+[FormerlySerializedAs("shipModel")]
+    [SerializeField]
+    private Transform _shipModel;
+[FormerlySerializedAs("panelUI")]
+    [SerializeField]
+    private GameObject _panelUI;
+[FormerlySerializedAs("panelParent")]
+    [SerializeField]
+    private Transform _panelParent;
+[FormerlySerializedAs("panelPrefab")]
+    [SerializeField]
+    private TurretPanel _panelPrefab;
 
     private IEnumerator Start()
     {
-        yield return new WaitWhile(() => !turretSystem.initialized);
+        yield return new WaitWhile(() => !_turretSystem.initialized);
         
-        for (int i = 0; i < turretSystem.turrets.Length; i++)
+        for (int i = 0; i < _turretSystem.turrets.Length; i++)
         {
-            Turret turret = turretSystem.turrets[i];
+            Turret turret = _turretSystem.turrets[i];
 
-            TurretPanel turretPanel = Instantiate(panelPrefab, panelParent);
+            TurretPanel turretPanel = Instantiate(_panelPrefab, _panelParent);
             turretPanel.Initialize(turret);
             turretPanel.name = "Turret Panel " + i;
 
-            GameObject panelTurretModel = Instantiate(turretSystem.turrets[i].UIModel, turretPanel.modelParent);
+            GameObject panelTurretModel = Instantiate(_turretSystem.turrets[i].UIModel, turretPanel.modelParent);
             panelTurretModel.transform.localScale = Vector3.one * 5f;
             Transform panelPlatformModel = panelTurretModel.transform.Find("Platform");
 
-            GameObject shipTurretModel = Instantiate(turretSystem.turrets[i].UIModel, shipModel);
-            Vector3 localPos = turretSystem.transform.InverseTransformPoint(turretSystem.turrets[i].transform.position);
-            float inverseScaleX = 1f / shipModel.localScale.x;
-            float inverseScaleY = 1f / shipModel.localScale.x;
-            float inverseScaleZ = 1f / shipModel.localScale.x;
+            GameObject shipTurretModel = Instantiate(_turretSystem.turrets[i].UIModel, _shipModel);
+            Vector3 localPos = _turretSystem.transform.InverseTransformPoint(_turretSystem.turrets[i].transform.position);
+            float inverseScaleX = 1f / _shipModel.localScale.x;
+            float inverseScaleY = 1f / _shipModel.localScale.x;
+            float inverseScaleZ = 1f / _shipModel.localScale.x;
             // offset.x *= inverseScaleX;
             // offset.y *= inverseScaleY;
             // offset.z *= inverseScaleZ;
@@ -60,22 +71,22 @@ public class TurretsUI : MonoBehaviour
 
     public void EnableTurrets()
     {
-        for (int i = 0; i < turretSystem.turrets.Length; i++)
+        for (int i = 0; i < _turretSystem.turrets.Length; i++)
         {
-            turretSystem.turrets[i].SetActive(true);
+            _turretSystem.turrets[i].SetActive(true);
         }
     }
 
     public void DisableTurrets()
     {
-        for (int i = 0; i < turretSystem.turrets.Length; i++)
+        for (int i = 0; i < _turretSystem.turrets.Length; i++)
         {
-            turretSystem.turrets[i].SetActive(false);
+            _turretSystem.turrets[i].SetActive(false);
         }
     }
 
     public void TogglePanels()
     {
-        panelUI.SetActive(!panelUI.activeSelf);
+        _panelUI.SetActive(!_panelUI.activeSelf);
     }
 }

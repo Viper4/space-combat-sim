@@ -9,6 +9,7 @@ using FishNet.Managing.Server;
 using FishNet.Object;
 using FishNet.Transporting;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.Networking;
 using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
@@ -19,20 +20,33 @@ public class LobbyManager : MonoBehaviour
     // -- Inspector --------------------------------------------------------------
 
     [Header("Main Server")]
-    [SerializeField] private string mainServerAddress = "This shit dont exist yet ☺";
-    [SerializeField] private ushort mainServerPort    = 7770;
+[FormerlySerializedAs("mainServerAddress")]
+    [SerializeField]
+    private string _mainServerAddress = "This shit dont exist yet ☺";
+[FormerlySerializedAs("mainServerPort")]
+    [SerializeField]
+    private ushort _mainServerPort    = 7770;
 
     [Header("Private Lobby")]
-    [SerializeField] private ushort privateServerPort = 7771;
+[FormerlySerializedAs("privateServerPort")]
+    [SerializeField]
+    private ushort _privateServerPort = 7771;
 
     [Header("Connection Diagnostics")]
     [Tooltip("Match this to Tugboat's ClientConnectTimeout / 1000. Default Tugboat value is 5.")]
-    [SerializeField] private float connectionTimeoutSeconds = 5f;
+[FormerlySerializedAs("connectionTimeoutSeconds")]
+    [SerializeField]
+    private float _connectionTimeoutSeconds = 5f;
     [Tooltip("If LocalConnectionState reaches Started but drops again within this window, "
            + "we report 'server full' rather than a generic disconnect.")]
-    [SerializeField] private float kickWindowSeconds = 2f;
+[FormerlySerializedAs("kickWindowSeconds")]
+    [SerializeField]
+    private float _kickWindowSeconds = 2f;
 
-    [SerializeField] private NetworkObject playerInfoRelayPrefab;
+
+[FormerlySerializedAs("playerInfoRelayPrefab")]
+    [SerializeField]
+    private NetworkObject _playerInfoRelayPrefab;
 
     // -- State ------------------------------------------------------------------
 
@@ -145,7 +159,7 @@ public class LobbyManager : MonoBehaviour
         if (State != LobbyState.Disconnected)
             return;
         SetState(LobbyState.Connecting);
-        StartCoroutine(ValidateAndConnect(mainServerAddress, mainServerPort, ConnectTarget.MainServer));
+        StartCoroutine(ValidateAndConnect(_mainServerAddress, _mainServerPort, ConnectTarget.MainServer));
     }
 
     /// <summary>
@@ -166,7 +180,7 @@ public class LobbyManager : MonoBehaviour
         _disconnectingIntentionally = false;
 
         // Server starts first, then the local client connects to loopback.
-        SetPort(privateServerPort);
+        SetPort(_privateServerPort);
         if (!InstanceFinder.ServerManager.StartConnection())
         {
             Fail("Server failed to start. This usually occurs when the specified port is unavailable.");
@@ -174,7 +188,7 @@ public class LobbyManager : MonoBehaviour
         }
         InstanceFinder.ServerManager.OnRemoteConnectionState += HandleRemoteConnectionServer;
 
-        SetTransport("localhost", privateServerPort);
+        SetTransport("localhost", _privateServerPort);
         _connectionStartTime = Time.time;
         if (!InstanceFinder.ClientManager.StartConnection())
         {
@@ -185,17 +199,17 @@ public class LobbyManager : MonoBehaviour
         InstanceFinder.ClientManager.OnRemoteConnectionState += HandleRemoteConnectionClient;
 
         SetState(LobbyState.Hosting);
-        StartCoroutine(FetchPublicIPAndFireCode(privateServerPort));
+        StartCoroutine(FetchPublicIPAndFireCode(_privateServerPort));
     }
 
     public void SetPrivateLobbyPort(ushort port)
     {
-        privateServerPort = port;
+        _privateServerPort = port;
     }
 
     public ushort GetPrivateLobbyPort()
     {
-        return privateServerPort;
+        return _privateServerPort;
     }
 
     public void SetMaxPlayersAsHost(int maxPlayers)
@@ -405,7 +419,7 @@ public class LobbyManager : MonoBehaviour
         string at     = isMain ? "the main server" : $"{_lastAttemptedAddress}:{_lastAttemptedPort}";
         string msg;
 
-        if (_everReachedStarted && Time.time - _connectedStartTime < kickWindowSeconds)
+        if (_everReachedStarted && Time.time - _connectedStartTime < _kickWindowSeconds)
         {
             // Connected briefly then kicked — server enforced max players
             // (or some other pre-game rejection).
@@ -413,7 +427,7 @@ public class LobbyManager : MonoBehaviour
                 ? "The main server is full or rejected the connection."
                 : $"Server at {at} is full or rejected the connection.";
         }
-        else if (elapsed >= connectionTimeoutSeconds - 0.5f)
+        else if (elapsed >= _connectionTimeoutSeconds - 0.5f)
         {
             // Waited the full timeout with no response — offline, wrong port, or NAT.
             msg = isMain
@@ -513,7 +527,7 @@ public class LobbyManager : MonoBehaviour
         {
             InstanceFinder.ServerManager.Despawn(PlayerInfoRelay.Instance);
         }
-        NetworkObject relay = Instantiate(playerInfoRelayPrefab);
+        NetworkObject relay = Instantiate(_playerInfoRelayPrefab);
         yield return new WaitUntil(() => InstanceFinder.ServerManager.Started);
         Debug.Log(GameLog.ObjectLog(this, $"Spawned PlayerInfoRelay."));
         InstanceFinder.ServerManager.Spawn(relay);

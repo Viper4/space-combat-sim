@@ -3,6 +3,7 @@ using FishNet.Connection;
 using FishNet.Object;
 using SpaceStuff;
 using UnityEngine;
+using UnityEngine.Serialization;
 using System.Collections;
 using FishNet;
 
@@ -12,16 +13,36 @@ public class HUDSystem : NetworkBehaviour
 
     public bool radarHudActive {get; private set;}
     public bool combatHudActive {get; private set;}
-    [SerializeField] private TargetingSystem targetingSystem;
-    [SerializeField] private GameObject radarHudObjectPrefab;
-    [SerializeField] private GameObject radarHudParent;
-    [SerializeField] private float radarHUDDistance = 1.5f;
+[FormerlySerializedAs("targetingSystem")]
+    [SerializeField]
+    private TargetingSystem _targetingSystem;
+[FormerlySerializedAs("radarHudObjectPrefab")]
+    [SerializeField]
+    private GameObject _radarHudObjectPrefab;
+[FormerlySerializedAs("radarHudParent")]
+    [SerializeField]
+    private GameObject _radarHudParent;
+[FormerlySerializedAs("radarHUDDistance")]
+    [SerializeField]
+    private float _radarHUDDistance = 1.5f;
     public RectTransform combatPanel;
-    [SerializeField] private float combatHUDDistance = 1.0f;
-    [SerializeField, Tooltip("Distance away from camera center HUD objects will show details text.")] private float detailsDistance = 0.05f;
-    [SerializeField] private RectTransform targetDirMarker;
-    [SerializeField, Tooltip("Radius away from center of screen to show marker.")] private float targetDirMarkerRadius = 1.0f;
-    [SerializeField] private float targetDirMarkerDistance = 1.0f;
+[FormerlySerializedAs("combatHUDDistance")]
+    [SerializeField]
+    private float _combatHUDDistance = 1.0f;
+[FormerlySerializedAs("detailsDistance")]
+    [SerializeField]
+    [Tooltip("Distance away from camera center HUD objects will show details text.")]
+    private float _detailsDistance = 0.05f;
+[FormerlySerializedAs("targetDirMarker")]
+    [SerializeField]
+    private RectTransform _targetDirMarker;
+[FormerlySerializedAs("targetDirMarkerRadius")]
+    [SerializeField]
+    [Tooltip("Radius away from center of screen to show marker.")]
+    private float _targetDirMarkerRadius = 1.0f;
+[FormerlySerializedAs("targetDirMarkerDistance")]
+    [SerializeField]
+    private float _targetDirMarkerDistance = 1.0f;
 
     private Dictionary<uint, HUDObject> radarIDHUDPair = new Dictionary<uint, HUDObject>();
     private Camera _mainCamera;
@@ -74,7 +95,7 @@ public class HUDSystem : NetworkBehaviour
             "Ship" => 0.0f,
             _ => 0.05f,
         };
-        Vector3 position = GetMainCamera().transform.position + direction * (radarHUDDistance + distanceOffset);
+        Vector3 position = GetMainCamera().transform.position + direction * (_radarHUDDistance + distanceOffset);
         return position;
     }
 
@@ -87,7 +108,7 @@ public class HUDSystem : NetworkBehaviour
             "Ship" => 0.0f,
             _ => 0.05f,
         };
-        Vector3 position = GetMainCamera().transform.position + direction * (radarHUDDistance + distanceOffset);
+        Vector3 position = GetMainCamera().transform.position + direction * (_radarHUDDistance + distanceOffset);
         return position;
     }
 
@@ -95,11 +116,11 @@ public class HUDSystem : NetworkBehaviour
     {
         Vector3 position = CalculateHUDPosition(target.scaledRigidbody.scaledTransform.realPosition, target.tag);
         Vector3 prediction = CalculateHUDPosition(predictedPosition, target.tag);
-        float sqrDistanceToCenter = (GetMainCamera().transform.position + GetMainCamera().transform.forward * radarHUDDistance - position).sqrMagnitude;
+        float sqrDistanceToCenter = (GetMainCamera().transform.position + GetMainCamera().transform.forward * _radarHUDDistance - position).sqrMagnitude;
         
-        bool detailsActive = (targetingSystem.lockedTarget != null && targetingSystem.lockedTarget.GetID() == target.GetID())
-                             || sqrDistanceToCenter < detailsDistance * detailsDistance;
-        HUDObject newHUDObject = Instantiate(radarHudObjectPrefab, radarHudParent.transform).GetComponent<HUDObject>();
+        bool detailsActive = (_targetingSystem.LockedTarget != null && _targetingSystem.LockedTarget.GetID() == target.GetID())
+                             || sqrDistanceToCenter < _detailsDistance * _detailsDistance;
+        HUDObject newHUDObject = Instantiate(_radarHudObjectPrefab, _radarHudParent.transform).GetComponent<HUDObject>();
         newHUDObject.Init(this, position, target.GetID(), details, detailsActive, prediction);
         newHUDObject.sqrDistanceToCenter = sqrDistanceToCenter;
         return newHUDObject;
@@ -112,10 +133,10 @@ public class HUDSystem : NetworkBehaviour
 
         Vector3 position = CalculateHUDPosition(target.scaledRigidbody.scaledTransform.realPosition, target.tag);
         Vector3 predicted = CalculateHUDPosition(predictedPosition, target.tag);
-        float sqrDistanceToCenter = (GetMainCamera().transform.position + GetMainCamera().transform.forward * radarHUDDistance - position).sqrMagnitude;
+        float sqrDistanceToCenter = (GetMainCamera().transform.position + GetMainCamera().transform.forward * _radarHUDDistance - position).sqrMagnitude;
         HUDObject.sqrDistanceToCenter = sqrDistanceToCenter;
-        bool isLockedTarget = targetingSystem.lockedTarget != null && targetingSystem.lockedTarget.GetID() == target.GetID();
-        bool detailsActive = isLockedTarget || sqrDistanceToCenter < detailsDistance * detailsDistance;
+        bool isLockedTarget = _targetingSystem.LockedTarget != null && _targetingSystem.LockedTarget.GetID() == target.GetID();
+        bool detailsActive = isLockedTarget || sqrDistanceToCenter < _detailsDistance * _detailsDistance;
         if (!isLockedTarget || !target.scaledRigidbody.scaledTransform.visible)
         {
             // No quad bounds
@@ -142,8 +163,8 @@ public class HUDSystem : NetworkBehaviour
 
     public void SetTargetDirectionMarkerActive(bool active)
     {
-        if (targetDirMarker.gameObject.activeSelf != active)
-            targetDirMarker.gameObject.SetActive(active);
+        if (_targetDirMarker.gameObject.activeSelf != active)
+            _targetDirMarker.gameObject.SetActive(active);
     }
 
     public void UpdateTargetDirectionMarker(Vector3d targetPosition)
@@ -154,7 +175,7 @@ public class HUDSystem : NetworkBehaviour
         Vector3 localDirection = GetMainCamera().transform.InverseTransformDirection(worldDirection);
         Vector2 screenDirection = new Vector2(localDirection.x, localDirection.y);
 
-        if (localDirection.z >= 0f && screenDirection.sqrMagnitude < targetDirMarkerDistance * targetDirMarkerDistance)
+        if (localDirection.z >= 0f && screenDirection.sqrMagnitude < _targetDirMarkerDistance * _targetDirMarkerDistance)
         {
             SetTargetDirectionMarkerActive(false);
             return;
@@ -163,9 +184,9 @@ public class HUDSystem : NetworkBehaviour
 
         screenDirection.Normalize();
 
-        targetDirMarker.anchoredPosition = screenDirection * targetDirMarkerRadius;
+        _targetDirMarker.anchoredPosition = screenDirection * _targetDirMarkerRadius;
         float angle = Mathf.Atan2(screenDirection.y, screenDirection.x) * Mathf.Rad2Deg - 90f;
-        targetDirMarker.localRotation = Quaternion.Euler(0f, 0f, angle);
+        _targetDirMarker.localRotation = Quaternion.Euler(0f, 0f, angle);
     }
 
     public bool TryGetValue(uint id, out HUDObject HUDObject)
@@ -186,7 +207,7 @@ public class HUDSystem : NetworkBehaviour
     public void ToggleRadarHUD(int state)
     {
         radarHudActive = state == 1;
-        radarHudParent.SetActive(radarHudActive);
+        _radarHudParent.SetActive(radarHudActive);
     }
 
     public void ToggleCombatHUD(int state)

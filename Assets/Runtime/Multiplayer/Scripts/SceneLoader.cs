@@ -2,16 +2,22 @@ using System;
 using System.Collections;
 using FishNet.Managing.Scened;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
 public class SceneLoader : DefaultSceneProcessor
 {
     public static SceneLoader Instance;
 
-    [SerializeField] private GameObject loadingPanel;
-    [SerializeField] private SliderIndicator progressIndicator;
 
-    private AsyncOperation manualOperation;
+[FormerlySerializedAs("loadingPanel")]
+    [SerializeField]
+    private GameObject _loadingPanel;
+[FormerlySerializedAs("progressIndicator")]
+    [SerializeField]
+    private SliderIndicator _progressIndicator;
+
+    private AsyncOperation _manualOperation;
 
     public Action OnStartSceneLoad;
     public Action OnEndSceneLoad;
@@ -33,22 +39,22 @@ public class SceneLoader : DefaultSceneProcessor
 
     private IEnumerator LoadOfflineSceneAsync(string sceneName, string message = null)
     {
-        loadingPanel.SetActive(true);
+        _loadingPanel.SetActive(true);
         Debug.Log(GameLog.ObjectLog(this, $"Started offline scene load for {sceneName}."));
 
         AsyncOperation op = UnitySceneManager.LoadSceneAsync(sceneName);
 
-        manualOperation = op;
+        _manualOperation = op;
         OnStartSceneLoad?.Invoke();
 
-        while (manualOperation != null && manualOperation.progress < 1f) // 1f since we want to wait while scene activates
+        while (_manualOperation != null && _manualOperation.progress < 1f) // 1f since we want to wait while scene activates
         {
-            progressIndicator.UpdateUI((manualOperation.progress / 0.9f) * 100f, 100f);
+            _progressIndicator.UpdateUI((_manualOperation.progress / 0.9f) * 100f, 100f);
             yield return null;
         }
 
-        manualOperation = null;
-        loadingPanel.SetActive(false);
+        _manualOperation = null;
+        _loadingPanel.SetActive(false);
 
         if (sceneName == "StartScene")
         {
@@ -65,7 +71,7 @@ public class SceneLoader : DefaultSceneProcessor
 
     public override void LoadStart(LoadQueueData queueData)
     {
-        loadingPanel.SetActive(true);
+        _loadingPanel.SetActive(true);
         base.LoadStart(queueData);
         OnStartSceneLoad?.Invoke();
         string sceneNames = "";
@@ -85,7 +91,7 @@ public class SceneLoader : DefaultSceneProcessor
 
     public override void LoadEnd(LoadQueueData queueData)
     {
-        loadingPanel.SetActive(false);
+        _loadingPanel.SetActive(false);
         base.LoadEnd(queueData);
         OnEndSceneLoad?.Invoke();
         string sceneNames = "";
@@ -115,7 +121,7 @@ public class SceneLoader : DefaultSceneProcessor
     public override float GetPercentComplete()
     {
         float progress = CurrentAsyncOperation == null ? 1f : (CurrentAsyncOperation.progress / 0.9f);
-        progressIndicator.UpdateUI(progress * 100f, 100f);
+        _progressIndicator.UpdateUI(progress * 100f, 100f);
         return progress;
     }
 }

@@ -5477,6 +5477,7 @@ GameObject:
   - component: {fileID: 7214587638897084103}
   - component: {fileID: 239452514770276629}
   - component: {fileID: 7267498679580013956}
+  - component: {fileID: 1990427447380498092}
   m_Layer: 2
   m_Name: Gun Turret
   m_TagString: Turret
@@ -5519,45 +5520,44 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   statSystem: {fileID: 239452514770276629}
   turretSystem: {fileID: 0}
-  ship: {fileID: 0}
-  origin: {fileID: 6939258844466216673}
+  _ship: {fileID: 0}
+  _origin: {fileID: 6939258844466216673}
   platform: {fileID: 8688002752668988421}
   barrel: {fileID: 2981506058383095860}
   firePoint: {fileID: 5584307085463201831}
   ignoreLayers:
     serializedVersion: 2
     m_Bits: 12
-  minAngles: {x: -80, y: -180, z: 0}
-  maxAngles: {x: 25, y: 180, z: 0}
-  rotateSpeed: 180
-  rotationSyncRate: 10
-  snapAngleThreshold: 20
-  maxAmmo: 1000
-  maxShootDelta: 0.025
-  fireRate: 0.15
-  ammoSyncRate: 2
+  _minAngles: {x: -80, y: -180, z: 0}
+  _maxAngles: {x: 25, y: 180, z: 0}
+  _rotateSpeed: 180
+  _rotationSyncRate: 10
+  _snapAngleThreshold: 20
+  _maxAmmo: 1000
+  _maxShootDelta: 0.025
+  _fireRate: 0.15
+  _ammoSyncRate: 2
   projectilePrefab: {fileID: 1854897518929172335, guid: 6e8b419a39dc4244c9bcae8a86f97bee, type: 3}
-  shootParticles: {fileID: 3610617624835580716, guid: 71b07424ffcb49a41830ab0761db5c07, type: 3}
+  _shootParticles: {fileID: 3610617624835580716, guid: 71b07424ffcb49a41830ab0761db5c07, type: 3}
   projectileSpeed: 2000
   tracerInterval: 0
-  casingPoint: {fileID: 8319394280526272228}
-  casingRandomness: 0.1
-  casingPrefab: {fileID: 6854141528186018479, guid: 57ebb8e7e88aee44f98160a192eea584, type: 3}
-  casingSpeed: 5
+  _casingPoint: {fileID: 8319394280526272228}
+  _casingRandomness: 0.1
+  _casingPrefab: {fileID: 6854141528186018479, guid: 57ebb8e7e88aee44f98160a192eea584, type: 3}
+  _casingSpeed: 5
   currentTarget: {fileID: 0}
   turnIndex: 0
-  accelerationHeuristic: 0.5
-  explosiveTag: Torpedo
+  _accelerationHeuristic: 0.5
+  _explosiveTag: Torpedo
   explosionRadius: 20
   aimDirection: {x: 0, y: 0, z: 0}
-  showLines: 0
   UIModel: {fileID: 5023568637530256429, guid: 6c30e974dde26da4b9198123ea22637f, type: 3}
-  damagedThreshold: 0.5
-  damagedParticles: {fileID: 7945612027888559361}
-  aliveGameObject: {fileID: 3410632779327792015}
-  destroyedGameObject: {fileID: 2025617513269491925}
-  test: 0
-  overrideShoot: 0
+  _damagedThreshold: 0.5
+  _damagedParticles: {fileID: 7945612027888559361}
+  _aliveGameObject: {fileID: 3410632779327792015}
+  _destroyedGameObject: {fileID: 2025617513269491925}
+  _test: 0
+  _overrideShoot: 0
 --- !u!114 &239452514770276629
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5573,16 +5573,16 @@ MonoBehaviour:
   immune: 0
   health: 100
   maxHealth: 100
-  damageAnimation: {fileID: 0}
+  _damageAnimation: {fileID: 0}
   healthIndicator: {fileID: 0}
-  damageParticles: {fileID: 7945612027888559361}
+  _damageParticles: {fileID: 7945612027888559361}
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
   OnDeath:
     m_PersistentCalls:
       m_Calls: []
-  damageCooldown: 0.5
+  _damageCooldown: 0.5
 --- !u!114 &7267498679580013956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5640,6 +5640,21 @@ MonoBehaviour:
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
   _initializedTimestamp: 0
+--- !u!114 &1990427447380498092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5943734571403051554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba997d9e0c01f39439a9d757b8d98b8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeepActiveWhenOffline
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 7267498679580013956}
+  _networkObjectCache: {fileID: 0}
 --- !u!1 &6660429583748592071
 GameObject:
   m_ObjectHideFlags: 0

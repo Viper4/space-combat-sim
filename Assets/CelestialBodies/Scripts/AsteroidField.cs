@@ -1,24 +1,40 @@
 using System;
 using SpaceStuff;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 using System.Collections;
 
 public class AsteroidField : MonoBehaviour
 {
-    [SerializeField] private GameObject asteroidPrefab;
-    [SerializeField] private CelestialBody orbitTarget;
-    [SerializeField, Tooltip("Distance to inner edge of the torus in AUs.")] private double innerRadius = 2.06;
-    [SerializeField, Tooltip("Distance to outer edge of the torus in AUs.")] private double outerRadius = 3.28;
-    [SerializeField, Tooltip("Vertical thickness of the torus from bottom to top in AUs.")] private double thickness = 1.0;
-    [SerializeField] private int numberOfObjects = 100000;
+[FormerlySerializedAs("asteroidPrefab")]
+    [SerializeField]
+    private GameObject _asteroidPrefab;
+[FormerlySerializedAs("orbitTarget")]
+    [SerializeField]
+    private CelestialBody _orbitTarget;
+[FormerlySerializedAs("innerRadius")]
+    [SerializeField]
+    [Tooltip("Distance to inner edge of the torus in AUs.")]
+    private double _innerRadius = 2.06;
+[FormerlySerializedAs("outerRadius")]
+    [SerializeField]
+    [Tooltip("Distance to outer edge of the torus in AUs.")]
+    private double _outerRadius = 3.28;
+[FormerlySerializedAs("thickness")]
+    [SerializeField]
+    [Tooltip("Vertical _thickness of the torus from bottom to top in AUs.")]
+    private double _thickness = 1.0;
+[FormerlySerializedAs("numberOfObjects")]
+    [SerializeField]
+    private int _numberOfObjects = 100000;
 
     private IEnumerator Start()
     {
         yield return new WaitWhile(() => FloatingWorldOrigin.Instance == null);
-        for (int i = 0; i < numberOfObjects; i++)
+        for (int i = 0; i < _numberOfObjects; i++)
         {
-            GameObject obj = Instantiate(asteroidPrefab, transform);
+            GameObject obj = Instantiate(_asteroidPrefab, transform);
 
             if (!obj.TryGetComponent<CelestialBody>(out var asteroid))
             {
@@ -31,24 +47,24 @@ public class AsteroidField : MonoBehaviour
 
             asteroid.scaledTransform.realPosition = GetRandomPointInTorus();
             asteroid.transform.rotation = Random.rotation;
-            asteroid.SetOrbit(orbitTarget);
+            asteroid.SetOrbit(_orbitTarget);
             asteroid.pauseUpdates = false;
         }
     }
 
     private Vector3d GetRandomPointInTorus()
     {
-        Vector3d center = orbitTarget.scaledTransform.realPosition;
+        Vector3d center = _orbitTarget.scaledTransform.realPosition;
 
         double theta = Random.value * Math.PI * 2.0;
 
         double r = Math.Sqrt(Random.value);
-        double radius = innerRadius + (outerRadius - innerRadius) * r;
+        double radius = _innerRadius + (_outerRadius - _innerRadius) * r;
 
         double x = Math.Cos(theta) * radius * SpaceMath.astronomicalUnit;
         double z = Math.Sin(theta) * radius * SpaceMath.astronomicalUnit;
 
-        double y = NextGaussian(0.0, thickness * 0.25) * SpaceMath.astronomicalUnit;
+        double y = NextGaussian(0.0, _thickness * 0.25) * SpaceMath.astronomicalUnit;
 
         return center + new Vector3d(x, y, z);
     }

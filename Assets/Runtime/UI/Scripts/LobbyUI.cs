@@ -3,6 +3,7 @@ using FishNet;
 using FishNet.Managing.Scened;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using System.Collections;
 
@@ -11,74 +12,134 @@ public class LobbyUI : MonoBehaviour
     // -- Panels -----------------------------------------------------------------
 
     [Header("Panels")]
-    [SerializeField] private GameObject mainMenuPanel;
-    [SerializeField] private GameObject hostPortPanel;
-    [SerializeField] private GameObject hostPanel;
-    [SerializeField] private GameObject joinPanel;
-    [SerializeField] private GameObject connectingPanel;
-    [SerializeField] private GameObject connectedPanel;
+[FormerlySerializedAs("mainMenuPanel")]
+    [SerializeField]
+    private GameObject _mainMenuPanel;
+[FormerlySerializedAs("hostPortPanel")]
+    [SerializeField]
+    private GameObject _hostPortPanel;
+[FormerlySerializedAs("hostPanel")]
+    [SerializeField]
+    private GameObject _hostPanel;
+[FormerlySerializedAs("joinPanel")]
+    [SerializeField]
+    private GameObject _joinPanel;
+[FormerlySerializedAs("connectingPanel")]
+    [SerializeField]
+    private GameObject _connectingPanel;
+[FormerlySerializedAs("connectedPanel")]
+    [SerializeField]
+    private GameObject _connectedPanel;
 
     // -- Main Menu --------------------------------------------------------------
 
     [Header("Main Menu Buttons")]
-    [SerializeField] private Button singleplayerButton;
-    [SerializeField] private Button connectMainServerButton;
-    [SerializeField] private Button hostPrivateLobbyButton;
-    [SerializeField] private Button joinPrivateLobbyButton;
+[FormerlySerializedAs("singleplayerButton")]
+    [SerializeField]
+    private Button _singleplayerButton;
+[FormerlySerializedAs("connectMainServerButton")]
+    [SerializeField]
+    private Button _connectMainServerButton;
+[FormerlySerializedAs("hostPrivateLobbyButton")]
+    [SerializeField]
+    private Button _hostPrivateLobbyButton;
+[FormerlySerializedAs("joinPrivateLobbyButton")]
+    [SerializeField]
+    private Button _joinPrivateLobbyButton;
 
     // -- Host Port Panel --------------------------------------------------------
 
     [Header("Host Port Panel")]
-    [SerializeField] private TMP_InputField hostPortInput;
-    [SerializeField] private Button confirmHostButton;
-    [SerializeField] private Button cancelHostButton;
+[FormerlySerializedAs("hostPortInput")]
+    [SerializeField]
+    private TMP_InputField _hostPortInput;
+[FormerlySerializedAs("confirmHostButton")]
+    [SerializeField]
+    private Button _confirmHostButton;
+[FormerlySerializedAs("cancelHostButton")]
+    [SerializeField]
+    private Button _cancelHostButton;
 
     // -- Host Panel -------------------------------------------------------------
 
     [Header("Host Panel")]
     [Tooltip("Displays the base-64 invite code once the public IP is fetched.")]
-    [SerializeField] private TextMeshProUGUI inviteCodeLabel;
-    [SerializeField] private Button          copyInviteCodeButton;
-    [SerializeField] private Button          stopHostingButton;
+[FormerlySerializedAs("inviteCodeLabel")]
+    [SerializeField]
+    private TextMeshProUGUI _inviteCodeLabel;
+[FormerlySerializedAs("copyInviteCodeButton")]
+    [SerializeField]
+    private Button          _copyInviteCodeButton;
+[FormerlySerializedAs("stopHostingButton")]
+    [SerializeField]
+    private Button          _stopHostingButton;
 
     [Tooltip("Optional: clamp 1-64. Leave blank or 0 for unlimited.")]
-    [SerializeField] private TMP_InputField  maxPlayerCountInput;
+[FormerlySerializedAs("maxPlayerCountInput")]
+    [SerializeField]
+    private TMP_InputField  _maxPlayerCountInput;
 
     [Tooltip("Only the host sees this; loads the game scene for all connected clients.")]
-    [SerializeField] private Button          startGameButton;
+[FormerlySerializedAs("startGameButton")]
+    [SerializeField]
+    private Button          _startGameButton;
 
     // -- Join Panel -------------------------------------------------------------
 
     [Header("Join Panel")]
     [Tooltip("Paste the base-64 invite code from the host here.")]
-    [SerializeField] private TMP_InputField inviteCodeInput;
-    [SerializeField] private Button         joinByCodeButton;
+[FormerlySerializedAs("inviteCodeInput")]
+    [SerializeField]
+    private TMP_InputField _inviteCodeInput;
+[FormerlySerializedAs("joinByCodeButton")]
+    [SerializeField]
+    private Button         _joinByCodeButton;
 
     [Tooltip("Direct IP connection — useful for LAN play.")]
-    [SerializeField] private TMP_InputField directIPInput;
-    [SerializeField] private TMP_InputField directPortInput;
-    [SerializeField] private Button         joinByIPButton;
-    [SerializeField] private Button         cancelJoinButton;
+[FormerlySerializedAs("directIPInput")]
+    [SerializeField]
+    private TMP_InputField _directIPInput;
+[FormerlySerializedAs("directPortInput")]
+    [SerializeField]
+    private TMP_InputField _directPortInput;
+[FormerlySerializedAs("joinByIPButton")]
+    [SerializeField]
+    private Button         _joinByIPButton;
+[FormerlySerializedAs("cancelJoinButton")]
+    [SerializeField]
+    private Button         _cancelJoinButton;
 
     // -- Connecting Panel -------------------------------------------------------
 
     [Header("Connecting Panel")]
-    [SerializeField] private Button cancelConnectButton;
+[FormerlySerializedAs("cancelConnectButton")]
+    [SerializeField]
+    private Button _cancelConnectButton;
 
     // -- Connected Panel -------------------------------------------------------
 
     [Header("Connected Panel")]
-    [SerializeField] private Button disconnectButton;
+[FormerlySerializedAs("disconnectButton")]
+    [SerializeField]
+    private Button _disconnectButton;
 
     // -- Shared -----------------------------------------------------------------
 
     [Header("Shared")]
     [Tooltip("Small status / error label visible on every panel.")]
-    [SerializeField] private GameObject statusParent;
-    [SerializeField] private TextMeshProUGUI statusLabel;
-    [SerializeField] private TMP_InputField[] usernameInputs;
+[FormerlySerializedAs("statusParent")]
+    [SerializeField]
+    private GameObject _statusParent;
+[FormerlySerializedAs("statusLabel")]
+    [SerializeField]
+    private TextMeshProUGUI _statusLabel;
+[FormerlySerializedAs("usernameInputs")]
+    [SerializeField]
+    private TMP_InputField[] _usernameInputs;
     [Tooltip("Shows 'X / Y players' or 'X players' if max is 0.")]
-    [SerializeField] private TextMeshProUGUI[] playerCountLabels;
+[FormerlySerializedAs("playerCountLabels")]
+    [SerializeField]
+    private TextMeshProUGUI[] _playerCountLabels;
 
     // -- Lifecycle --------------------------------------------------------------
     private void OnEnable()
@@ -89,27 +150,27 @@ public class LobbyUI : MonoBehaviour
         lm.OnInviteCodeReady    += HandleInviteCodeReady;
         lm.OnPlayerCountChanged += HandlePlayerCountChanged;
 
-        singleplayerButton     .onClick.AddListener(OnClickSingleplayer);
-        connectMainServerButton.onClick.AddListener(OnClickMainServer);
-        hostPrivateLobbyButton .onClick.AddListener(OnClickHost);
-        joinPrivateLobbyButton .onClick.AddListener(() => ShowPanel(joinPanel));
-        confirmHostButton      .onClick.AddListener(OnClickConfirmHost);
-        cancelHostButton       .onClick.AddListener(() => ShowPanel(mainMenuPanel));
-        copyInviteCodeButton   .onClick.AddListener(OnClickCopyCode);
-        stopHostingButton      .onClick.AddListener(OnClickStopHosting);
-        startGameButton        .onClick.AddListener(OnClickStartGame);
-        joinByCodeButton       .onClick.AddListener(OnClickJoinByCode);
-        joinByIPButton         .onClick.AddListener(OnClickJoinByIP);
-        cancelJoinButton       .onClick.AddListener(() => ShowPanel(mainMenuPanel));
-        cancelConnectButton    .onClick.AddListener(Disconnect);
-        disconnectButton       .onClick.AddListener(Disconnect);
+        _singleplayerButton     .onClick.AddListener(OnClickSingleplayer);
+        _connectMainServerButton.onClick.AddListener(OnClickMainServer);
+        _hostPrivateLobbyButton .onClick.AddListener(OnClickHost);
+        _joinPrivateLobbyButton .onClick.AddListener(() => ShowPanel(_joinPanel));
+        _confirmHostButton      .onClick.AddListener(OnClickConfirmHost);
+        _cancelHostButton       .onClick.AddListener(() => ShowPanel(_mainMenuPanel));
+        _copyInviteCodeButton   .onClick.AddListener(OnClickCopyCode);
+        _stopHostingButton      .onClick.AddListener(OnClickStopHosting);
+        _startGameButton        .onClick.AddListener(OnClickStartGame);
+        _joinByCodeButton       .onClick.AddListener(OnClickJoinByCode);
+        _joinByIPButton         .onClick.AddListener(OnClickJoinByIP);
+        _cancelJoinButton       .onClick.AddListener(() => ShowPanel(_mainMenuPanel));
+        _cancelConnectButton    .onClick.AddListener(Disconnect);
+        _disconnectButton       .onClick.AddListener(Disconnect);
 
-        maxPlayerCountInput.onValueChanged.AddListener(OnMaxPlayersChanged);
-        for(int i = 0; i < usernameInputs.Length; i++)
+        _maxPlayerCountInput.onValueChanged.AddListener(OnMaxPlayersChanged);
+        for(int i = 0; i < _usernameInputs.Length; i++)
         {
-            usernameInputs[i].onValueChanged.AddListener(OnUsernameChanged);
+            _usernameInputs[i].onValueChanged.AddListener(OnUsernameChanged);
         }
-        ShowPanel(mainMenuPanel);
+        ShowPanel(_mainMenuPanel);
 
         SceneLoader.Instance.OnStartSceneLoad += HidePanels;
     }
@@ -124,25 +185,25 @@ public class LobbyUI : MonoBehaviour
         lm.OnInviteCodeReady    -= HandleInviteCodeReady;
         lm.OnPlayerCountChanged -= HandlePlayerCountChanged;
 
-        singleplayerButton     .onClick.RemoveListener(OnClickSingleplayer);
-        connectMainServerButton.onClick.RemoveListener(OnClickMainServer);
-        hostPrivateLobbyButton .onClick.RemoveListener(OnClickHost);
-        joinPrivateLobbyButton .onClick.RemoveAllListeners();
-        confirmHostButton      .onClick.RemoveListener(OnClickConfirmHost);
-        cancelHostButton       .onClick.RemoveAllListeners();
-        copyInviteCodeButton   .onClick.RemoveListener(OnClickCopyCode);
-        stopHostingButton      .onClick.RemoveListener(OnClickStopHosting);
-        startGameButton        .onClick.RemoveListener(OnClickStartGame);
-        joinByCodeButton       .onClick.RemoveListener(OnClickJoinByCode);
-        joinByIPButton         .onClick.RemoveListener(OnClickJoinByIP);
-        cancelJoinButton       .onClick.RemoveAllListeners();
-        cancelConnectButton    .onClick.RemoveListener(Disconnect);
-        disconnectButton       .onClick.RemoveListener(Disconnect);
+        _singleplayerButton     .onClick.RemoveListener(OnClickSingleplayer);
+        _connectMainServerButton.onClick.RemoveListener(OnClickMainServer);
+        _hostPrivateLobbyButton .onClick.RemoveListener(OnClickHost);
+        _joinPrivateLobbyButton .onClick.RemoveAllListeners();
+        _confirmHostButton      .onClick.RemoveListener(OnClickConfirmHost);
+        _cancelHostButton       .onClick.RemoveAllListeners();
+        _copyInviteCodeButton   .onClick.RemoveListener(OnClickCopyCode);
+        _stopHostingButton      .onClick.RemoveListener(OnClickStopHosting);
+        _startGameButton        .onClick.RemoveListener(OnClickStartGame);
+        _joinByCodeButton       .onClick.RemoveListener(OnClickJoinByCode);
+        _joinByIPButton         .onClick.RemoveListener(OnClickJoinByIP);
+        _cancelJoinButton       .onClick.RemoveAllListeners();
+        _cancelConnectButton    .onClick.RemoveListener(Disconnect);
+        _disconnectButton       .onClick.RemoveListener(Disconnect);
 
-        maxPlayerCountInput.onValueChanged.RemoveListener(OnMaxPlayersChanged);
-        for(int i = 0; i < usernameInputs.Length; i++)
+        _maxPlayerCountInput.onValueChanged.RemoveListener(OnMaxPlayersChanged);
+        for(int i = 0; i < _usernameInputs.Length; i++)
         {
-            usernameInputs[i].onValueChanged.RemoveListener(OnUsernameChanged);
+            _usernameInputs[i].onValueChanged.RemoveListener(OnUsernameChanged);
         }
         SceneLoader.Instance.OnStartSceneLoad -= HidePanels;
     }
@@ -158,44 +219,44 @@ public class LobbyUI : MonoBehaviour
     private void OnClickMainServer()
     {
         SetStatus("Connecting to main server...");
-        ShowPanel(connectingPanel);
+        ShowPanel(_connectingPanel);
         LobbyManager.Instance.ConnectToMainServer();
     }
 
     private void OnClickHost()
     {
-        ShowPanel(hostPortPanel);
-        hostPortInput.SetTextWithoutNotify(LobbyManager.Instance.GetPrivateLobbyPort().ToString());
+        ShowPanel(_hostPortPanel);
+        _hostPortInput.SetTextWithoutNotify(LobbyManager.Instance.GetPrivateLobbyPort().ToString());
     }
 
     private void OnClickConfirmHost()
     {
-        ushort port = ushort.TryParse(hostPortInput.text.Trim(), out ushort p) ? p : (ushort)7771;
+        ushort port = ushort.TryParse(_hostPortInput.text.Trim(), out ushort p) ? p : (ushort)7771;
 
         LobbyManager.Instance.SetPrivateLobbyPort(port);
 
         int maxPlayers = ParseMaxPlayers();
 
-        inviteCodeLabel.text = "Fetching your public IP...";
-        for (int i = 0; i < playerCountLabels.Length; i++)
+        _inviteCodeLabel.text = "Fetching your public IP...";
+        for (int i = 0; i < _playerCountLabels.Length; i++)
         {
-            playerCountLabels[i].text = FormatPlayerCount(1, maxPlayers);
+            _playerCountLabels[i].text = FormatPlayerCount(1, maxPlayers);
         }
-        ShowPanel(hostPanel);
+        ShowPanel(_hostPanel);
 
         LobbyManager.Instance.HostPrivateLobby(maxPlayers);
     }
 
     private void OnClickCopyCode()
     {
-        GUIUtility.systemCopyBuffer = inviteCodeLabel.text;
+        GUIUtility.systemCopyBuffer = _inviteCodeLabel.text;
         SetStatus("Invite code copied to clipboard.");
     }
 
     private void OnClickStopHosting()
     {
         LobbyManager.Instance.IntentionallyDisconnect();
-        ShowPanel(mainMenuPanel);
+        ShowPanel(_mainMenuPanel);
     }
 
     private void OnClickStartGame()
@@ -215,27 +276,31 @@ public class LobbyUI : MonoBehaviour
 
     private void OnClickJoinByCode()
     {
-        string code = inviteCodeInput.text.Trim();
-        if (string.IsNullOrEmpty(code)) { SetStatus("Paste an invite code first."); return; }
+        string code = _inviteCodeInput.text.Trim();
+        if (string.IsNullOrEmpty(code))
+        {
+            SetStatus("Paste an invite code first.");
+            return;
+        }
         SetStatus("Connecting...");
-        ShowPanel(connectingPanel);
+        ShowPanel(_connectingPanel);
         LobbyManager.Instance.JoinByInviteCode(code);
     }
 
     private void OnClickJoinByIP()
     {
-        string ip = directIPInput.text.Trim();
+        string ip = _directIPInput.text.Trim();
         if (string.IsNullOrEmpty(ip)) { SetStatus("Enter an IP address."); return; }
-        ushort port = ushort.TryParse(directPortInput.text.Trim(), out ushort p) ? p : (ushort)7771;
+        ushort port = ushort.TryParse(_directPortInput.text.Trim(), out ushort p) ? p : (ushort)7771;
         SetStatus($"Connecting to {ip}:{port}...");
-        ShowPanel(connectingPanel);
+        ShowPanel(_connectingPanel);
         LobbyManager.Instance.JoinByAddress(ip, port);
     }
 
     private void Disconnect()
     {
         LobbyManager.Instance.IntentionallyDisconnect();
-        ShowPanel(joinPanel);
+        ShowPanel(_joinPanel);
         ShowStatus(false);
     }
 
@@ -246,14 +311,14 @@ public class LobbyUI : MonoBehaviour
         if (string.IsNullOrWhiteSpace(value))
         {
             // Empty = unlimited; clear placeholder text
-            maxPlayerCountInput.text = "";
+            _maxPlayerCountInput.text = "";
             return;
         }
 
         if (!int.TryParse(value, out int parsed))
         {
             // Non-numeric: reset to empty (unlimited)
-            maxPlayerCountInput.text = "";
+            _maxPlayerCountInput.text = "";
             SetStatus("Max players must be a number (leave blank or 0 for unlimited).");
             return;
         }
@@ -262,7 +327,7 @@ public class LobbyUI : MonoBehaviour
         int clamped = Mathf.Clamp(parsed, 0, 64);
         if (clamped != parsed)
         {
-            maxPlayerCountInput.text = clamped.ToString();
+            _maxPlayerCountInput.text = clamped.ToString();
             SetStatus(parsed < 0
                 ? "Minimum 1 player (0 for unlimited)."
                 : "Maximum 64 players.");
@@ -287,13 +352,13 @@ public class LobbyUI : MonoBehaviour
         {
             case LobbyManager.LobbyState.Disconnected:
                 gameObject.SetActive(true); // Re-show if kicked from an active session
-                ShowPanel(mainMenuPanel);
+                ShowPanel(_mainMenuPanel);
                 break;
             case LobbyManager.LobbyState.Hosting:
                 SetStatus("Hosting. Waiting for players...");
                 break;
             case LobbyManager.LobbyState.Connected:
-                ShowPanel(connectedPanel);
+                ShowPanel(_connectedPanel);
 
                 break;
         }
@@ -301,20 +366,20 @@ public class LobbyUI : MonoBehaviour
 
     private void HandleConnectionFailed(string reason)
     {
-        ShowPanel(mainMenuPanel);
+        ShowPanel(_mainMenuPanel);
         SetStatus(reason);
     }
 
     private void HandleInviteCodeReady(string code)
     {
-        inviteCodeLabel.text = code;
+        _inviteCodeLabel.text = code;
     }
 
     private void HandlePlayerCountChanged(int current, int max)
     {
-        for (int i = 0; i < playerCountLabels.Length; i++)
+        for (int i = 0; i < _playerCountLabels.Length; i++)
         {
-            playerCountLabels[i].text = FormatPlayerCount(current, max);
+            _playerCountLabels[i].text = FormatPlayerCount(current, max);
         }
     }
 
@@ -322,57 +387,57 @@ public class LobbyUI : MonoBehaviour
 
     private void UpdateUsernameFields()
     {
-        for(int i = 0; i < usernameInputs.Length; i++)
+        for(int i = 0; i < _usernameInputs.Length; i++)
         {
-            usernameInputs[i].SetTextWithoutNotify(LobbyManager.Instance.GetLocalUsername());
+            _usernameInputs[i].SetTextWithoutNotify(LobbyManager.Instance.GetLocalUsername());
         }
     }
 
     private void ShowPanel(GameObject target)
     {
-        mainMenuPanel  .SetActive(target == mainMenuPanel);
-        hostPortPanel  .SetActive(target == hostPortPanel);
-        hostPanel      .SetActive(target == hostPanel);
-        joinPanel      .SetActive(target == joinPanel);
-        connectingPanel.SetActive(target == connectingPanel);
-        connectedPanel .SetActive(target == connectedPanel);
+        _mainMenuPanel  .SetActive(target == _mainMenuPanel);
+        _hostPortPanel  .SetActive(target == _hostPortPanel);
+        _hostPanel      .SetActive(target == _hostPanel);
+        _joinPanel      .SetActive(target == _joinPanel);
+        _connectingPanel.SetActive(target == _connectingPanel);
+        _connectedPanel .SetActive(target == _connectedPanel);
         // ShowStatus(false);
         UpdateUsernameFields();
     }
 
     private void SetStatus(string msg)
     {
-        if (statusLabel != null)
+        if (_statusLabel != null)
         {
-            statusLabel.text = msg;
+            _statusLabel.text = msg;
             ShowStatus(true);
         }
     }
 
     private void ShowStatus(bool active)
     {
-        if (statusParent.activeSelf != active)
-            statusParent.SetActive(active);
+        if (_statusParent.activeSelf != active)
+            _statusParent.SetActive(active);
     }
     
     private void HidePanels()
     {
-        mainMenuPanel  .SetActive(false);
-        hostPortPanel  .SetActive(false);
-        hostPanel      .SetActive(false);
-        joinPanel      .SetActive(false);
-        connectingPanel.SetActive(false);
-        connectedPanel .SetActive(false);
+        _mainMenuPanel  .SetActive(false);
+        _hostPortPanel  .SetActive(false);
+        _hostPanel      .SetActive(false);
+        _joinPanel      .SetActive(false);
+        _connectingPanel.SetActive(false);
+        _connectedPanel .SetActive(false);
         ShowStatus(false);
     }
 
     /// <summary>
-    /// Reads and validates maxPlayerCountInput.
+    /// Reads and validates _maxPlayerCountInput.
     /// Returns 0 (unlimited) if blank, and clamps to [0, 64] otherwise.
     /// </summary>
     private int ParseMaxPlayers()
     {
-        string raw = maxPlayerCountInput.text.Trim();
+        string raw = _maxPlayerCountInput.text.Trim();
         if (string.IsNullOrEmpty(raw))
             return 0;
         return int.TryParse(raw, out int v) ? Mathf.Clamp(v, 0, 64) : 0;

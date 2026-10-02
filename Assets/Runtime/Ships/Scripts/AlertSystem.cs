@@ -3,35 +3,58 @@ using FishNet.Connection;
 using FishNet.Object;
 using UnityEngine.UI;
 using UnityEngine;
+using UnityEngine.Serialization;
 using System.Collections.Generic;
 
 public class AlertSystem : MonoBehaviour
 {
-    [SerializeField] private Radar radar;
+[FormerlySerializedAs("radar")]
+    [SerializeField]
+    private Radar _radar;
 
-    [SerializeField] private AudioSource lockAudioSource;
-    [SerializeField] private AudioSource contactAudioSource;
-    [SerializeField] private AudioClip radarLockClip;
-    [SerializeField] private AudioClip missileLockClip;
-    [SerializeField] private AudioClip contactClip;
-    [SerializeField] private AudioClip specialContactClip;
 
-    [SerializeField] private Button[] alertButtons;
-    private bool[] alertMutes;
+[FormerlySerializedAs("lockAudioSource")]
+    [SerializeField]
+    private AudioSource _lockAudioSource;
+[FormerlySerializedAs("contactAudioSource")]
+    [SerializeField]
+    private AudioSource _contactAudioSource;
+[FormerlySerializedAs("radarLockClip")]
+    [SerializeField]
+    private AudioClip _radarLockClip;
+[FormerlySerializedAs("missileLockClip")]
+    [SerializeField]
+    private AudioClip _missileLockClip;
+[FormerlySerializedAs("contactClip")]
+    [SerializeField]
+    private AudioClip _contactClip;
+[FormerlySerializedAs("specialContactClip")]
+    [SerializeField]
+    private AudioClip _specialContactClip;
+
+
+[FormerlySerializedAs("alertButtons")]
+    [SerializeField]
+    private Button[] _alertButtons;
+    private bool[] _alertMutes;
     private Dictionary<string, int> alertMap = new Dictionary<string, int>();
 
-    [SerializeField] private Color unmutedColor = Color.red;
-    [SerializeField] private Color mutedColor = Color.softRed;
+[FormerlySerializedAs("unmutedColor")]
+    [SerializeField]
+    private Color _unmutedColor = Color.red;
+[FormerlySerializedAs("mutedColor")]
+    [SerializeField]
+    private Color _mutedColor = Color.softRed;
 
     private void Awake()
     {
-        radar.OnRadarLockChange += UpdateRadarLock;
-        radar.OnMissileLockChange += UpdateMissileLock;
+        _radar.OnRadarLockChange += UpdateRadarLock;
+        _radar.OnMissileLockChange += UpdateMissileLock;
 
-        alertMutes = new bool[alertButtons.Length];
-        foreach (Button button in alertButtons)
+        _alertMutes = new bool[_alertButtons.Length];
+        foreach (Button button in _alertButtons)
         {
-            int index = Array.IndexOf(alertButtons, button);
+            int index = Array.IndexOf(_alertButtons, button);
             alertMap.Add(button.name, index);
             button.onClick.AddListener(() => OnClickAlertButton(index));
         }
@@ -39,54 +62,54 @@ public class AlertSystem : MonoBehaviour
 
     private void OnDestroy()
     {
-        radar.OnRadarLockChange -= UpdateRadarLock;
-        radar.OnMissileLockChange -= UpdateMissileLock;
+        _radar.OnRadarLockChange -= UpdateRadarLock;
+        _radar.OnMissileLockChange -= UpdateMissileLock;
         alertMap.Clear();
-        for(int i = 0; i < alertButtons.Length; i++)
+        for(int i = 0; i < _alertButtons.Length; i++)
         {
-            alertButtons[i].onClick.RemoveAllListeners();
+            _alertButtons[i].onClick.RemoveAllListeners();
         }
     }
 
     public void NewContact()
     {
-        if (!radar.IsEnabled)
+        if (!_radar.IsEnabled)
             return;
-        contactAudioSource.Stop();
-        contactAudioSource.clip = contactClip;
-        contactAudioSource.Play();
+        _contactAudioSource.Stop();
+        _contactAudioSource.clip = _contactClip;
+        _contactAudioSource.Play();
     }
 
     public void NewSpecialContact()
     {
-        if (!radar.IsEnabled)
+        if (!_radar.IsEnabled)
             return;
-        contactAudioSource.Stop();
-        contactAudioSource.clip = specialContactClip;
-        contactAudioSource.Play();
+        _contactAudioSource.Stop();
+        _contactAudioSource.clip = _specialContactClip;
+        _contactAudioSource.Play();
     }
 
     private void UpdateRadarLock()
     {
-        if (!radar.IsEnabled)
+        if (!_radar.IsEnabled)
             return;
-        if (radar.radarLocks > 0)
+        if (_radar.radarLocks > 0)
         {
-            if (lockAudioSource.clip != radarLockClip)
-                lockAudioSource.clip = radarLockClip;
+            if (_lockAudioSource.clip != _radarLockClip)
+                _lockAudioSource.clip = _radarLockClip;
             if (alertMap.TryGetValue("Radar Lock", out int index))
             {
-                alertButtons[index].gameObject.SetActive(true);
-                lockAudioSource.mute = alertMutes[index];
+                _alertButtons[index].gameObject.SetActive(true);
+                _lockAudioSource.mute = _alertMutes[index];
             }
-            if (!lockAudioSource.mute && !lockAudioSource.isPlaying)
-                lockAudioSource.Play();
+            if (!_lockAudioSource.mute && !_lockAudioSource.isPlaying)
+                _lockAudioSource.Play();
         }
-        else if (radar.radarLocks <= 0)
+        else if (_radar.radarLocks <= 0)
         {
-            if (radar.missileLocks <= 0)
+            if (_radar.missileLocks <= 0)
             {
-                lockAudioSource.Stop();
+                _lockAudioSource.Stop();
             }
             else
             {
@@ -94,32 +117,32 @@ public class AlertSystem : MonoBehaviour
             }
             if (alertMap.TryGetValue("Radar Lock", out int index))
             {
-                alertButtons[index].gameObject.SetActive(false);
+                _alertButtons[index].gameObject.SetActive(false);
             }
         }
     }
 
     private void UpdateMissileLock()
     {
-        if (!radar.IsEnabled)
+        if (!_radar.IsEnabled)
             return;
-        if (radar.missileLocks > 0)
+        if (_radar.missileLocks > 0)
         {
-            if (lockAudioSource.clip != missileLockClip)
-                lockAudioSource.clip = missileLockClip;
+            if (_lockAudioSource.clip != _missileLockClip)
+                _lockAudioSource.clip = _missileLockClip;
             if (alertMap.TryGetValue("Missile Lock", out int index))
             {
-                alertButtons[index].gameObject.SetActive(true);
-                lockAudioSource.mute = alertMutes[index];
+                _alertButtons[index].gameObject.SetActive(true);
+                _lockAudioSource.mute = _alertMutes[index];
             }
-            if (!lockAudioSource.mute && !lockAudioSource.isPlaying)
-                lockAudioSource.Play();
+            if (!_lockAudioSource.mute && !_lockAudioSource.isPlaying)
+                _lockAudioSource.Play();
         }
-        else if (radar.missileLocks <= 0)
+        else if (_radar.missileLocks <= 0)
         {
-            if (radar.radarLocks <= 0)
+            if (_radar.radarLocks <= 0)
             {
-                lockAudioSource.Stop();
+                _lockAudioSource.Stop();
             }
             else
             {
@@ -127,7 +150,7 @@ public class AlertSystem : MonoBehaviour
             }
             if (alertMap.TryGetValue("Missile Lock", out int index))
             {
-                alertButtons[index].gameObject.SetActive(false);
+                _alertButtons[index].gameObject.SetActive(false);
             }
         }
     }
@@ -136,10 +159,10 @@ public class AlertSystem : MonoBehaviour
     {
         if (alertMap.TryGetValue(name, out int index))
         {
-            if (alertButtons[index].gameObject.activeSelf != value)
+            if (_alertButtons[index].gameObject.activeSelf != value)
             {
-                alertButtons[index].gameObject.SetActive(value);
-                if (alertButtons[index].TryGetComponent<AudioSource>(out var alertAudioSource))
+                _alertButtons[index].gameObject.SetActive(value);
+                if (_alertButtons[index].TryGetComponent<AudioSource>(out var alertAudioSource))
                 {
                     if (alertAudioSource.isActiveAndEnabled && !alertAudioSource.isPlaying)
                     {
@@ -152,22 +175,22 @@ public class AlertSystem : MonoBehaviour
 
     private void OnClickAlertButton(int index)
     {
-        if (index < 0 || index >= alertButtons.Length)
+        if (index < 0 || index >= _alertButtons.Length)
             return;
-        alertMutes[index] = !alertMutes[index];
-        alertButtons[index].image.color = alertMutes[index] ? mutedColor : unmutedColor;
-        switch (alertButtons[index].name)
+        _alertMutes[index] = !_alertMutes[index];
+        _alertButtons[index].image.color = _alertMutes[index] ? _mutedColor : _unmutedColor;
+        switch (_alertButtons[index].name)
         {
             case "Radar Lock":
-                lockAudioSource.mute = alertMutes[index];
+                _lockAudioSource.mute = _alertMutes[index];
                 break;
             case "Missile Lock":
-                lockAudioSource.mute = alertMutes[index];
+                _lockAudioSource.mute = _alertMutes[index];
                 break;
             default:
-                if (alertButtons[index].TryGetComponent<AudioSource>(out var alertAudioSource))
+                if (_alertButtons[index].TryGetComponent<AudioSource>(out var alertAudioSource))
                 {
-                    alertAudioSource.mute = alertMutes[index];
+                    alertAudioSource.mute = _alertMutes[index];
                 }
                 break;
         }

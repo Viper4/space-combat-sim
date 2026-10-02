@@ -14,13 +14,13 @@ public class ScreenBlurRendererFeature : ScriptableRendererFeature
 
     public Settings settings = new Settings();
 
-    private Material blurMaterial;
-    private ScreenBlurPass blurPass;
+    private Material _blurMaterial;
+    private ScreenBlurPass _blurPass;
 
-    private static readonly int BlurRadiusID =
+    private static readonly int _BlurRadiusID =
         Shader.PropertyToID("_BlurRadius");
 
-    private static readonly int BlurStrengthID =
+    private static readonly int _BlurStrengthID =
         Shader.PropertyToID("_BlurStrength");
 
     public override void Create()
@@ -34,11 +34,11 @@ public class ScreenBlurRendererFeature : ScriptableRendererFeature
             return;
         }
 
-        blurMaterial =
+        _blurMaterial =
             CoreUtils.CreateEngineMaterial(settings.blurShader);
 
-        blurPass =
-            new ScreenBlurPass(blurMaterial)
+        _blurPass =
+            new ScreenBlurPass(_blurMaterial)
             {
                 renderPassEvent =
                     RenderPassEvent.AfterRenderingPostProcessing
@@ -49,7 +49,7 @@ public class ScreenBlurRendererFeature : ScriptableRendererFeature
         ScriptableRenderer renderer,
         ref RenderingData renderingData)
     {
-        if (blurMaterial == null)
+        if (_blurMaterial == null)
             return;
 
         CameraType cameraType =
@@ -72,27 +72,27 @@ public class ScreenBlurRendererFeature : ScriptableRendererFeature
             return;
         }
 
-        blurMaterial.SetFloat(
-            BlurRadiusID,
+        _blurMaterial.SetFloat(
+            _BlurRadiusID,
             volume.radius.value
         );
 
-        blurMaterial.SetFloat(
-            BlurStrengthID,
+        _blurMaterial.SetFloat(
+            _BlurStrengthID,
             volume.strength.value
         );
 
-        renderer.EnqueuePass(blurPass);
+        renderer.EnqueuePass(_blurPass);
     }
 
     protected override void Dispose(bool disposing)
     {
-        CoreUtils.Destroy(blurMaterial);
+        CoreUtils.Destroy(_blurMaterial);
     }
 
     private class ScreenBlurPass : ScriptableRenderPass
     {
-        private readonly Material material;
+        private readonly Material _material;
 
         private class PassData
         {
@@ -104,7 +104,7 @@ public class ScreenBlurRendererFeature : ScriptableRendererFeature
 
         public ScreenBlurPass(Material material)
         {
-            this.material = material;
+            _material = material;
 
             ConfigureInput(
                 ScriptableRenderPassInput.Color
@@ -168,7 +168,7 @@ public class ScreenBlurRendererFeature : ScriptableRendererFeature
                     horizontalTexture;
 
                 passData.material =
-                    material;
+                    _material;
 
                 passData.passIndex =
                     0;
@@ -225,7 +225,7 @@ public class ScreenBlurRendererFeature : ScriptableRendererFeature
                     verticalTexture;
 
                 passData.material =
-                    material;
+                    _material;
 
                 passData.passIndex =
                     1;

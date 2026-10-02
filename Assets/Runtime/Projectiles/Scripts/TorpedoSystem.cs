@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using SpaceStuff;
 using UnityEngine.InputSystem;
@@ -9,28 +10,41 @@ using FishNet;
 [RequireComponent(typeof(Ship))]
 public class TorpedoSystem : NetworkBehaviour
 {
-    private Ship ship;
-    private TargetingSystem targetingSystem;
-    [SerializeField] private AudioManipulation launchAudio;
+    private Ship _ship;
+    private TargetingSystem _targetingSystem;
+[FormerlySerializedAs("launchAudio")]
+    [SerializeField]
+    private AudioManipulation _launchAudio;
 
-    [SerializeField] private TorpedoPoint[] torpedoPoints;
-    [SerializeField] private Image[] torpedoIcons;
-    [SerializeField] private Color baseUIColor;
-    [SerializeField] private Animation bayDoorAnimation;
-    [SerializeField] private float launchCooldown = 0.25f;
-    private bool torpedoBayDoorOpen = false;
-    private bool canLaunch = true;
 
-    private Torpedo[] launchedTorpedoes;
+[FormerlySerializedAs("torpedoPoints")]
+    [SerializeField]
+    private TorpedoPoint[] _torpedoPoints;
+[FormerlySerializedAs("torpedoIcons")]
+    [SerializeField]
+    private Image[] _torpedoIcons;
+[FormerlySerializedAs("baseUIColor")]
+    [SerializeField]
+    private Color _baseUIColor;
+[FormerlySerializedAs("bayDoorAnimation")]
+    [SerializeField]
+    private Animation _bayDoorAnimation;
+[FormerlySerializedAs("launchCooldown")]
+    [SerializeField]
+    private float _launchCooldown = 0.25f;
+    private bool _torpedoBayDoorOpen = false;
+    private bool _canLaunch = true;
 
-    private bool IsOwnerOrOffline => IsOwner || IsOffline;
+    private Torpedo[] _launchedTorpedoes;
 
-    private bool initialized = false;
+    private bool _IsOwnerOrOffline => IsOwner || IsOffline;
+
+    private bool _initialized = false;
 
     private void Start()
     {
-        ship = GetComponent<Ship>();
-        launchedTorpedoes = new Torpedo[torpedoPoints.Length];
+        _ship = GetComponent<Ship>();
+        _launchedTorpedoes = new Torpedo[_torpedoPoints.Length];
         if (IsOffline)
             Init();
     }
@@ -45,32 +59,32 @@ public class TorpedoSystem : NetworkBehaviour
 
     private void Init()
     {
-        if (initialized)
+        if (_initialized)
             return;
-        if (TryGetComponent(out targetingSystem))
-            targetingSystem.OnTargetChange += SetTarget;
+        if (TryGetComponent(out _targetingSystem))
+            _targetingSystem.OnTargetChange += SetTarget;
         GameManager.Instance.inputActions.Player.Secondary.performed += TryLaunchTorpedo;
-        initialized = true;
+        _initialized = true;
     }
 
     private void OnDestroy()
     {
-        if (targetingSystem != null)
-            targetingSystem.OnTargetChange -= SetTarget;
+        if (_targetingSystem != null)
+            _targetingSystem.OnTargetChange -= SetTarget;
         GameManager.Instance.inputActions.Player.Secondary.performed -= TryLaunchTorpedo;
     }
 
     [ObserversRpc(ExcludeOwner = true)]
     private void ToggleBayDoorObserversRpc(bool open)
     {
-        torpedoBayDoorOpen = open;
+        _torpedoBayDoorOpen = open;
         if (open)
         {
-            bayDoorAnimation.Play("OpenTorpedoBay");
+            _bayDoorAnimation.Play("OpenTorpedoBay");
         }
         else
         {
-            bayDoorAnimation.Play("CloseTorpedoBay");
+            _bayDoorAnimation.Play("CloseTorpedoBay");
         }
     }
 
@@ -82,27 +96,27 @@ public class TorpedoSystem : NetworkBehaviour
 
     public void TorpedoBaySwitch(int state)
     {
-        if (!IsOwnerOrOffline || !ship.isStarted)
+        if (!_IsOwnerOrOffline || !_ship.isStarted)
             return;
-        torpedoBayDoorOpen = state == 1;
-        if (torpedoBayDoorOpen)
+        _torpedoBayDoorOpen = state == 1;
+        if (_torpedoBayDoorOpen)
         {
-            bayDoorAnimation.Play("OpenTorpedoBay");
+            _bayDoorAnimation.Play("OpenTorpedoBay");
         }
         else
         {
-            bayDoorAnimation.Play("CloseTorpedoBay");
+            _bayDoorAnimation.Play("CloseTorpedoBay");
         }
         if (!IsOffline)
-            ToggleBayDoorServerRpc(torpedoBayDoorOpen);
+            ToggleBayDoorServerRpc(_torpedoBayDoorOpen);
     }
 
     private void LaunchTorpedo(int i, RadarTarget lockedTarget)
     {
-        launchAudio.ResetPlay(true);
+        _launchAudio.ResetPlay(true);
 
         if (IsOffline || IsServerInitialized)
-            launchedTorpedoes[i] = torpedoPoints[i].LaunchTorpedo(ship.scaledRigidbody.velocity, ship.scaledRigidbody.angularVelocity, lockedTarget, i, ship.radarTarget.team);
+            _launchedTorpedoes[i] = _torpedoPoints[i].LaunchTorpedo(_ship.scaledRigidbody.velocity, _ship.scaledRigidbody.angularVelocity, lockedTarget, i, _ship.radarTarget.team);
         UpdateTorpedoUI(i, false);
         if (lockedTarget == null)
             Debug.Log(GameLog.ObjectLog(this, "Launched torpedo with no target."));
@@ -138,7 +152,7 @@ public class TorpedoSystem : NetworkBehaviour
         }
         else
         {
-            Debug.LogWarning(GameLog.ObjectLog(this, "Cannot launch torpedo using network object ID as neither client nor server are initialized."));
+            Debug.LogWarning(GameLog.ObjectLog(this, "Cannot launch torpedo using network object ID as neither client nor server are _initialized."));
             return;
         }
         
@@ -160,11 +174,11 @@ public class TorpedoSystem : NetworkBehaviour
     [ServerRpc]
     private void LaunchTorpedoServerRpc(int targetObjectId)
     {
-        if (!torpedoBayDoorOpen || !canLaunch)
+        if (!_torpedoBayDoorOpen || !_canLaunch)
             return;
-        for (int i = 0; i < torpedoPoints.Length; i++)
+        for (int i = 0; i < _torpedoPoints.Length; i++)
         {
-            if (torpedoPoints[i].hasTorpedo)
+            if (_torpedoPoints[i].hasTorpedo)
             {
                 LaunchTorpedoObserversRpc(i, targetObjectId);
                 LaunchTorpedo(i, targetObjectId);
@@ -176,15 +190,15 @@ public class TorpedoSystem : NetworkBehaviour
 
     private void TryLaunchTorpedo(InputAction.CallbackContext context)
     {
-        if (!torpedoBayDoorOpen || !canLaunch || !ship.isStarted)
+        if (!_torpedoBayDoorOpen || !_canLaunch || !_ship.isStarted)
             return;
         if (IsOffline)
         {
-            for (int i = 0; i < torpedoPoints.Length; i++)
+            for (int i = 0; i < _torpedoPoints.Length; i++)
             {
-                if (torpedoPoints[i].hasTorpedo)
+                if (_torpedoPoints[i].hasTorpedo)
                 {
-                    LaunchTorpedo(i, targetingSystem.lockedTarget);
+                    LaunchTorpedo(i, _targetingSystem.LockedTarget);
                     break;
                 }
             }
@@ -192,13 +206,13 @@ public class TorpedoSystem : NetworkBehaviour
         }
         else if (IsOwner)
         {
-            if (targetingSystem.lockedTarget == null)
+            if (_targetingSystem.LockedTarget == null)
             {
                 LaunchTorpedoServerRpc(-1);
             }
-            else if (!targetingSystem.lockedTarget.TryGetComponent<NetworkObject>(out var targetNetworkObject))
+            else if (!_targetingSystem.LockedTarget.TryGetComponent<NetworkObject>(out var targetNetworkObject))
             {
-                Debug.LogWarning(GameLog.ComponentNotFound(this, "TryLaunchTorpedo at lockedTarget", targetingSystem.lockedTarget, "NetworkObject"));
+                Debug.LogWarning(GameLog.ComponentNotFound(this, "TryLaunchTorpedo at lockedTarget", _targetingSystem.LockedTarget, "NetworkObject"));
                 LaunchTorpedoServerRpc(-1);
             }
             else
@@ -212,26 +226,26 @@ public class TorpedoSystem : NetworkBehaviour
 
     private IEnumerator LaunchCooldown()
     {
-        canLaunch = false;
-        yield return new WaitForSeconds(launchCooldown);
-        canLaunch = true;
+        _canLaunch = false;
+        yield return new WaitForSeconds(_launchCooldown);
+        _canLaunch = true;
     }
 
     public void UpdateTorpedoUI(int torpedoIndex, bool active)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
-        torpedoIcons[torpedoIndex].color = active ? baseUIColor : Color.black;
+        _torpedoIcons[torpedoIndex].color = active ? _baseUIColor : Color.black;
     }
 
     [ServerRpc]
     private void SetTargetNullServerRpc()
     {
-        for (int i = 0; i < launchedTorpedoes.Length; i++)
+        for (int i = 0; i < _launchedTorpedoes.Length; i++)
         {
-            if (launchedTorpedoes[i] == null)
+            if (_launchedTorpedoes[i] == null)
                 continue;
-            launchedTorpedoes[i].SetTarget(null);
+            _launchedTorpedoes[i].SetTarget(null);
         }
     }
 
@@ -250,39 +264,39 @@ public class TorpedoSystem : NetworkBehaviour
             return;
         }
 
-        for (int i = 0; i < launchedTorpedoes.Length; i++)
+        for (int i = 0; i < _launchedTorpedoes.Length; i++)
         {
-            if (launchedTorpedoes[i] == null)
+            if (_launchedTorpedoes[i] == null)
                 continue;
-            launchedTorpedoes[i].SetTarget(radarTarget);
+            _launchedTorpedoes[i].SetTarget(radarTarget);
         }
     }
 
     private void SetTarget()
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
         
         if (IsOffline)
         {
-            for (int i = 0; i < launchedTorpedoes.Length; i++)
+            for (int i = 0; i < _launchedTorpedoes.Length; i++)
             {
-                if (launchedTorpedoes[i] == null)
+                if (_launchedTorpedoes[i] == null)
                     continue;
-                launchedTorpedoes[i].SetTarget(targetingSystem.lockedTarget);
+                _launchedTorpedoes[i].SetTarget(_targetingSystem.LockedTarget);
             }
         }
         else if (IsOwner)
         {
-            if (targetingSystem.lockedTarget == null)
+            if (_targetingSystem.LockedTarget == null)
             {
                 SetTargetNullServerRpc();
             }
             else
             {
-                if (!targetingSystem.lockedTarget.TryGetComponent<NetworkObject>(out var targetNetObject))
+                if (!_targetingSystem.LockedTarget.TryGetComponent<NetworkObject>(out var targetNetObject))
                 {
-                    Debug.LogWarning(GameLog.ComponentNotFound(this, "SetTarget to lockedTarget", targetingSystem.lockedTarget, "NetworkObject"));
+                    Debug.LogWarning(GameLog.ComponentNotFound(this, "SetTarget to lockedTarget", _targetingSystem.LockedTarget, "NetworkObject"));
                     return;
                 }
                 SetTargetServerRpc(targetNetObject.ObjectId);

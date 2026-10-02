@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SpaceStuff;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// No need for NetworkBehaviour since we only sychronize the instantiation and let each client visually simulate the bullet.
@@ -10,24 +11,29 @@ using UnityEngine;
 [RequireComponent(typeof(ScaledRigidbody))]
 public class Bullet : MonoBehaviour
 {
-    private ScaledRigidbody scaledRigidbody;
+    private ScaledRigidbody _scaledRigidbody;
 
-    [SerializeField, Tooltip("Additional damage to apply besides already calculated collision damage.")] private float damageAmount = 10;
-    [SerializeField] private float destroyDelay = 5;
+[FormerlySerializedAs("damageAmount")]
+    [SerializeField]
+    [Tooltip("Additional damage to apply besides already calculated collision damage.")]
+    private float _damageAmount = 10;
+[FormerlySerializedAs("destroyDelay")]
+    [SerializeField]
+    private float _destroyDelay = 5;
 
     private void Awake()
     {
-        scaledRigidbody = GetComponent<ScaledRigidbody>();
-        if(destroyDelay > 0)
+        _scaledRigidbody = GetComponent<ScaledRigidbody>();
+        if(_destroyDelay > 0)
         {
-            Destroy(gameObject, destroyDelay);
+            Destroy(gameObject, _destroyDelay);
         }
-        scaledRigidbody.OnScaledCollisionEnter += OnScaledCollide;
+        _scaledRigidbody.OnScaledCollisionEnter += OnScaledCollide;
     }
 
     private void OnDestroy()
     {
-        scaledRigidbody.OnScaledCollisionEnter -= OnScaledCollide;
+        _scaledRigidbody.OnScaledCollisionEnter -= OnScaledCollide;
     }
 
     private void OnScaledCollide(ScaledSpacePhysics.CollisionInfo collisionInfo)
@@ -36,18 +42,18 @@ public class Bullet : MonoBehaviour
         {
             case "Ship":
                 Ship ship = collisionInfo.transformB.GetComponent<Ship>();
-                ship.statSystem.Damage(damageAmount);
+                ship.statSystem.Damage(_damageAmount);
                 break;
             case "Torpedo":
                 collisionInfo.transformB.GetComponent<Torpedo>().Detonate(null);
                 break;
             case "Shields":
-                collisionInfo.transformB.GetComponent<Shields>().Damage(damageAmount, collisionInfo.contactPoint.ToVector3());
+                collisionInfo.transformB.GetComponent<Shields>().Damage(_damageAmount, collisionInfo.contactPoint.ToVector3());
                 break;
             default:
                 if (collisionInfo.transformB.TryGetComponent<StatSystem>(out var statSystem))
                 {
-                    statSystem.Damage(damageAmount);
+                    statSystem.Damage(_damageAmount);
                 }
                 break;
         }
@@ -61,18 +67,18 @@ public class Bullet : MonoBehaviour
         {
             case "Ship":
                 Ship ship = collision.transform.GetComponent<Ship>();
-                ship.statSystem.Damage(damageAmount);
+                ship.statSystem.Damage(_damageAmount);
                 break;
             case "Torpedo":
                 collision.transform.GetComponent<Torpedo>().Detonate(null);
                 break;
             case "Shields":
-                collision.transform.GetComponent<Shields>().Damage(damageAmount, contactPoint);
+                collision.transform.GetComponent<Shields>().Damage(_damageAmount, contactPoint);
                 break;
             default:
                 if (collision.transform.TryGetComponent<StatSystem>(out var statSystem))
                 {
-                    statSystem.Damage(damageAmount);
+                    statSystem.Damage(_damageAmount);
                 }
                 break;
         }

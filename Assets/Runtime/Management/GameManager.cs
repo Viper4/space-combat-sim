@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.InputSystem;
 using System;
 using UnityEngine.Rendering;
@@ -10,19 +11,26 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     public InputActions inputActions;
+    [HideInInspector]
     public GameSettings gameSettings;
     public float sensitivityScale = 0.02f;
     public bool IsPaused;
     public Volume globalVolume;
+    [HideInInspector]
     public Vignette vignette;
+    [HideInInspector]
     public ColorAdjustments colorAdjustments;
+    [HideInInspector]
     public ScreenBlur screenBlur;
+    [HideInInspector]
     public float volumeMultiplier = 1f;
 
     private Dictionary<string, int> rangedSettingMap = new Dictionary<string, int>();
-    [SerializeField] private bool loadSettings = true;
+[FormerlySerializedAs("loadSettings")]
+    [SerializeField]
+    private bool _loadSettings = true;
 
-    private Action[] rangedSettingsActions;
+    private Action[] _rangedSettingsActions;
 
     private void Awake()
     {
@@ -35,13 +43,13 @@ public class GameManager : MonoBehaviour
             inputActions.Enable();
             SaveSystem.Init();
 
-            if (loadSettings)
+            if (_loadSettings)
             {
                 LoadSettings();
             }
-            rangedSettingsActions = new Action[gameSettings.rangedSettings.Count];
+            _rangedSettingsActions = new Action[gameSettings.rangedSettings.Count];
             // int volumeIndex = GetRangedSettingIndex("Master Volume");
-            // rangedSettingsActions[volumeIndex] += OnVolumeUpdated;
+            // _rangedSettingsActions[volumeIndex] += OnVolumeUpdated;
             globalVolume = GetComponentInChildren<Volume>();
             if(globalVolume != null)
             {
@@ -88,9 +96,9 @@ public class GameManager : MonoBehaviour
 
     private void ClearActions()
     {
-        for(int i = 0; i < rangedSettingsActions.Length; i++)
+        for(int i = 0; i < _rangedSettingsActions.Length; i++)
         {
-            rangedSettingsActions[i] = null;
+            _rangedSettingsActions[i] = null;
         }
     }
 
@@ -98,7 +106,7 @@ public class GameManager : MonoBehaviour
     {
         if (rangedSettingMap.TryGetValue(settingName, out var index))
         {
-            rangedSettingsActions[index] += listener;
+            _rangedSettingsActions[index] += listener;
         }
     }
 
@@ -106,7 +114,7 @@ public class GameManager : MonoBehaviour
     {
         if (rangedSettingMap.TryGetValue(settingName, out var index))
         {
-            rangedSettingsActions[index] -= listener;
+            _rangedSettingsActions[index] -= listener;
         }
     }
 
@@ -114,7 +122,7 @@ public class GameManager : MonoBehaviour
     {
         if (rangedSettingMap.TryGetValue(settingName, out var index))
         {
-            rangedSettingsActions[index]?.Invoke();
+            _rangedSettingsActions[index]?.Invoke();
         }
     }
 

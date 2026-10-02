@@ -1,8 +1,8 @@
 using FishNet.Object;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using System.Collections;
@@ -10,47 +10,86 @@ using System.Collections;
 [RequireComponent(typeof(Ship), typeof(TargetingSystem))]
 public class TurretSystem : MonoBehaviour
 {
-    private Ship ship;
-    private TargetingSystem targetingSystem;
+    private Ship _ship;
+    private TargetingSystem _targetingSystem;
 
-    [SerializeField] private Radar radar;
+
+[FormerlySerializedAs("radar")]
+    [SerializeField]
+    private Radar _radar;
     
-    [SerializeField] SliderIndicator ammoIndicator;
-    [SerializeField] private Transform[] turretPoints;
-    [HideInInspector] public Turret[] turrets;
-    [SerializeField] private GameObject turretCrosshairPrefab;
-    private Transform[] turretCrosshairs;
-    private Image[] turretCrosshairImages;
+    [SerializeField]
+    SliderIndicator ammoIndicator;
+[FormerlySerializedAs("turretPoints")]
+    [SerializeField]
+    private Transform[] _turretPoints;
+    [HideInInspector]
+    public Turret[] turrets;
+[FormerlySerializedAs("turretCrosshairPrefab")]
+    [SerializeField]
+    private GameObject _turretCrosshairPrefab;
+    private Transform[] _turretCrosshairs;
+    private Image[] _turretCrosshairImages;
 
     public bool manualControl = false;
 
-    [SerializeField] private Image manualControlCrosshair;
 
-    [SerializeField] private Color crosshairNormalColor;
-    [SerializeField] private Color crosshairHoverColor;
-    [SerializeField] private Color crosshairTriggerColor;
+[FormerlySerializedAs("manualControlCrosshair")]
+    [SerializeField]
+    private Image _manualControlCrosshair;
 
-    [SerializeField] private Sprite turretNormalSprite;
-    [SerializeField] private Sprite turretBlockedSprite;
-    [SerializeField] private Color turretNormalColor;
-    [SerializeField] private Color turretHoverColor;
-    [SerializeField] private Color turretBlockedColor;
 
-    [SerializeField, Tooltip("Tags of RadarTargets to use offensive strategy when targeting")] private string[] offensiveTags;
-    private HashSet<string> offensiveTagsSet = new HashSet<string>();
-    [SerializeField, Tooltip("tags of RadarTargets to use defensive strategy when targeting")] private string[] defensiveTags;
-    private HashSet<string> defensiveTagsSet = new HashSet<string>();
+[FormerlySerializedAs("crosshairNormalColor")]
+    [SerializeField]
+    private Color _crosshairNormalColor;
+[FormerlySerializedAs("crosshairHoverColor")]
+    [SerializeField]
+    private Color _crosshairHoverColor;
+[FormerlySerializedAs("crosshairTriggerColor")]
+    [SerializeField]
+    private Color _crosshairTriggerColor;
+
+
+[FormerlySerializedAs("turretNormalSprite")]
+    [SerializeField]
+    private Sprite _turretNormalSprite;
+[FormerlySerializedAs("turretBlockedSprite")]
+    [SerializeField]
+    private Sprite _turretBlockedSprite;
+[FormerlySerializedAs("turretNormalColor")]
+    [SerializeField]
+    private Color _turretNormalColor;
+[FormerlySerializedAs("turretHoverColor")]
+    [SerializeField]
+    private Color _turretHoverColor;
+[FormerlySerializedAs("turretBlockedColor")]
+    [SerializeField]
+    private Color _turretBlockedColor;
+
+
+[FormerlySerializedAs("offensiveTags")]
+    [SerializeField]
+    [Tooltip("Tags of RadarTargets to use offensive strategy when targeting")]
+    private string[] _offensiveTags;
+    private HashSet<string> _offensiveTagsSet = new HashSet<string>();
+[FormerlySerializedAs("defensiveTags")]
+    [SerializeField]
+    [Tooltip("tags of RadarTargets to use defensive strategy when targeting")]
+    private string[] _defensiveTags;
+    private HashSet<string> _defensiveTagsSet = new HashSet<string>();
 
     public Action StartTargetSearch;
     public Action<RadarTarget, bool> CheckTarget;
     public Action OnManualControlChanged;
 
-    private bool triggerHeld;
+    private bool _triggerHeld;
 
     public bool initialized {get; private set;}
-    private int shootTurn = 0; // index of the turret whose turn it is to shoot next
-    [SerializeField] private float staggerTime = 0.05f;
-    private float lastShotTime = 0f;
+    private int _shootTurn = 0; // index of the turret whose turn it is to shoot next
+[FormerlySerializedAs("staggerTime")]
+    [SerializeField]
+    private float _staggerTime = 0.05f;
+    private float _lastShotTime = 0f;
 
     private IEnumerator Start()
     {
@@ -66,36 +105,36 @@ public class TurretSystem : MonoBehaviour
         if (initialized)
             return;
 
-        ship = GetComponent<Ship>();
-        targetingSystem = GetComponent<TargetingSystem>();
-        for (int i = 0; i < offensiveTags.Length; i++)
+        _ship = GetComponent<Ship>();
+        _targetingSystem = GetComponent<TargetingSystem>();
+        for (int i = 0; i < _offensiveTags.Length; i++)
         {
-            offensiveTagsSet.Add(offensiveTags[i]);
+            _offensiveTagsSet.Add(_offensiveTags[i]);
         }
-        for (int i = 0; i < defensiveTags.Length; i++)
+        for (int i = 0; i < _defensiveTags.Length; i++)
         {
-            defensiveTagsSet.Add(defensiveTags[i]);
+            _defensiveTagsSet.Add(_defensiveTags[i]);
         }
-        Collider[] shipColliders = ship.scaledRigidbody.scaledTransform.CloneTrackedColliders();
+        Collider[] shipColliders = _ship.scaledRigidbody.scaledTransform.CloneTrackedColliders();
 
-        turrets = new Turret[turretPoints.Length];
-        turretCrosshairs = new Transform[turretPoints.Length];
-        turretCrosshairImages = new Image[turretPoints.Length];
-        for (int i = 0; i < turretPoints.Length; i++)
+        turrets = new Turret[_turretPoints.Length];
+        _turretCrosshairs = new Transform[_turretPoints.Length];
+        _turretCrosshairImages = new Image[_turretPoints.Length];
+        for (int i = 0; i < _turretPoints.Length; i++)
         {
-            turrets[i] = turretPoints[i].GetChild(0).GetComponent<Turret>();
+            turrets[i] = _turretPoints[i].GetChild(0).GetComponent<Turret>();
             turrets[i].turnIndex = i;
             for(int j = 0; j < shipColliders.Length; j++)
             {
                 turrets[i].AddIgnoredCollider(shipColliders[j]);
             }
-            GameObject newCrosshair = Instantiate(turretCrosshairPrefab, HUDSystem.Instance.combatPanel);
-            turretCrosshairs[i] = newCrosshair.transform;
-            turretCrosshairImages[i] = newCrosshair.GetComponent<Image>();
+            GameObject newCrosshair = Instantiate(_turretCrosshairPrefab, HUDSystem.Instance.combatPanel);
+            _turretCrosshairs[i] = newCrosshair.transform;
+            _turretCrosshairImages[i] = newCrosshair.GetComponent<Image>();
         }
         
-        targetingSystem.SetCrosshairActive(!manualControl);
-        manualControlCrosshair.gameObject.SetActive(manualControl);
+        _targetingSystem.SetCrosshairActive(!manualControl);
+        _manualControlCrosshair.gameObject.SetActive(manualControl);
         GameManager.Instance.inputActions.Player.Primary.performed += StartTrigger;
         GameManager.Instance.inputActions.Player.Primary.canceled += StopTrigger;
 
@@ -112,42 +151,42 @@ public class TurretSystem : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!initialized || !ship.isStarted)
+        if (!initialized || !_ship.isStarted)
             return;
         if (manualControl)
         {
-            if (triggerHeld)
+            if (_triggerHeld)
             {
-                manualControlCrosshair.color = crosshairTriggerColor;
+                _manualControlCrosshair.color = _crosshairTriggerColor;
             }
-            else if (targetingSystem.CrosshairIsHovering())
+            else if (_targetingSystem.CrosshairIsHovering())
             {
-                manualControlCrosshair.color = crosshairHoverColor;
+                _manualControlCrosshair.color = _crosshairHoverColor;
             }
             else
             {
-                manualControlCrosshair.color = crosshairNormalColor;
+                _manualControlCrosshair.color = _crosshairNormalColor;
             }
             
             for (int i = 0; i < turrets.Length; i++)
             {
                 Turret turret = turrets[i];
-                turret.currentTarget = targetingSystem.lockedTarget;
-                if (targetingSystem.lockedTarget == null)
-                    turret.aimDirection = targetingSystem.GetAimPoint() - turret.firePoint.position;
+                turret.SetTarget(_targetingSystem.LockedTarget);
+                if (_targetingSystem.LockedTarget == null)
+                    turret.aimDirection = _targetingSystem.GetAimPoint() - turret.firePoint.position;
                 UpdateTurretOnHUD(i);
             }
         }
-        else if (radar != null && radar.IsEnabled)
+        else if (_radar != null && _radar.IsEnabled)
         {
             StartTargetSearch?.Invoke();
-            foreach (RadarTarget radarTarget in radar.GetAllDetectedTargets())
+            foreach (RadarTarget radarTarget in _radar.GetAllDetectedTargets())
             {
-                if (radarTarget.team == ship.radarTarget.team)
+                if (radarTarget.team == _ship.radarTarget.team)
                     continue;
-                double sqrDistance = (radarTarget.scaledRigidbody.scaledTransform.realPosition - ship.scaledRigidbody.scaledTransform.realPosition).sqrMagnitude;
-                double killRadius = radar.GetKillRadius(radarTarget.tag, 500.0);
-                bool inKillRadius = radar.IsKillOn(radarTarget.tag) && sqrDistance < killRadius * killRadius;
+                double sqrDistance = (radarTarget.scaledRigidbody.scaledTransform.realPosition - _ship.scaledRigidbody.scaledTransform.realPosition).sqrMagnitude;
+                double killRadius = _radar.GetKillRadius(radarTarget.tag, 500.0);
+                bool inKillRadius = _radar.IsKillOn(radarTarget.tag) && sqrDistance < killRadius * killRadius;
                 CheckTarget?.Invoke(radarTarget, inKillRadius);
             }
 
@@ -164,14 +203,14 @@ public class TurretSystem : MonoBehaviour
 
     private void StartTrigger(InputAction.CallbackContext context)
     {
-        if (GameManager.Instance.IsPaused || !ship.isStarted)
+        if (GameManager.Instance.IsPaused || !_ship.isStarted)
             return;
-        triggerHeld = true;
+        _triggerHeld = true;
         if (!manualControl)
             return;
         for (int i = 0; i < turrets.Length; i++)
         {
-            turrets[i].SetShootDesire(triggerHeld);
+            turrets[i].SetShootDesire(_triggerHeld);
         }
     }
 
@@ -179,12 +218,12 @@ public class TurretSystem : MonoBehaviour
     {
         if (GameManager.Instance.IsPaused)
             return;
-        triggerHeld = false;
+        _triggerHeld = false;
         if (!manualControl)
             return;
         for (int i = 0; i < turrets.Length; i++)
         {
-            turrets[i].SetShootDesire(triggerHeld);
+            turrets[i].SetShootDesire(_triggerHeld);
         }
     }
 
@@ -193,60 +232,60 @@ public class TurretSystem : MonoBehaviour
         Turret turret = turrets[i];
         if (!turret.GetActive())
         {
-            if (turretCrosshairImages[i].gameObject.activeSelf)
-                turretCrosshairImages[i].gameObject.SetActive(false);
+            if (_turretCrosshairImages[i].gameObject.activeSelf)
+                _turretCrosshairImages[i].gameObject.SetActive(false);
             return;
         }
-        if (!turretCrosshairImages[i].gameObject.activeSelf)
-            turretCrosshairImages[i].gameObject.SetActive(true);
+        if (!_turretCrosshairImages[i].gameObject.activeSelf)
+            _turretCrosshairImages[i].gameObject.SetActive(true);
         Vector3 screenHit;
         bool gotHit = turret.GetRaycastHit(out RaycastHit turretHit);
         if (gotHit)
         {
-            if (turretHit.transform != ship.transform)
+            if (turretHit.transform != _ship.transform)
             {
-                turretCrosshairImages[i].sprite = turretNormalSprite;
-                turretCrosshairImages[i].color = turretHoverColor;
+                _turretCrosshairImages[i].sprite = _turretNormalSprite;
+                _turretCrosshairImages[i].color = _turretHoverColor;
                 screenHit = Camera.main.WorldToScreenPoint(turretHit.point);
                 
                 if (turret.WantsToShoot)
-                    turretCrosshairImages[i].color = crosshairTriggerColor;
+                    _turretCrosshairImages[i].color = _crosshairTriggerColor;
             }
             else
             {
-                turretCrosshairImages[i].sprite = turretBlockedSprite;
-                turretCrosshairImages[i].color = turretBlockedColor;
+                _turretCrosshairImages[i].sprite = _turretBlockedSprite;
+                _turretCrosshairImages[i].color = _turretBlockedColor;
                 screenHit = Camera.main.WorldToScreenPoint(turret.firePoint.position + turret.firePoint.forward * 50f);
             }
         }
         else
         {
-            turretCrosshairImages[i].sprite = turretNormalSprite;
-            turretCrosshairImages[i].color = turretNormalColor;
+            _turretCrosshairImages[i].sprite = _turretNormalSprite;
+            _turretCrosshairImages[i].color = _turretNormalColor;
             screenHit = Camera.main.WorldToScreenPoint(turret.firePoint.position + turret.firePoint.forward * 1000f);
             if (screenHit.z <= 0)
             {
-                turretCrosshairImages[i].color = Color.clear;
+                _turretCrosshairImages[i].color = Color.clear;
                 return;
             }
             if (turret.WantsToShoot)
-                turretCrosshairImages[i].color = crosshairTriggerColor;
+                _turretCrosshairImages[i].color = _crosshairTriggerColor;
         }
         
         if (RectTransformUtility.ScreenPointToWorldPointInRectangle(HUDSystem.Instance.combatPanel, screenHit, Camera.main, out Vector3 turretCrosshairPos))
         {
-            turretCrosshairs[i].position = turretCrosshairPos;
+            _turretCrosshairs[i].position = turretCrosshairPos;
         }
     }
 
     public bool IsOffensive(RadarTarget target)
     {
-        return offensiveTagsSet.Contains(target.tag);
+        return _offensiveTagsSet.Contains(target.tag);
     }
 
     public bool IsDefensive(RadarTarget target)
     {
-        return defensiveTagsSet.Contains(target.tag);
+        return _defensiveTagsSet.Contains(target.tag);
     }
 
     public void ToggleManualControl(int state)
@@ -255,13 +294,13 @@ public class TurretSystem : MonoBehaviour
             return;
         manualControl = state == 1;
         
-        targetingSystem.SetCrosshairActive(!manualControl);
-        manualControlCrosshair.gameObject.SetActive(manualControl);
+        _targetingSystem.SetCrosshairActive(!manualControl);
+        _manualControlCrosshair.gameObject.SetActive(manualControl);
         if (!manualControl)
         {
             for(int i = 0; i < turrets.Length; i++)
             {
-                turrets[i].currentTarget = null;
+                turrets[i].SetTarget(null);
                 turrets[i].SetShootDesire(false);
             }
         }
@@ -269,7 +308,7 @@ public class TurretSystem : MonoBehaviour
         {
             for(int i = 0; i < turrets.Length; i++)
             {
-                turrets[i].SetShootDesire(triggerHeld);
+                turrets[i].SetShootDesire(_triggerHeld);
             }
         }
         OnManualControlChanged?.Invoke();
@@ -290,16 +329,16 @@ public class TurretSystem : MonoBehaviour
 
     public bool RequestToShoot(int index)
     {
-        if (Time.time - lastShotTime < staggerTime)
+        if (Time.time - _lastShotTime < _staggerTime)
             return false;
-        if (shootTurn != index && turrets[shootTurn].WantsToShoot && turrets[shootTurn].CanShoot())
+        if (_shootTurn != index && turrets[_shootTurn].WantsToShoot && turrets[_shootTurn].CanShoot())
             return false;
 
-        shootTurn++;
-        if (shootTurn >= turrets.Length)
-            shootTurn = 0;
+        _shootTurn++;
+        if (_shootTurn >= turrets.Length)
+            _shootTurn = 0;
 
-        lastShotTime = Time.time;
+        _lastShotTime = Time.time;
         return true;
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -22,51 +23,59 @@ using TMPro;
 public class RangedSettingRow : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private TextMeshProUGUI nameLabel;
-    [SerializeField] private TMP_InputField inputField;
-    [SerializeField] private Slider slider;
-    [SerializeField] private Button resetButton;
+[FormerlySerializedAs("nameLabel")]
+    [SerializeField]
+    private TextMeshProUGUI _nameLabel;
+[FormerlySerializedAs("inputField")]
+    [SerializeField]
+    private TMP_InputField _inputField;
+[FormerlySerializedAs("slider")]
+    [SerializeField]
+    private Slider _slider;
+[FormerlySerializedAs("resetButton")]
+    [SerializeField]
+    private Button _resetButton;
 
     // ── State ──────────────────────────────────────────────────────────────────
 
-    private string settingName;
-    private bool hasOverride;
+    private string _settingName;
+    private bool _hasOverride;
 
     // ── Initialization ─────────────────────────────────────────────────────────
 
     /// <summary>
     /// Called once by PauseUI after instantiation.
     /// </summary>
-    public void Initialize(string settingName)
+    public void Initialize(string _settingName)
     {
-        this.settingName = settingName;
-        int index = GameManager.Instance.GetRangedSettingIndex(settingName);
+        this._settingName = _settingName;
+        int index = GameManager.Instance.GetRangedSettingIndex(_settingName);
         if (index < 0)
         {
-            Debug.LogError($"Failed to initialize RangedSettingRow with key: '{settingName}'");
+            Debug.LogError($"Failed to initialize RangedSettingRow with key: '{_settingName}'");
             return;
         }
         RangedSetting setting = GameManager.Instance.gameSettings.rangedSettings[index];
 
-        slider.minValue = setting.min;
-        slider.maxValue = setting.max;
-        slider.value = setting.value;
-        hasOverride = setting.value != SaveSystem.defaultGameSettings.rangedSettings[index].value;
+        _slider.minValue = setting.min;
+        _slider.maxValue = setting.max;
+        _slider.value = setting.value;
+        _hasOverride = setting.value != SaveSystem.defaultGameSettings.rangedSettings[index].value;
 
         if (setting.integer)
         {
-            inputField.contentType = TMP_InputField.ContentType.IntegerNumber;
-            slider.wholeNumbers = true;
+            _inputField.contentType = TMP_InputField.ContentType.IntegerNumber;
+            _slider.wholeNumbers = true;
         }
         else
         {
-            inputField.contentType = TMP_InputField.ContentType.DecimalNumber;
-            slider.wholeNumbers = false;
+            _inputField.contentType = TMP_InputField.ContentType.DecimalNumber;
+            _slider.wholeNumbers = false;
         }
 
-        inputField.onEndEdit.AddListener(OnEndEdit);
-        slider.onValueChanged.AddListener(OnSliderChanged);
-        resetButton.onClick.AddListener(OnResetClicked);
+        _inputField.onEndEdit.AddListener(OnEndEdit);
+        _slider.onValueChanged.AddListener(OnSliderChanged);
+        _resetButton.onClick.AddListener(OnResetClicked);
 
         Refresh();
     }
@@ -79,28 +88,28 @@ public class RangedSettingRow : MonoBehaviour
     /// </summary>
     public void Refresh()
     {
-        int index = GameManager.Instance.GetRangedSettingIndex(settingName);
+        int index = GameManager.Instance.GetRangedSettingIndex(_settingName);
         if (index < 0)
             return;
         RangedSetting setting = GameManager.Instance.gameSettings.rangedSettings[index];
-        nameLabel.text = setting.name;
+        _nameLabel.text = setting.name;
         if (setting.integer)
-            inputField.SetTextWithoutNotify(setting.value.ToString("F0"));
+            _inputField.SetTextWithoutNotify(setting.value.ToString("F0"));
         else
-            inputField.SetTextWithoutNotify(setting.value.ToString("F2"));
-        slider.SetValueWithoutNotify(setting.value);
+            _inputField.SetTextWithoutNotify(setting.value.ToString("F2"));
+        _slider.SetValueWithoutNotify(setting.value);
 
-        GameManager.Instance.InvokeRangedSettingAction(settingName);
+        GameManager.Instance.InvokeRangedSettingAction(_settingName);
 
         // Dim the reset button if there is no override to undo.
-        resetButton.interactable = hasOverride;
+        _resetButton.interactable = _hasOverride;
     }
 
     // ── Private ────────────────────────────────────────────────────────────────
     
     private void OnEndEdit(string value)
     {
-        int index = GameManager.Instance.GetRangedSettingIndex(settingName);
+        int index = GameManager.Instance.GetRangedSettingIndex(_settingName);
         if (index < 0)
             return;
         RangedSetting setting = GameManager.Instance.gameSettings.rangedSettings[index];
@@ -110,31 +119,31 @@ public class RangedSettingRow : MonoBehaviour
             setting.value = clamped;
             GameManager.Instance.gameSettings.rangedSettings[index] = setting;
         }
-        hasOverride = true;
+        _hasOverride = true;
         Refresh();
     }
 
     private void OnSliderChanged(float value)
     {
-        int index = GameManager.Instance.GetRangedSettingIndex(settingName);
+        int index = GameManager.Instance.GetRangedSettingIndex(_settingName);
         if (index < 0)
             return;
         RangedSetting setting = GameManager.Instance.gameSettings.rangedSettings[index];
         setting.value = value;
         GameManager.Instance.gameSettings.rangedSettings[index] = setting;
-        hasOverride = true;
+        _hasOverride = true;
         Refresh();
     }
 
     public void OnResetClicked()
     {
-        int index = GameManager.Instance.GetRangedSettingIndex(settingName);
+        int index = GameManager.Instance.GetRangedSettingIndex(_settingName);
         if (index < 0)
             return;
         RangedSetting setting = GameManager.Instance.gameSettings.rangedSettings[index];
         setting.value = SaveSystem.defaultGameSettings.rangedSettings[index].value;
         GameManager.Instance.gameSettings.rangedSettings[index] = setting;
-        hasOverride = false;
+        _hasOverride = false;
         Refresh();
     }
 }

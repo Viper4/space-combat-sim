@@ -2,144 +2,187 @@ using System;
 using GameKit.Dependencies.Utilities;
 using SpaceStuff;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 public class TuningTorpedoTuner : MonoBehaviour
 {
     [Header("Scene References")]
 
+[FormerlySerializedAs("torpedoPrefab")]
     [SerializeField]
-    private GameObject torpedoPrefab;
+    private GameObject _torpedoPrefab;
 
+[FormerlySerializedAs("target")]
     [SerializeField]
-    private RadarTarget target;
+    private RadarTarget _target;
 
+[FormerlySerializedAs("spectateIndex")]
     [SerializeField]
-    private int spectateIndex = 0;
+    private int _spectateIndex = 0;
 
+[FormerlySerializedAs("spectateDesiredMarker")]
     [SerializeField]
-    private Transform spectateDesiredMarker;
+    private Transform _spectateDesiredMarker;
 
     [SerializeField]
     Transform spectateForwardMarker;
 
     [Header("TuningTorpedo Spawn Area")]
 
+[FormerlySerializedAs("minDistance")]
     [SerializeField]
-    private float minDistance;
+    private float _minDistance;
 
+[FormerlySerializedAs("maxDistance")]
     [SerializeField]
-    private float maxDistance;
+    private float _maxDistance;
 
     [Header("Target Scenario")]
 
+[FormerlySerializedAs("targetMaxSpeed")]
     [SerializeField]
-    private float targetMaxSpeed = 50f;
+    private float _targetMaxSpeed = 50f;
 
+[FormerlySerializedAs("targetMaxAcceleration")]
     [SerializeField]
-    private float targetMaxAcceleration = 5f;
+    private float _targetMaxAcceleration = 5f;
 
     [Header("TuningTorpedo Initial State")]
 
+[FormerlySerializedAs("torpedoMaxSpeed")]
     [SerializeField]
-    private float torpedoMaxSpeed = 50f;
+    private float _torpedoMaxSpeed = 50f;
 
+[FormerlySerializedAs("torpedoMaxAngularSpeed")]
     [SerializeField]
-    private float torpedoMaxAngularSpeed = 25f;
+    private float _torpedoMaxAngularSpeed = 25f;
 
+[FormerlySerializedAs("useInitialGenome")]
     [SerializeField]
-    private bool useInitialGenome = false;
+    private bool _useInitialGenome = false;
 
-    [SerializeField, ConditionalHide("useInitialGenome")]
-    private float initialP = -1f;
+[FormerlySerializedAs("initialP")]
+    [SerializeField]
+    [ConditionalHide("_useInitialGenome")]
+    private float _initialP = -1f;
 
-    [SerializeField, ConditionalHide("useInitialGenome")]
-    private float initialI = -1f;
+[FormerlySerializedAs("initialI")]
+    [SerializeField]
+    [ConditionalHide("_useInitialGenome")]
+    private float _initialI = -1f;
 
-    [SerializeField, ConditionalHide("useInitialGenome")]
-    private float initialD = -1f;
+[FormerlySerializedAs("initialD")]
+    [SerializeField]
+    [ConditionalHide("_useInitialGenome")]
+    private float _initialD = -1f;
 
-    [SerializeField, ConditionalHide("useInitialGenome")]
-    private float initialNC = -1f;
+[FormerlySerializedAs("initialNC")]
+    [SerializeField]
+    [ConditionalHide("_useInitialGenome")]
+    private float _initialNC = -1f;
 
     [Header("Genetic Algorithm")]
 
+[FormerlySerializedAs("populationSize")]
     [SerializeField]
-    private int populationSize = 50;
+    private int _populationSize = 50;
 
+[FormerlySerializedAs("maxGenerations")]
     [SerializeField]
-    private int maxGenerations = 100;
+    private int _maxGenerations = 100;
 
+[FormerlySerializedAs("eliteCount")]
     [SerializeField]
-    private int eliteCount = 2;
+    private int _eliteCount = 2;
 
+[FormerlySerializedAs("tournamentSize")]
     [SerializeField]
-    private int tournamentSize = 3;
+    private int _tournamentSize = 3;
 
-    [SerializeField, Range(0f, 1f)]
-    private float mutationChance = 0.25f;
+[FormerlySerializedAs("mutationChance")]
+    [SerializeField]
+    [Range(0f, 1f)]
+    private float _mutationChance = 0.25f;
 
+[FormerlySerializedAs("pMutationStrength")]
     [SerializeField]
-    private float pMutationStrength = 1f;
+    private float _pMutationStrength = 1f;
+[FormerlySerializedAs("iMutationStrength")]
     [SerializeField]
-    private float iMutationStrength = 1f;
+    private float _iMutationStrength = 1f;
+[FormerlySerializedAs("dMutationStrength")]
     [SerializeField]
-    private float dMutationStrength = 1f;
+    private float _dMutationStrength = 1f;
+[FormerlySerializedAs("nCMutationStrength")]
     [SerializeField]
-    private float nCMutationStrength = 1f;
+    private float _nCMutationStrength = 1f;
 
     [Header("Simulation")]
 
+[FormerlySerializedAs("maxTime")]
     [SerializeField]
-    private float maxTime = 120f;
+    private float _maxTime = 120f;
 
+[FormerlySerializedAs("timeScale")]
     [SerializeField]
-    private float timeScale = 2f;
+    private float _timeScale = 2f;
 
     [Header("PID Search Bounds")]
 
+[FormerlySerializedAs("proportionalRange")]
     [SerializeField]
-    private Vector2 proportionalRange = new(0f, 100f);
+    private Vector2 _proportionalRange = new(0f, 100f);
 
+[FormerlySerializedAs("integralRange")]
     [SerializeField]
-    private Vector2 integralRange = new(0f, 1f);
+    private Vector2 _integralRange = new(0f, 1f);
 
+[FormerlySerializedAs("derivativeRange")]
     [SerializeField]
-    private Vector2 derivativeRange = new(0f, 50f);
+    private Vector2 _derivativeRange = new(0f, 50f);
 
+[FormerlySerializedAs("navigationConstantRange")]
     [SerializeField]
-    private Vector2 navigationConstantRange = new(0.5f, 10f);
+    private Vector2 _navigationConstantRange = new(0.5f, 10f);
 
     [Header("Best Result")]
 
+[FormerlySerializedAs("bestP")]
     [SerializeField]
-    private float bestP;
+    private float _bestP;
 
+[FormerlySerializedAs("bestI")]
     [SerializeField]
-    private float bestI;
+    private float _bestI;
 
+[FormerlySerializedAs("bestD")]
     [SerializeField]
-    private float bestD;
+    private float _bestD;
 
+[FormerlySerializedAs("bestNavConstant")]
     [SerializeField]
-    private float bestNavConstant;
+    private float _bestNavConstant;
 
+[FormerlySerializedAs("bestFitness")]
     [SerializeField]
-    private float bestFitness = float.MinValue;
+    private float _bestFitness = float.MinValue;
 
-    private TuningTorpedo[] torpedoes;
+    private TuningTorpedo[] _torpedoes;
 
-    private int generation;
-    [SerializeField] private int numAlive;
-    private float generationStartTime;
+    private int _generation;
+[FormerlySerializedAs("numAlive")]
+    [SerializeField]
+    private int _numAlive;
+    private float _generationStartTime;
 
-    private Vector3d targetAcceleration;
+    private Vector3d _targetAcceleration;
 
-    // Shared scenario state for every torpedo in a generation.
-    private Vector3 sharedSpawnPosition;
-    private Quaternion sharedSpawnRotation;
-    private Vector3d sharedInitialVelocity;
-    private Vector3 sharedInitialAngularVelocity;
+    // Shared scenario state for every torpedo in a _generation.
+    private Vector3 _sharedSpawnPosition;
+    private Quaternion _sharedSpawnRotation;
+    private Vector3d _sharedInitialVelocity;
+    private Vector3 _sharedInitialAngularVelocity;
 
     private struct Genome
     {
@@ -159,9 +202,9 @@ public class TuningTorpedoTuner : MonoBehaviour
 
     private void Start()
     {
-        Time.timeScale = timeScale;
+        Time.timeScale = _timeScale;
 
-        torpedoes = new TuningTorpedo[populationSize];
+        _torpedoes = new TuningTorpedo[_populationSize];
 
         SpawnGeneration();
     }
@@ -170,24 +213,24 @@ public class TuningTorpedoTuner : MonoBehaviour
     {
         if (GameManager.Instance.inputActions.Player.Primary.WasPressedThisFrame())
         {
-            spectateIndex = (spectateIndex + 1) % populationSize;
+            _spectateIndex = (_spectateIndex + 1) % _populationSize;
             bool foundTorpedo = false;
-            for (int i = spectateIndex; i < populationSize; i++)
+            for (int i = _spectateIndex; i < _populationSize; i++)
             {
-                if (torpedoes[i].gameObject.activeSelf)
+                if (_torpedoes[i].gameObject.activeSelf)
                 {
-                    spectateIndex = i;
+                    _spectateIndex = i;
                     foundTorpedo = true;
                     break;
                 }
             }
             if (!foundTorpedo)
             {
-                for (int i = 0; i < spectateIndex; i++)
+                for (int i = 0; i < _spectateIndex; i++)
                 {
-                    if (torpedoes[i].gameObject.activeSelf)
+                    if (_torpedoes[i].gameObject.activeSelf)
                     {
-                        spectateIndex = i;
+                        _spectateIndex = i;
                         foundTorpedo = true;
                         break;
                     }
@@ -199,13 +242,13 @@ public class TuningTorpedoTuner : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (numAlive <= 0)
+        if (_numAlive <= 0)
             return;
 
         UpdateTarget();
         UpdateSpectateMarkers();
 
-        if (Time.time - generationStartTime >= maxTime)
+        if (Time.time - _generationStartTime >= _maxTime)
         {
             EndGeneration();
         }
@@ -215,7 +258,7 @@ public class TuningTorpedoTuner : MonoBehaviour
     {
         if (!haveTorpedo)
         {
-            spectateIndex = -1;
+            _spectateIndex = -1;
             Camera.main.transform.position = new Vector3(0, 0, -50f);
             return;
         }
@@ -223,15 +266,15 @@ public class TuningTorpedoTuner : MonoBehaviour
 
     private void UpdateSpectateMarkers()
     {
-        if (spectateIndex < 0)
+        if (_spectateIndex < 0)
             return;
 
-        Camera.main.transform.position = torpedoes[spectateIndex].transform.position + new Vector3(0f, 0f, -25f);
-        spectateDesiredMarker.position = torpedoes[spectateIndex].transform.position;
-        spectateForwardMarker.position = torpedoes[spectateIndex].transform.position + torpedoes[spectateIndex].transform.forward;
+        Camera.main.transform.position = _torpedoes[_spectateIndex].transform.position + new Vector3(0f, 0f, -25f);
+        _spectateDesiredMarker.position = _torpedoes[_spectateIndex].transform.position;
+        spectateForwardMarker.position = _torpedoes[_spectateIndex].transform.position + _torpedoes[_spectateIndex].transform.forward;
         
-        spectateDesiredMarker.rotation = Quaternion.LookRotation(torpedoes[spectateIndex].desiredForward);
-        spectateForwardMarker.rotation = Quaternion.LookRotation(torpedoes[spectateIndex].transform.forward);
+        _spectateDesiredMarker.rotation = Quaternion.LookRotation(_torpedoes[_spectateIndex].desiredForward);
+        spectateForwardMarker.rotation = Quaternion.LookRotation(_torpedoes[_spectateIndex].transform.forward);
     }
 
     private void SpawnGeneration()
@@ -241,48 +284,48 @@ public class TuningTorpedoTuner : MonoBehaviour
         /*
          * Generate the torpedo scenario ONCE.
          *
-         * Every torpedo in this generation receives these exact same
+         * Every torpedo in this _generation receives these exact same
          * position, rotation, velocity, and angular velocity values.
          */
-        float randomDistance = Random.Range(minDistance, maxDistance);
-        sharedSpawnPosition = Random.onUnitSphere * randomDistance;
-        sharedSpawnRotation = Random.rotation;
+        float randomDistance = Random.Range(_minDistance, _maxDistance);
+        _sharedSpawnPosition = Random.onUnitSphere * randomDistance;
+        _sharedSpawnRotation = Random.rotation;
 
-        sharedInitialVelocity = Random.insideUnitSphere.ToVector3d() * torpedoMaxSpeed;
-        sharedInitialAngularVelocity = Random.insideUnitSphere * torpedoMaxAngularSpeed;
+        _sharedInitialVelocity = Random.insideUnitSphere.ToVector3d() * _torpedoMaxSpeed;
+        _sharedInitialAngularVelocity = Random.insideUnitSphere * _torpedoMaxAngularSpeed;
 
-        Genome initialGenome = new Genome(initialP, initialI, initialD, initialNC);
-        Debug.Log($"Spawning first generation {generation + 1} {randomDistance}m away from target.");
+        Genome initialGenome = new Genome(_initialP, _initialI, _initialD, _initialNC);
+        Debug.Log($"Spawning first _generation {_generation + 1} {randomDistance}m away from _target.");
 
-        for (int i = 0; i < populationSize; i++)
+        for (int i = 0; i < _populationSize; i++)
         {
-            TuningTorpedo torpedo = Instantiate(torpedoPrefab, sharedSpawnPosition, sharedSpawnRotation).GetComponent<TuningTorpedo>();
+            TuningTorpedo torpedo = Instantiate(_torpedoPrefab, _sharedSpawnPosition, _sharedSpawnRotation).GetComponent<TuningTorpedo>();
             torpedo.name = $"Torpedo {i}";
-            torpedoes[i] = torpedo;
+            _torpedoes[i] = torpedo;
 
             ScaledTransform scaledTransform = torpedo.GetComponent<ScaledTransform>();
 
             /*
-             * All torpedoes start at exactly the same position.
+             * All _torpedoes start at exactly the same position.
              */
-            scaledTransform.realPosition = sharedSpawnPosition.ToVector3d();
+            scaledTransform.realPosition = _sharedSpawnPosition.ToVector3d();
 
             /*
-             * All torpedoes start with exactly the same velocity.
+             * All _torpedoes start with exactly the same velocity.
              */
-            torpedo.scaledRigidbody.velocity = sharedInitialVelocity;
+            torpedo.scaledRigidbody.velocity = _sharedInitialVelocity;
 
             /*
-             * All torpedoes start with exactly the same angular velocity.
+             * All _torpedoes start with exactly the same angular velocity.
              */
-            torpedo.scaledRigidbody.angularVelocity = sharedInitialAngularVelocity;
+            torpedo.scaledRigidbody.angularVelocity = _sharedInitialAngularVelocity;
 
             /*
              * Ignore Unity physics collisions with every torpedo
              * that was spawned before this one.
              */
             IgnoreCollisionsWithPrev(i);
-            if (useInitialGenome)
+            if (_useInitialGenome)
             {
                 Genome mutatedGenome = Mutate(initialGenome, true);
                 torpedo.SetPIDGains(
@@ -295,20 +338,20 @@ public class TuningTorpedoTuner : MonoBehaviour
             else
             {
                 torpedo.SetPIDGains(
-                    Random.Range(proportionalRange.x, proportionalRange.y),
-                    Random.Range(integralRange.x, integralRange.y),
-                    Random.Range(derivativeRange.x, derivativeRange.y)
+                    Random.Range(_proportionalRange.x, _proportionalRange.y),
+                    Random.Range(_integralRange.x, _integralRange.y),
+                    Random.Range(_derivativeRange.x, _derivativeRange.y)
                 );
-                torpedo.navigationConstant = Random.Range(navigationConstantRange.x, navigationConstantRange.y);
+                torpedo.navigationConstant = Random.Range(_navigationConstantRange.x, _navigationConstantRange.y);
             }
 
             torpedo.OnDetonated += OnTuningTorpedoHit;
 
-            torpedo.Activate(target, 0.75f);
+            torpedo.Activate(_target, 0.75f);
         }
 
-        numAlive = populationSize;
-        generationStartTime = Time.time;
+        _numAlive = _populationSize;
+        _generationStartTime = Time.time;
     }
 
     private void ResetGeneration()
@@ -316,59 +359,48 @@ public class TuningTorpedoTuner : MonoBehaviour
         ResetScenario();
 
         /*
-         * Generate the torpedo scenario ONCE.
+         * Generate the torpedo scenario
          *
-         * Every torpedo in this generation receives these exact same
+         * Every torpedo in this _generation receives these exact same
          * position, rotation, velocity, and angular velocity values.
          */
-        float randomDistance = Random.Range(minDistance, maxDistance);
-        sharedSpawnPosition = Random.onUnitSphere * randomDistance;
-        sharedSpawnRotation = Random.rotation;
+        float randomDistance = Random.Range(_minDistance, _maxDistance);
+        _sharedSpawnPosition = Random.onUnitSphere * randomDistance;
+        _sharedSpawnRotation = Random.rotation;
 
-        sharedInitialVelocity = Random.insideUnitSphere.ToVector3d() * torpedoMaxSpeed;
-        sharedInitialAngularVelocity = Random.insideUnitSphere * torpedoMaxAngularSpeed;
+        _sharedInitialVelocity = Random.insideUnitSphere.ToVector3d() * _torpedoMaxSpeed;
+        _sharedInitialAngularVelocity = Random.insideUnitSphere * _torpedoMaxAngularSpeed;
 
-        Debug.Log($"Starting generation {generation + 1} {randomDistance}m away from target.");
+        Debug.Log($"Starting generation {_generation + 1} {randomDistance}m away from target.");
 
-        for (int i = 0; i < populationSize; i++)
+        for (int i = 0; i < _populationSize; i++)
         {
-            TuningTorpedo torpedo = torpedoes[i];
+            TuningTorpedo torpedo = _torpedoes[i];
             torpedo.fitness = 0f;
 
             ScaledTransform scaledTransform = torpedo.GetComponent<ScaledTransform>();
 
-            /*
-             * All torpedoes start at exactly the same position.
-             */
-            scaledTransform.realPosition = sharedSpawnPosition.ToVector3d();
-
-            /*
-             * All torpedoes start with exactly the same velocity.
-             */
-            torpedo.scaledRigidbody.velocity = sharedInitialVelocity;
-
-            /*
-             * All torpedoes start with exactly the same angular velocity.
-             */
-            torpedo.scaledRigidbody.angularVelocity = sharedInitialAngularVelocity;
+            scaledTransform.realPosition = _sharedSpawnPosition.ToVector3d();
+            torpedo.scaledRigidbody.velocity = _sharedInitialVelocity;
+            torpedo.scaledRigidbody.angularVelocity = _sharedInitialAngularVelocity;
 
             torpedo.gameObject.SetActive(true);
-            torpedo.Activate(target, 0.75f);
+            torpedo.Activate(_target, 0.75f);
         }
 
-        numAlive = populationSize;
-        generationStartTime = Time.time;
+        _numAlive = _populationSize;
+        _generationStartTime = Time.time;
     }
 
     private void IgnoreCollisionsWithPrev(int index)
     {
-        TuningTorpedo newTuningTorpedo = torpedoes[index];
+        TuningTorpedo newTuningTorpedo = _torpedoes[index];
         Collider[] newColliders = newTuningTorpedo.GetComponentsInChildren<Collider>();
         ScaledCollider[] newScaledColliders = newTuningTorpedo.GetComponentsInChildren<ScaledCollider>();
 
         for (int i = 0; i < index; i++)
         {
-            TuningTorpedo previousTuningTorpedo = torpedoes[i];
+            TuningTorpedo previousTuningTorpedo = _torpedoes[i];
             if (previousTuningTorpedo == null)
                 continue;
 
@@ -403,28 +435,28 @@ public class TuningTorpedoTuner : MonoBehaviour
 
     private void ResetScenario()
     {
-        Time.timeScale = timeScale;
+        Time.timeScale = _timeScale;
 
-        target.scaledRigidbody
+        _target.scaledRigidbody
             .scaledTransform
             .realPosition = Vector3d.zero;
 
-        target.scaledRigidbody.velocity =
+        _target.scaledRigidbody.velocity =
             Random.insideUnitSphere.ToVector3d() *
-            targetMaxSpeed;
+            _targetMaxSpeed;
 
-        target.scaledRigidbody.angularVelocity =
+        _target.scaledRigidbody.angularVelocity =
             Vector3.zero;
 
-        targetAcceleration =
+        _targetAcceleration =
             Random.insideUnitSphere.ToVector3d() *
-            targetMaxAcceleration;
+            _targetMaxAcceleration;
     }
 
     private void UpdateTarget()
     {
-        target.scaledRigidbody.AddForce(
-            targetAcceleration,
+        _target.scaledRigidbody.AddForce(
+            _targetAcceleration,
             ForceMode.Acceleration
         );
     }
@@ -434,17 +466,17 @@ public class TuningTorpedoTuner : MonoBehaviour
         EvaluateBestGenome();
 
         Debug.Log(
-            $"Generation {generation + 1} ended.\n" +
-            $"Best Fitness: {bestFitness:F2}\n" +
-            $"P: {bestP:F4}\n" +
-            $"I: {bestI:F4}\n" +
-            $"D: {bestD:F4}\n" +
-            $"nC: {bestNavConstant:F4}"
+            $"Generation {_generation + 1} ended.\n" +
+            $"Best Fitness: {_bestFitness:F2}\n" +
+            $"P: {_bestP:F4}\n" +
+            $"I: {_bestI:F4}\n" +
+            $"D: {_bestD:F4}\n" +
+            $"nC: {_bestNavConstant:F4}"
         );
 
-        generation++;
+        _generation++;
 
-        if (generation >= maxGenerations)
+        if (_generation >= _maxGenerations)
         {
             Debug.Log("TuningTorpedo tuning complete.");
             return;
@@ -458,49 +490,49 @@ public class TuningTorpedoTuner : MonoBehaviour
     {
         int bestIndex = 0;
 
-        for (int i = 1; i < populationSize; i++)
+        for (int i = 1; i < _populationSize; i++)
         {
-            if (torpedoes[i].fitness > torpedoes[bestIndex].fitness)
+            if (_torpedoes[i].fitness > _torpedoes[bestIndex].fitness)
             {
                 bestIndex = i;
             }
         }
 
-        bestFitness = torpedoes[bestIndex].fitness;
+        _bestFitness = _torpedoes[bestIndex].fitness;
 
-        bestP = torpedoes[bestIndex].proportionalGain;
-        bestI = torpedoes[bestIndex].integralGain;
-        bestD = torpedoes[bestIndex].derivativeGain;
-        bestNavConstant = torpedoes[bestIndex].navigationConstant;
+        _bestP = _torpedoes[bestIndex].proportionalGain;
+        _bestI = _torpedoes[bestIndex].integralGain;
+        _bestD = _torpedoes[bestIndex].derivativeGain;
+        _bestNavConstant = _torpedoes[bestIndex].navigationConstant;
     }
 
     private void CreateNextGeneration()
     {
         SortPopulationByFitness();
 
-        int actualEliteCount = Mathf.Min(eliteCount, populationSize);
+        int actualEliteCount = Mathf.Min(_eliteCount, _populationSize);
 
-        for (int i = actualEliteCount; i < populationSize; i++)
+        for (int i = actualEliteCount; i < _populationSize; i++)
         {
             int parentA = TournamentSelect();
             int parentB = TournamentSelect();
 
             Genome child = Mutate(Crossover(parentA, parentB));
 
-            torpedoes[i].SetPIDGains(child.p, child.i, child.d);
-            torpedoes[i].navigationConstant = child.nC;
+            _torpedoes[i].SetPIDGains(child.p, child.i, child.d);
+            _torpedoes[i].navigationConstant = child.nC;
         }
     }
 
     private void SortPopulationByFitness()
     {
-        for (int i = 0; i < populationSize - 1; i++)
+        for (int i = 0; i < _populationSize - 1; i++)
         {
             int bestIndex = i;
 
-            for (int j = i + 1; j < populationSize; j++)
+            for (int j = i + 1; j < _populationSize; j++)
             {
-                if (torpedoes[j].fitness > torpedoes[bestIndex].fitness)
+                if (_torpedoes[j].fitness > _torpedoes[bestIndex].fitness)
                 {
                     bestIndex = j;
                 }
@@ -509,19 +541,19 @@ public class TuningTorpedoTuner : MonoBehaviour
             if (bestIndex == i)
                 continue;
 
-            (torpedoes[i], torpedoes[bestIndex]) = (torpedoes[bestIndex], torpedoes[i]);
+            (_torpedoes[i], _torpedoes[bestIndex]) = (_torpedoes[bestIndex], _torpedoes[i]);
         }
     }
 
     private int TournamentSelect()
     {
-        int bestIndex = Random.Range(0, populationSize / 2);
+        int bestIndex = Random.Range(0, _populationSize / 2);
 
-        for (int i = 1; i < tournamentSize; i++)
+        for (int i = 1; i < _tournamentSize; i++)
         {
-            int candidateIndex = Random.Range(0, populationSize / 2);
+            int candidateIndex = Random.Range(0, _populationSize / 2);
 
-            if (torpedoes[candidateIndex].fitness > torpedoes[bestIndex].fitness)
+            if (_torpedoes[candidateIndex].fitness > _torpedoes[bestIndex].fitness)
             {
                 bestIndex = candidateIndex;
             }
@@ -532,8 +564,8 @@ public class TuningTorpedoTuner : MonoBehaviour
 
     private Genome Crossover(int parentAindex, int parentBIndex)
     {
-        TuningTorpedo parentA = torpedoes[parentAindex];
-        TuningTorpedo parentB = torpedoes[parentBIndex];
+        TuningTorpedo parentA = _torpedoes[parentAindex];
+        TuningTorpedo parentB = _torpedoes[parentBIndex];
         return new Genome(
             Random.value < 0.5f ? parentA.proportionalGain : parentB.proportionalGain,
             Random.value < 0.5f ? parentA.integralGain : parentB.integralGain,
@@ -544,40 +576,40 @@ public class TuningTorpedoTuner : MonoBehaviour
 
     private Genome Mutate(Genome genome, bool init = false)
     {
-        float chance = init ? 0.9f : mutationChance;
+        float chance = init ? 0.9f : _mutationChance;
         float multiplier = init ? 1f : 3f;
         if (Random.value < chance)
         {
-            genome.p += RandomGaussian() * pMutationStrength * multiplier;
+            genome.p += RandomGaussian() * _pMutationStrength * multiplier;
         }
 
         if (Random.value < chance)
         {
-            genome.i += RandomGaussian() * iMutationStrength * multiplier;
+            genome.i += RandomGaussian() * _iMutationStrength * multiplier;
         }
 
         if (Random.value < chance)
         {
-            genome.d += RandomGaussian() * dMutationStrength * multiplier;
+            genome.d += RandomGaussian() * _dMutationStrength * multiplier;
         }
 
         if (Random.value < chance)
         {
-            genome.nC += RandomGaussian() * nCMutationStrength * multiplier;
+            genome.nC += RandomGaussian() * _nCMutationStrength * multiplier;
         }
 
         genome.p = Mathf.Max(0f, genome.p);
         genome.i = Mathf.Max(0f, genome.i);
         genome.d = Mathf.Max(0f, genome.d);
-        genome.nC = Mathf.Clamp(genome.nC, navigationConstantRange.x, navigationConstantRange.y);
+        genome.nC = Mathf.Clamp(genome.nC, _navigationConstantRange.x, _navigationConstantRange.y);
 
         return genome;
     }
 
     private float RandomGaussian()
     {
-        float u1 = 1f - Random.value;
-        float u2 = 1f - Random.value;
+        float u1 = Mathf.Max(Random.value, 1e-7f);
+        float u2 = Random.value;
 
         return Mathf.Sqrt(-2f * Mathf.Log(u1)) * Mathf.Sin(2f * Mathf.PI * u2);
     }
@@ -585,8 +617,8 @@ public class TuningTorpedoTuner : MonoBehaviour
     public void OnTuningTorpedoHit(TuningTorpedo torpedo)
     {
         if (torpedo.killOnDetonate)
-            numAlive--;
-        if (numAlive <= 0)
+            _numAlive--;
+        if (_numAlive <= 0)
         {
             EndGeneration();
         }

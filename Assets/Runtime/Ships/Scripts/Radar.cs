@@ -1,27 +1,45 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using SpaceStuff;
 using System;
 using FishNet.Object;
 using FishNet.Connection;
 using UnityEngine.UI;
 using TMPro;
+using FishNet.Transporting;
 
 public class Radar : NetworkBehaviour
 {
     public bool IsEnabled {get; private set;} = false;
     public bool IsActive => emitLevel > 0;
 
-    [SerializeField] private Ship ship;
-    [SerializeField] private AlertSystem alertSystem;
-    [SerializeField] private RadarUI radarUI;
 
-    [SerializeField, Tooltip("Maximum detection range of active radar at each emission level.")] private float[] radarRanges;
-    [SerializeField, Tooltip("The smallest radius active radar can detect at the current emission level's maximum range.")] private float[] minDetectRadii;
+[FormerlySerializedAs("ship")]
+    [SerializeField]
+    private Ship _ship;
+[FormerlySerializedAs("alertSystem")]
+    [SerializeField]
+    private AlertSystem _alertSystem;
+[FormerlySerializedAs("radarUI")]
+    [SerializeField]
+    private RadarUI _radarUI;
+
+
+[FormerlySerializedAs("radarRanges")]
+    [SerializeField]
+    [Tooltip("Maximum detection range of active radar at each emission level.")]
+    private float[] _radarRanges;
+[FormerlySerializedAs("minDetectRadii")]
+    [SerializeField]
+    [Tooltip("The smallest radius active radar can detect at the current emission level's maximum range.")]
+    private float[] _minDetectRadii;
     public int emitLevel {get; private set;} = 0;
-    private List<uint> validTargets = new List<uint>();
-    [SerializeField] private ScaledCollider activeRadarTrigger;
+    private List<uint> _validTargets = new List<uint>();
+[FormerlySerializedAs("activeRadarTrigger")]
+    [SerializeField]
+    private ScaledCollider _activeRadarTrigger;
 
     [Serializable]
     public struct ConfigSetting
@@ -40,59 +58,67 @@ public class Radar : NetworkBehaviour
         public double killRadius;
     }
 
-    [SerializeField, Tooltip("Initial settings for radar configurations.")] private ConfigSetting[] configInits;
+
+[FormerlySerializedAs("configInits")]
+    [SerializeField]
+    [Tooltip("Initial settings for radar configurations.")]
+    private ConfigSetting[] _configInits;
     private Dictionary<string, ConfigSetting> radarConfigs = new Dictionary<string, ConfigSetting>();
-    [SerializeField] private Color onColor = Color.green;
-    [SerializeField] private Color offColor = Color.red;
+[FormerlySerializedAs("onColor")]
+    [SerializeField]
+    private Color _onColor = Color.green;
+[FormerlySerializedAs("offColor")]
+    [SerializeField]
+    private Color _offColor = Color.red;
 
     public int radarLocks {get; private set;} = 0;
     public int missileLocks {get; private set;} = 0;
 
-    private bool IsOwnerOrOffline => IsOwner || IsOffline;
-    private bool IsServerOrOffline => IsServerInitialized || IsOffline;
+    private bool _IsOwnerOrOffline => IsOwner || IsOffline;
+    private bool _IsServerOrOffline => IsServerInitialized || IsOffline;
     public Action OnRadarLockChange;
     public Action OnMissileLockChange;
     
     private void Init()
     {
-        if (ship != null)
+        if (_ship != null)
         {
-            ship.scaledRigidbody.OnScaledTriggerEnter += OnScaledTriggerEnter;
-            ship.scaledRigidbody.OnScaledTriggerExit += OnScaledTriggerExit;
-            ship.OnStartupEnd.AddListener(EnableRadar);
-            ship.OnShutdownStart.AddListener(DisableRadar);
+            _ship.scaledRigidbody.OnScaledTriggerEnter += OnScaledTriggerEnter;
+            _ship.scaledRigidbody.OnScaledTriggerExit += OnScaledTriggerExit;
+            _ship.OnStartupEnd.AddListener(EnableRadar);
+            _ship.OnShutdownStart.AddListener(DisableRadar);
             DisableRadar(); // Start disabled
         }
 
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
 
-        for(int i = 0; i < configInits.Length; i++)
+        for(int i = 0; i < _configInits.Length; i++)
         {
-            string tag = configInits[i].tag;
-            radarConfigs.Add(tag, configInits[i]);
+            string tag = _configInits[i].tag;
+            radarConfigs.Add(tag, _configInits[i]);
 
-            configInits[i].alertToggle.onValueChanged.AddListener((x) => ToggleAlert(tag, x));
-            configInits[i].alertToggle.SetIsOnWithoutNotify(configInits[i].detectOn && configInits[i].alertOn);
-            ToggleAlert(tag, configInits[i].alertOn);
+            _configInits[i].alertToggle.onValueChanged.AddListener((x) => ToggleAlert(tag, x));
+            _configInits[i].alertToggle.SetIsOnWithoutNotify(_configInits[i].detectOn && _configInits[i].alertOn);
+            ToggleAlert(tag, _configInits[i].alertOn);
 
-            configInits[i].killToggle.onValueChanged.AddListener((x) => ToggleKill(tag, x));
-            configInits[i].killToggle.SetIsOnWithoutNotify(configInits[i].detectOn && configInits[i].killOn);
-            ToggleKill(tag, configInits[i].killOn);
+            _configInits[i].killToggle.onValueChanged.AddListener((x) => ToggleKill(tag, x));
+            _configInits[i].killToggle.SetIsOnWithoutNotify(_configInits[i].detectOn && _configInits[i].killOn);
+            ToggleKill(tag, _configInits[i].killOn);
 
-            configInits[i].detectToggle.onValueChanged.AddListener((x) => ToggleDetect(tag, x));
-            configInits[i].detectToggle.SetIsOnWithoutNotify(configInits[i].detectOn);
-            ToggleDetect(tag, configInits[i].detectOn);
+            _configInits[i].detectToggle.onValueChanged.AddListener((x) => ToggleDetect(tag, x));
+            _configInits[i].detectToggle.SetIsOnWithoutNotify(_configInits[i].detectOn);
+            ToggleDetect(tag, _configInits[i].detectOn);
 
-            configInits[i].killRadiusInput.onEndEdit.AddListener((x) =>
+            _configInits[i].killRadiusInput.onEndEdit.AddListener((x) =>
             {
                 if (double.TryParse(x, out double newRadius))
                 {
                     SetKillRadius(tag, newRadius);
                 }
             });
-            configInits[i].killRadiusInput.gameObject.SetActive(configInits[i].detectOn && configInits[i].killOn);
-            configInits[i].killRadiusInput.SetTextWithoutNotify(configInits[i].killRadius.ToString());
+            _configInits[i].killRadiusInput.gameObject.SetActive(_configInits[i].detectOn && _configInits[i].killOn);
+            _configInits[i].killRadiusInput.SetTextWithoutNotify(_configInits[i].killRadius.ToString());
         }
     }
 
@@ -113,19 +139,19 @@ public class Radar : NetworkBehaviour
 
     private void OnDestroy()
     {
-        if (ship != null)
+        if (_ship != null)
         {
-            ship.OnStartupEnd.RemoveListener(EnableRadar);
-            ship.OnShutdownStart.RemoveListener(DisableRadar);
-            for (int i = 0; i < configInits.Length; i++)
+            _ship.OnStartupEnd.RemoveListener(EnableRadar);
+            _ship.OnShutdownStart.RemoveListener(DisableRadar);
+            for (int i = 0; i < _configInits.Length; i++)
             {
                 // Not good to remove all listeners, but we can probably assume radar being destroyed means the radar config UI gets destroyed too
-                configInits[i].detectToggle.onValueChanged.RemoveAllListeners();
+                _configInits[i].detectToggle.onValueChanged.RemoveAllListeners();
 
-                configInits[i].alertToggle.onValueChanged.RemoveAllListeners();
+                _configInits[i].alertToggle.onValueChanged.RemoveAllListeners();
 
-                configInits[i].killToggle.onValueChanged.RemoveAllListeners();
-                configInits[i].killRadiusInput.onEndEdit.RemoveAllListeners();
+                _configInits[i].killToggle.onValueChanged.RemoveAllListeners();
+                _configInits[i].killRadiusInput.onEndEdit.RemoveAllListeners();
             }
         }
     }
@@ -134,9 +160,9 @@ public class Radar : NetworkBehaviour
     {
         if (!IsEnabled || !IsActive)
             return;
-        for (int i = validTargets.Count - 1; i >= 0; i--)
+        for (int i = _validTargets.Count - 1; i >= 0; i--)
         {
-            uint targetId = validTargets[i];
+            uint targetId = _validTargets[i];
             if (!RadarRegistry.TryGet(targetId, out var radarTarget))
             {
                 SwapRemoveValidTargetAt(i);
@@ -145,11 +171,11 @@ public class Radar : NetworkBehaviour
             if (radarConfigs.TryGetValue(radarTarget.tag, out var config) && !config.detectOn)
                 continue;
 
-            Vector3d relativePosition = radarTarget.scaledRigidbody.scaledTransform.realPosition - ship.scaledRigidbody.scaledTransform.realPosition;
+            Vector3d relativePosition = radarTarget.scaledRigidbody.scaledTransform.realPosition - _ship.scaledRigidbody.scaledTransform.realPosition;
             double sqrDistance = relativePosition.sqrMagnitude;
 
-            double maxRange = radarRanges[emitLevel];
-            double minRadiusAtMaxRange = minDetectRadii[emitLevel];
+            double maxRange = _radarRanges[emitLevel];
+            double minRadiusAtMaxRange = _minDetectRadii[emitLevel];
 
             // Inverse square law falloff
             double minimumDetectableRadius = minRadiusAtMaxRange * sqrDistance / (maxRange * maxRange);
@@ -176,8 +202,8 @@ public class Radar : NetworkBehaviour
     private void DisableRadar()
     {
         IsEnabled = false;
-        activeRadarTrigger.enabled = false;
-        foreach(uint targetId in validTargets)
+        _activeRadarTrigger.enabled = false;
+        foreach(uint targetId in _validTargets)
         {
             if (!RadarRegistry.TryGet(targetId, out var radarTarget))
                 continue;
@@ -186,52 +212,52 @@ public class Radar : NetworkBehaviour
             radarTarget.passivelyDetected = false;
             radarTarget.activelyDetected = false;
         }
-        validTargets.Clear();
+        _validTargets.Clear();
     }
 
     [ServerRpc]
     private void SetActiveEmissionLevelServerRpc(int level)
     {
         emitLevel = level;
-        activeRadarTrigger.enabled = IsActive;
-        activeRadarTrigger.SetRadius(radarRanges[emitLevel]);
-        Debug.Log(GameLog.ObjectLog(this, $"Set active emission level to {level} ({radarRanges[emitLevel]})."));
+        _activeRadarTrigger.enabled = IsActive;
+        _activeRadarTrigger.SetRadius(_radarRanges[emitLevel]);
+        Debug.Log(GameLog.ObjectLog(this, $"Set active emission level to {level} ({_radarRanges[emitLevel]})."));
     }
 
     public void SetActiveEmissionLevel(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
         emitLevel = state;
-        activeRadarTrigger.enabled = IsActive;
-        activeRadarTrigger.SetRadius(radarRanges[emitLevel]);
-        if (radarUI != null)
-            radarUI.SetRange();
+        _activeRadarTrigger.enabled = IsActive;
+        _activeRadarTrigger.SetRadius(_radarRanges[emitLevel]);
+        if (_radarUI != null)
+            _radarUI.SetRange();
         if (!IsOffline)
             SetActiveEmissionLevelServerRpc(state);
     }
 
     private void TryContactAlert(RadarTarget radarTarget)
     {
-        if (alertSystem != null && radarConfigs.TryGetValue(radarTarget.tag, out var config) && config.alertOn)
+        if (_alertSystem != null && radarConfigs.TryGetValue(radarTarget.tag, out var config) && config.alertOn)
         {
             if (radarTarget.alertWhenTargeting)
             {
-                alertSystem.NewContact();
+                _alertSystem.NewContact();
             }
             else
             {
-                alertSystem.NewSpecialContact();
+                _alertSystem.NewSpecialContact();
             }
         }
     }
 
     private bool AddValidTarget(RadarTarget radarTarget)
     {
-        if (radarTarget.GetID() == ship.radarTarget.GetID() || radarTarget.radarIndex >= 0)
+        if (radarTarget.GetID() == _ship.radarTarget.GetID() || radarTarget.radarIndex >= 0)
             return false;
-        radarTarget.radarIndex = validTargets.Count;
-        validTargets.Add(radarTarget.GetID());
+        radarTarget.radarIndex = _validTargets.Count;
+        _validTargets.Add(radarTarget.GetID());
         Debug.Log(GameLog.ObjectLog(this, $"Added valid target {radarTarget.name}."));
         return true;
     }
@@ -239,11 +265,11 @@ public class Radar : NetworkBehaviour
     private void SwapRemoveValidTargetAt(int index)
     {
         // Swap item at index with item and end of list then pop the list for fast removal
-        int lastIndex = validTargets.Count - 1;
+        int lastIndex = _validTargets.Count - 1;
         if (index != lastIndex)
         {
-            uint lastId = validTargets[lastIndex];
-            validTargets[index] = lastId;
+            uint lastId = _validTargets[lastIndex];
+            _validTargets[index] = lastId;
             
             if (RadarRegistry.TryGet(lastId, out var lastRadarTarget))
             {
@@ -254,16 +280,16 @@ public class Radar : NetworkBehaviour
                 Debug.LogWarning(GameLog.DictionaryValueNotFound(this, "SwapRemoveValidTargetAt", lastId.ToString(), "RadarTarget", "RadarRegistry"));
             }
         }
-        validTargets.RemoveAt(lastIndex);
+        _validTargets.RemoveAt(lastIndex);
     }
 
     private void RemoveValidTarget(RadarTarget radarTarget)
     {
         int index = radarTarget.radarIndex;
-        if (index < 0 || index >= validTargets.Count)
+        if (index < 0 || index >= _validTargets.Count)
         {
-            if (!validTargets.Remove(radarTarget.GetID()))
-                Debug.LogWarning(GameLog.ListItemNotFound(this, "RemoveValidTarget", radarTarget.GetID() + $"({radarTarget.name})", "validTargets"));
+            if (!_validTargets.Remove(radarTarget.GetID()))
+                Debug.LogWarning(GameLog.ListItemNotFound(this, "RemoveValidTarget", radarTarget.GetID() + $"({radarTarget.name})", "_validTargets"));
             radarTarget.radarIndex = -1;
             radarTarget.passivelyDetected = false;
             radarTarget.activelyDetected = false;
@@ -301,7 +327,7 @@ public class Radar : NetworkBehaviour
     }
 
     [TargetRpc]
-    private void AddPassiveTargetRpc(NetworkConnection conn, int objectId)
+    private void AddPassiveTargetRpc(NetworkConnection conn, int objectId, Channel channel = Channel.Unreliable)
     {
         if (!ClientManager.Objects.Spawned.TryGetValue(objectId, out var networkObject))
         {
@@ -317,7 +343,7 @@ public class Radar : NetworkBehaviour
     }
 
     [TargetRpc]
-    private void RemovePassiveTargetRpc(NetworkConnection conn, int objectId)
+    private void RemovePassiveTargetRpc(NetworkConnection conn, int objectId, Channel channel = Channel.Unreliable)
     {
         if (!ClientManager.Objects.Spawned.TryGetValue(objectId, out var networkObject))
         {
@@ -369,7 +395,7 @@ public class Radar : NetworkBehaviour
     }
 
     [TargetRpc]
-    private void AddActiveTargetRpc(NetworkConnection conn, int objectId)
+    private void AddActiveTargetRpc(NetworkConnection conn, int objectId, Channel channel = Channel.Unreliable)
     {
         if (!ClientManager.Objects.Spawned.TryGetValue(objectId, out var networkObject))
         {
@@ -385,7 +411,7 @@ public class Radar : NetworkBehaviour
     }
 
     [TargetRpc]
-    private void RemoveActiveTargetRpc(NetworkConnection conn, int objectId)
+    private void RemoveActiveTargetRpc(NetworkConnection conn, int objectId, Channel channel = Channel.Unreliable)
     {
         if (!ClientManager.Objects.Spawned.TryGetValue(objectId, out var networkObject))
         {
@@ -403,12 +429,12 @@ public class Radar : NetworkBehaviour
 
     private void OnScaledTriggerEnter(ScaledCollider source, ScaledCollider other)
     {
-        if (!IsServerOrOffline || source.id != activeRadarTrigger.id)
+        if (!_IsServerOrOffline || source.id != _activeRadarTrigger.id)
             return;
         if (!other.scaledRigidbody.TryGetComponent(out RadarTarget otherRadarTarget))
             return;
 
-        if (IsOwnerOrOffline)
+        if (_IsOwnerOrOffline)
         {
             AddActiveTarget(otherRadarTarget);
         }
@@ -423,12 +449,12 @@ public class Radar : NetworkBehaviour
 
     private void OnScaledTriggerExit(ScaledCollider source, ScaledCollider other)
     {
-        if (!IsServerOrOffline || source.id != activeRadarTrigger.id)
+        if (!_IsServerOrOffline || source.id != _activeRadarTrigger.id)
             return;
         if (!other.scaledRigidbody.TryGetComponent(out RadarTarget otherRadarTarget))
             return;
         
-        if (IsOwnerOrOffline)
+        if (_IsOwnerOrOffline)
         {
             RemoveActiveTarget(otherRadarTarget);
         }
@@ -454,7 +480,7 @@ public class Radar : NetworkBehaviour
             return;
         config.detectOn = value;
         Transform frontElement = config.detectToggle.transform.GetChild(2);
-        frontElement.GetComponent<Image>().color = value ? onColor : offColor;
+        frontElement.GetComponent<Image>().color = value ? _onColor : _offColor;
         frontElement.GetChild(0).GetComponent<TextMeshProUGUI>().text = value ? "ON" : "OFF";
         radarConfigs[tag] = config;
 
@@ -476,7 +502,7 @@ public class Radar : NetworkBehaviour
             return;
         config.alertOn = value;
         Transform frontElement = config.alertToggle.transform.GetChild(2);
-        frontElement.GetComponent<Image>().color = value ? onColor : offColor;
+        frontElement.GetComponent<Image>().color = value ? _onColor : _offColor;
         frontElement.GetChild(0).GetComponent<TextMeshProUGUI>().text = value ? "ON" : "OFF";
         radarConfigs[tag] = config;
     }
@@ -494,7 +520,7 @@ public class Radar : NetworkBehaviour
             return;
         config.killOn = value;
         Transform frontElement = config.killToggle.transform.GetChild(2);
-        frontElement.GetComponent<Image>().color = value ? onColor : offColor;
+        frontElement.GetComponent<Image>().color = value ? _onColor : _offColor;
         frontElement.GetChild(0).GetComponent<TextMeshProUGUI>().text = value ? "ON" : "OFF";
         radarConfigs[tag] = config;
         config.killRadiusInput.gameObject.SetActive(value);
@@ -517,18 +543,18 @@ public class Radar : NetworkBehaviour
 
     public float GetCurrentRange()
     {
-        return radarRanges[emitLevel];
+        return _radarRanges[emitLevel];
     }
 
     [TargetRpc]
-    private void SetRadarLockTargetRpc(NetworkConnection conn, int amount)
+    private void SetRadarLockTargetRpc(NetworkConnection conn, int amount, Channel channel = Channel.Unreliable)
     {
         this.radarLocks += amount;
         OnRadarLockChange?.Invoke();
     }
 
     [ServerRpc(RequireOwnership = false)]
-    private void TrySendRadarLockServerRpc(NetworkConnection target, int amount)
+    private void TrySendRadarLockServerRpc(NetworkConnection target, int amount, Channel channel = Channel.Unreliable)
     {
         // TODO: Validate request
         SetRadarLockTargetRpc(target, amount);
@@ -537,7 +563,7 @@ public class Radar : NetworkBehaviour
     public void IncrementRadarLock(int amount)
     {
         radarLocks += amount;
-        if (IsOwnerOrOffline)
+        if (_IsOwnerOrOffline)
         {
             OnRadarLockChange?.Invoke();
         }
@@ -548,14 +574,14 @@ public class Radar : NetworkBehaviour
     }
 
     [TargetRpc]
-    private void SetMissileLockTargetRpc(NetworkConnection conn, int amount)
+    private void SetMissileLockTargetRpc(NetworkConnection conn, int amount, Channel channel = Channel.Unreliable)
     {
         this.missileLocks += amount;
         OnMissileLockChange?.Invoke();
     }
 
     [ServerRpc(RequireOwnership = false)]
-    private void TrySendMissileLockServerRpc(NetworkConnection target, int amount)
+    private void TrySendMissileLockServerRpc(NetworkConnection target, int amount, Channel channel = Channel.Unreliable)
     {
         // TODO: Validate request
         SetMissileLockTargetRpc(target, amount);
@@ -564,7 +590,7 @@ public class Radar : NetworkBehaviour
     public void IncrementMissileLock(int amount)
     {
         missileLocks += amount;
-        if (IsOwnerOrOffline)
+        if (_IsOwnerOrOffline)
         {
             OnMissileLockChange?.Invoke();
         }
@@ -576,9 +602,9 @@ public class Radar : NetworkBehaviour
 
     public IEnumerable<RadarTarget> GetAllDetectedTargets()
     {
-        for (int i = validTargets.Count - 1; i >= 0; i--)
+        for (int i = _validTargets.Count - 1; i >= 0; i--)
         {
-            uint targetId = validTargets[i];
+            uint targetId = _validTargets[i];
             if (!RadarRegistry.TryGet(targetId, out var radarTarget))
                 continue; // FixedUpdate will remove them next update
             if (radarConfigs.TryGetValue(radarTarget.tag, out var config) && !config.detectOn)

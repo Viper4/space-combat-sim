@@ -2,19 +2,26 @@ using System.Collections;
 using System.Collections.Generic;
 using SpaceStuff;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(MeshRenderer))]
 public class Atmosphere : MonoBehaviour
 {
-    [SerializeField] private ScaledTransform planet;
-    [SerializeField] private SpaceLight lightSource;
-    private MeshRenderer meshRenderer;
-    [SerializeField] private Material sourceMaterial;
-    private Material material;
+[FormerlySerializedAs("planet")]
+    [SerializeField]
+    private ScaledTransform _planet;
+[FormerlySerializedAs("lightSource")]
+    [SerializeField]
+    private SpaceLight _lightSource;
+    private MeshRenderer _meshRenderer;
+[FormerlySerializedAs("sourceMaterial")]
+    [SerializeField]
+    private Material _sourceMaterial;
+    private Material _material;
 
     private void OnValidate()
     {
-        if(lightSource != null)
+        if(_lightSource != null)
         {
             Init();
             UpdateMaterial();
@@ -33,22 +40,22 @@ public class Atmosphere : MonoBehaviour
 
     private void Init()
     {
-        if (meshRenderer == null)
-            meshRenderer = GetComponent<MeshRenderer>();
-        if (material == null)
-            material = Instantiate(sourceMaterial);
-        meshRenderer.sharedMaterial = material;
+        if (_meshRenderer == null)
+            _meshRenderer = GetComponent<MeshRenderer>();
+        if (_material == null)
+            _material = Instantiate(_sourceMaterial);
+        _meshRenderer.sharedMaterial = _material;
     }
 
     private void UpdateMaterial()
     {
-        if (planet == null || lightSource == null || lightSource.scaledTransform == null)
+        if (_planet == null || _lightSource == null || _lightSource.scaledTransform == null)
             return;
-        float radius = Mathf.Max(planet.transform.localScale.x, planet.transform.localScale.y, planet.transform.localScale.z);
-        material.SetVector("_LightDirection", (planet.realPosition - lightSource.scaledTransform.realPosition).normalized.ToVector3());
-        material.SetColor("_LightColor", lightSource.baseColor);
-        material.SetVector("_PlanetPosition", planet.transform.position);
-        material.SetFloat("_PlanetRadius", radius);
-        material.SetFloat("_AtmosphereRadius", radius + 2);
+        float radius = Mathf.Max(_planet.transform.localScale.x, _planet.transform.localScale.y, _planet.transform.localScale.z);
+        _material.SetVector("_LightDirection", (_planet.realPosition - _lightSource.scaledTransform.realPosition).normalized.ToVector3());
+        _material.SetColor("_LightColor", _lightSource.baseColor);
+        _material.SetVector("_PlanetPosition", _planet.transform.position);
+        _material.SetFloat("_PlanetRadius", radius);
+        _material.SetFloat("_AtmosphereRadius", radius + 2);
     }
 }

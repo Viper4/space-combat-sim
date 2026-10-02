@@ -286,11 +286,11 @@ MonoBehaviour:
     x: 1
     y: 1
     z: 1
-  useRealScaleForRadius: 0
-  worldSpaceOnlyRenderers:
+  _useRealScaleForRadius: 0
+  _worldSpaceOnlyRenderers:
   - {fileID: 7463985350487387813}
-  minScreenPixelSize: 3
-  scaleFactor: 10
+  _minScreenPixelSize: 3
+  _scaleFactor: 10
   index: -1
   visible: 1
   trackedColliders:
@@ -315,13 +315,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e67c9a4f7bd32b64e98f85e426f57e36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PhysicsHandler
-  freezePositionX: 0
-  freezePositionY: 0
-  freezePositionZ: 0
-  freezeRotationX: 0
-  freezeRotationY: 0
-  freezeRotationZ: 0
-  overrideUnity: 0
+  _freezePositionX: 0
+  _freezePositionY: 0
+  _freezePositionZ: 0
+  _freezeRotationX: 0
+  _freezeRotationY: 0
+  _freezeRotationZ: 0
+  _overrideUnity: 0
   _mass: 0.01
   _isKinematic: 0
   _velocity:
@@ -332,8 +332,8 @@ MonoBehaviour:
     x: 0
     y: 0
     z: 0
-  affectedByGravity: 1
-  gravityAcceleration:
+  _affectedByGravity: 1
+  _gravityAcceleration:
     x: 0
     y: 0
     z: 0
@@ -350,8 +350,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5aac20b61ed518040bf2b72986307e9c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damageAmount: 10
-  destroyDelay: 11
+  _damageAmount: 10
+  _destroyDelay: 11
 --- !u!114 &1289931754431887923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -364,11 +364,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2951f6ee8618a04381b9452b76413e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScaledCollider
-  center:
+  _center:
     x: 0
     y: 0
     z: 0
-  radius: 0.0125
+  _radius: 0.0125
   isTrigger: 0
   restitution: 0
   hGridCell:

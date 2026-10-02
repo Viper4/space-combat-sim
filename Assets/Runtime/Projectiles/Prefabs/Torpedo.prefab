@@ -66,11 +66,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2951f6ee8618a04381b9452b76413e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScaledCollider
-  center:
+  _center:
     x: 0
     y: 0
     z: 0
-  radius: 15
+  _radius: 15
   isTrigger: 1
   restitution: 0
   hGridCell:
@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 8942289586678289918}
   - component: {fileID: 8624868431337818510}
   - component: {fileID: 8610071851412310716}
+  - component: {fileID: -1663918392341352029}
   m_Layer: 0
   m_Name: Torpedo
   m_TagString: Torpedo
@@ -260,10 +261,10 @@ MonoBehaviour:
     x: 1
     y: 1
     z: 1
-  useRealScaleForRadius: 0
-  worldSpaceOnlyRenderers: []
-  minScreenPixelSize: 3
-  scaleFactor: 10
+  _useRealScaleForRadius: 0
+  _worldSpaceOnlyRenderers: []
+  _minScreenPixelSize: 3
+  _scaleFactor: 10
   index: -1
   visible: 1
   trackedColliders:
@@ -288,13 +289,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e67c9a4f7bd32b64e98f85e426f57e36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PhysicsHandler
-  freezePositionX: 0
-  freezePositionY: 0
-  freezePositionZ: 0
-  freezeRotationX: 0
-  freezeRotationY: 0
-  freezeRotationZ: 0
-  overrideUnity: 0
+  _freezePositionX: 0
+  _freezePositionY: 0
+  _freezePositionZ: 0
+  _freezeRotationX: 0
+  _freezeRotationY: 0
+  _freezeRotationZ: 0
+  _overrideUnity: 0
   _mass: 300
   _isKinematic: 0
   _velocity:
@@ -305,8 +306,8 @@ MonoBehaviour:
     x: 0
     y: 0
     z: 0
-  affectedByGravity: 1
-  gravityAcceleration:
+  _affectedByGravity: 1
+  _gravityAcceleration:
     x: 0
     y: 0
     z: 0
@@ -323,11 +324,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2951f6ee8618a04381b9452b76413e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScaledCollider
-  center:
+  _center:
     x: 0
     y: 0
     z: -0.9
-  radius: 0.2
+  _radius: 0.2
   isTrigger: 0
   restitution: 0
   hGridCell:
@@ -353,11 +354,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2951f6ee8618a04381b9452b76413e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScaledCollider
-  center:
+  _center:
     x: 0
     y: 0
     z: 0.9
-  radius: 0.2
+  _radius: 0.2
   isTrigger: 0
   restitution: 0
   hGridCell:
@@ -383,11 +384,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2951f6ee8618a04381b9452b76413e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScaledCollider
-  center:
+  _center:
     x: 0
     y: 0
     z: 0
-  radius: 0.2
+  _radius: 0.2
   isTrigger: 0
   restitution: 0
   hGridCell:
@@ -416,30 +417,30 @@ MonoBehaviour:
   _componentIndexCache: 0
   _addedNetworkObject: {fileID: 8624868431337818510}
   _networkObjectCache: {fileID: 8624868431337818510}
-  active: 0
-  targetEmissionRadius: 1500
-  idleEmissionRadius: 250
+  _launchOnAwake: 0
+  _targetEmissionRadius: 1500
+  _idleEmissionRadius: 250
   _collider: {fileID: 2688048666450355157}
-  detonateTrigger: {fileID: 5808707154644366391}
-  engineForce: 294000
-  thrusterForce: 15000
-  proportionalGain: 389.4045
-  integralGain: 0
-  derivativeGain: 109.9889
-  rocketTrail: {fileID: 4901987813079629749}
-  collideSpeedThreshold: 100
-  triggerSpeedThreshold: 100
-  explosionPrefab: {fileID: 3982350210874365306, guid: 38256d267e02f9045b36a61ca4903a4d, type: 3}
-  explosionRadius: 60
-  explosionForce: 10000
-  minDamage: 300
-  maxDamage: 1000
-  ignoreLayers:
+  _detonateTrigger: {fileID: 5808707154644366391}
+  _engineForce: 294000
+  _thrusterForce: 15000
+  _proportionalGain: 389.4045
+  _integralGain: 0
+  _derivativeGain: 109.9889
+  _rocketTrail: {fileID: 4901987813079629749}
+  _collideSpeedThreshold: 100
+  _triggerSpeedThreshold: 100
+  _explosionPrefab: {fileID: 3982350210874365306, guid: 38256d267e02f9045b36a61ca4903a4d, type: 3}
+  _explosionRadius: 60
+  _explosionForce: 10000
+  _minDamage: 300
+  _maxDamage: 1000
+  _ignoreLayers:
     serializedVersion: 2
     m_Bits: 52
-  target: {fileID: 0}
-  navigationConstant: 4
-  thrusterTorque: 0
+  _target: {fileID: 0}
+  _navigationConstant: 4
+  _thrusterTorque: 0
 --- !u!114 &8942289586678289918
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -459,7 +460,7 @@ MonoBehaviour:
   attachedRadar: {fileID: 0}
   alertWhenTargeting: 1
   stealthReduction: 0
-  emissionTrigger: {fileID: 7606262934043396829}
+  _emissionTrigger: {fileID: 7606262934043396829}
   radarIndex: -1
   passivelyDetected: 0
   activelyDetected: 0
@@ -518,6 +519,7 @@ MonoBehaviour:
   - {fileID: 6577287821693102537}
   - {fileID: 8942289586678289918}
   - {fileID: 8610071851412310716}
+  - {fileID: -1663918392341352029}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -528,7 +530,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584126245814883076
+  _initializedTimestamp: -8584114782638241742
 --- !u!114 &8610071851412310716
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -544,21 +546,35 @@ MonoBehaviour:
   _componentIndexCache: 2
   _addedNetworkObject: {fileID: 8624868431337818510}
   _networkObjectCache: {fileID: 8624868431337818510}
-  keepActiveWhenOffline: 1
-  clientAuthoritative: 0
-  sendRate: 10
-  interpolateTransform: 1
-  interpolateRigidbody: 0
-  interpolationSpeed: 1
-  positionChangeThreshold: 0.01
-  rotationChangeThreshold: 0.99
-  velocityChangeThreshold: 0.01
-  snapPositionThreshold: 50
-  snapRotationThreshold: 0.5
-  maxAccelerationPositive: {x: 10, y: 10, z: 100}
-  maxAccelerationNegative: {x: 10, y: 10, z: 10}
-  leniency: 1.5
-  logRejectedUpdates: 0
+  _clientAuthoritative: 0
+  _sendRate: 10
+  _interpolateTransform: 1
+  _interpolateRigidbody: 0
+  _interpolationSpeed: 1
+  _positionChangeThreshold: 0.01
+  _rotationChangeThreshold: 0.99
+  _velocityChangeThreshold: 0.01
+  _snapPositionThreshold: 50
+  _snapRotationThreshold: 0.5
+  _maxAccelerationPositive: {x: 10, y: 10, z: 100}
+  _maxAccelerationNegative: {x: 10, y: 10, z: 10}
+  _leniency: 1.5
+  _logRejectedUpdates: 0
+--- !u!114 &-1663918392341352029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6316366540338611349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba997d9e0c01f39439a9d757b8d98b8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeepActiveWhenOffline
+  _componentIndexCache: 3
+  _addedNetworkObject: {fileID: 8624868431337818510}
+  _networkObjectCache: {fileID: 8624868431337818510}
 --- !u!1 &7891829006686870921
 GameObject:
   m_ObjectHideFlags: 0
@@ -603,11 +619,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2951f6ee8618a04381b9452b76413e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScaledCollider
-  center:
+  _center:
     x: 0
     y: 0
     z: 0
-  radius: 0
+  _radius: 0
   isTrigger: 1
   restitution: 0
   hGridCell:

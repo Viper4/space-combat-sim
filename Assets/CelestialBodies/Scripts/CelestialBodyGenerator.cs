@@ -2,11 +2,13 @@ using System;
 using SpaceStuff;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 [RequireComponent(typeof(ScaledTransform))]
 public class CelestialBodyGenerator : MonoBehaviour
 {
+    [Header("Generation Settings")]
     public bool autoUpdate = true;
     public enum FaceRenderMask
     {
@@ -20,49 +22,63 @@ public class CelestialBodyGenerator : MonoBehaviour
     }
     public FaceRenderMask renderMask;
 
+    [Header("Generation Assets")]
     public ShapeSettings originalShapeSettings;
-    private ShapeSettings shapeSettings;
+    private ShapeSettings _shapeSettings;
     public ColorSettings originalColorSettings;
-    private ColorSettings colorSettings;
-    [SerializeField] private bool cloneSettings;
+    private ColorSettings _colorSettings;
+[FormerlySerializedAs("cloneSettings")]
+    [SerializeField]
+    private bool _cloneSettings;
 
-    [HideInInspector] public bool shapeSettingsFoldout;
-    [HideInInspector] public bool colorSettingsFoldout;
+    [HideInInspector]
+    public bool shapeSettingsFoldout;
+    [HideInInspector]
+    public bool colorSettingsFoldout;
 
-    private ShapeGenerator shapeGenerator;
-    private ColorGenerator colorGenerator;
+    [Header("Runtime State")]
+    private ShapeGenerator _shapeGenerator;
+    private ColorGenerator _colorGenerator;
 
-    [SerializeField, Range(1, 32)] private int rootLOD = 1;
-    private TerrainChunk[] rootChunks;
+[FormerlySerializedAs("rootLOD")]
+    [SerializeField]
+    [Range(1, 32)]
+    private int _rootLOD = 1;
+    private TerrainChunk[] _rootChunks;
 
-    [SerializeField] private bool randomSeed;
-    [SerializeField] private Vector2 seedRange = new Vector2(-999, 999);
+
+[FormerlySerializedAs("randomSeed")]
+    [SerializeField]
+    private bool _randomSeed;
+[FormerlySerializedAs("seedRange")]
+    [SerializeField]
+    private Vector2 _seedRange = new Vector2(-999, 999);
 
     public bool generated {get; private set;} = false;
 
     // runtime reference to the generated single-body collider GameObject (if used)
-    private GameObject fullBodyColliderObject = null;
+    private GameObject _fullBodyColliderObject = null;
 
-    private ScaledTransform scaledTransform;
+    private ScaledTransform _scaledTransform;
 
-    private Vector3[] currentSeeds = null;
+    private Vector3[] _currentSeeds = null;
     
     private void InitRootChunks()
     {
-        rootChunks = new TerrainChunk[6 * rootLOD * rootLOD];
+        _rootChunks = new TerrainChunk[6 * _rootLOD * _rootLOD];
 
         Vector3[] directions = new Vector3[] { Vector3.up, Vector3.down, Vector3.right, Vector3.left, Vector3.forward, Vector3.back };
 
         int arrayIndex = 0;
         for (int i = 0; i < 6; i++)
         {
-            for (int r = 0; r < rootLOD; r++)
+            for (int r = 0; r < _rootLOD; r++)
             {
-                for (int c = 0; c < rootLOD; c++)
+                for (int c = 0; c < _rootLOD; c++)
                 {
-                    rootChunks[arrayIndex] = new TerrainChunk(shapeGenerator, shapeSettings, directions[i], r, c, rootLOD);
+                    _rootChunks[arrayIndex] = new TerrainChunk(_shapeGenerator, _shapeSettings, directions[i], r, c, _rootLOD);
                     if (renderMask == FaceRenderMask.All || (int)renderMask - 1 == i)
-                        rootChunks[arrayIndex].GenerateEmptyTree(transform, colorGenerator);
+                        _rootChunks[arrayIndex].GenerateEmptyTree(transform, _colorGenerator);
                     arrayIndex++;
                 }
             }
@@ -71,24 +87,24 @@ public class CelestialBodyGenerator : MonoBehaviour
 
     public void Init(Vector3[] seeds = null)
     {
-        shapeGenerator = new ShapeGenerator();
-        colorGenerator = new ColorGenerator();
-        scaledTransform = GetComponent<ScaledTransform>();
+        _shapeGenerator = new ShapeGenerator();
+        _colorGenerator = new ColorGenerator();
+        _scaledTransform = GetComponent<ScaledTransform>();
         Material bodyMaterial;
-        if (cloneSettings)
+        if (_cloneSettings)
         {
-            shapeSettings = Instantiate(originalShapeSettings);
-            colorSettings = Instantiate(originalColorSettings);
-            bodyMaterial = Instantiate(colorSettings.material);
+            _shapeSettings = Instantiate(originalShapeSettings);
+            _colorSettings = Instantiate(originalColorSettings);
+            bodyMaterial = Instantiate(_colorSettings.material);
         }
         else
         {
-            shapeSettings = originalShapeSettings;
-            colorSettings = originalColorSettings;
-            bodyMaterial = colorSettings.material;
+            _shapeSettings = originalShapeSettings;
+            _colorSettings = originalColorSettings;
+            bodyMaterial = _colorSettings.material;
         }
-        Vector3 floatRealScale = scaledTransform.realScale.ToVector3();
-        foreach (ShapeSettings.FilterLayer filterLayer in shapeSettings.filterLayers)
+        Vector3 floatRealScale = _scaledTransform.realScale.ToVector3();
+        foreach (ShapeSettings.FilterLayer filterLayer in _shapeSettings.filterLayers)
         {
             if (filterLayer.applyScale)
             {
@@ -99,56 +115,56 @@ public class CelestialBodyGenerator : MonoBehaviour
             }
         }
 
-        shapeGenerator.UpdateSettings(shapeSettings);
-        colorGenerator.UpdateSettings(colorSettings, bodyMaterial);
+        _shapeGenerator.UpdateSettings(_shapeSettings);
+        _colorGenerator.UpdateSettings(_colorSettings, bodyMaterial);
 
         InitRootChunks();
 
         if (seeds != null)
         {
-            currentSeeds = seeds;
+            _currentSeeds = seeds;
             return;
         }
 
-        currentSeeds = new Vector3[shapeSettings.filterLayers.Length + 1];
-        if (randomSeed)
+        _currentSeeds = new Vector3[_shapeSettings.filterLayers.Length + 1];
+        if (_randomSeed)
         {
             RandomizeSeeds();
             return;
         }
 
-        for (int i = 0; i < shapeSettings.filterLayers.Length; i++)
+        for (int i = 0; i < _shapeSettings.filterLayers.Length; i++)
         {
-            ShapeSettings.FilterLayer noiseLayer = shapeSettings.filterLayers[i];
+            ShapeSettings.FilterLayer noiseLayer = _shapeSettings.filterLayers[i];
             switch (noiseLayer.filterSettings.filterType)
             {
                 case FilterSettings.FilterType.Simplex:
-                    currentSeeds[i] = noiseLayer.filterSettings.simplexNoiseSettings.seed;
+                    _currentSeeds[i] = noiseLayer.filterSettings.simplexNoiseSettings.seed;
                     break;
                 case FilterSettings.FilterType.Ridge:
-                    currentSeeds[i] = noiseLayer.filterSettings.ridgeNoiseSettings.seed;
+                    _currentSeeds[i] = noiseLayer.filterSettings.ridgeNoiseSettings.seed;
                     break;
                 case FilterSettings.FilterType.Perlin:
-                    currentSeeds[i] = noiseLayer.filterSettings.perlinNoiseSettings.seed;
+                    _currentSeeds[i] = noiseLayer.filterSettings.perlinNoiseSettings.seed;
                     break;
                 case FilterSettings.FilterType.Crater:
-                    currentSeeds[i] = noiseLayer.filterSettings.craterSettings.seed;
+                    _currentSeeds[i] = noiseLayer.filterSettings.craterSettings.seed;
                     break;
             }
         }
-        switch (colorSettings.biomeColorSettings.filter.filterType)
+        switch (_colorSettings.biomeColorSettings.filter.filterType)
         {
             case FilterSettings.FilterType.Simplex:
-                currentSeeds[^1] = colorSettings.biomeColorSettings.filter.simplexNoiseSettings.seed;
+                _currentSeeds[^1] = _colorSettings.biomeColorSettings.filter.simplexNoiseSettings.seed;
                 break;
             case FilterSettings.FilterType.Ridge:
-                currentSeeds[^1] = colorSettings.biomeColorSettings.filter.ridgeNoiseSettings.seed;
+                _currentSeeds[^1] = _colorSettings.biomeColorSettings.filter.ridgeNoiseSettings.seed;
                 break;
             case FilterSettings.FilterType.Perlin:
-                currentSeeds[^1] = colorSettings.biomeColorSettings.filter.perlinNoiseSettings.seed;
+                _currentSeeds[^1] = _colorSettings.biomeColorSettings.filter.perlinNoiseSettings.seed;
                 break;
             case FilterSettings.FilterType.Crater:
-                currentSeeds[^1] = colorSettings.biomeColorSettings.filter.craterSettings.seed;
+                _currentSeeds[^1] = _colorSettings.biomeColorSettings.filter.craterSettings.seed;
                 break;
         }
     }
@@ -171,7 +187,7 @@ public class CelestialBodyGenerator : MonoBehaviour
         RemoveFullBodyCollider();
 
         generated = false;
-        rootChunks = null;
+        _rootChunks = null;
     }
 
     public bool UpdateQuadTrees(Camera camera)
@@ -179,20 +195,20 @@ public class CelestialBodyGenerator : MonoBehaviour
         bool updateGenerated = false;
         Vector3d realCamPos = FloatingWorldOrigin.Instance.scaledTransform.realPosition + camera.transform.position.ToVector3d();
 
-        foreach (TerrainChunk rootChunk in rootChunks)
+        foreach (TerrainChunk rootChunk in _rootChunks)
         {
-            updateGenerated |= rootChunk.UpdateTree(realCamPos, scaledTransform, colorGenerator);
+            updateGenerated |= rootChunk.UpdateTree(realCamPos, _scaledTransform, _colorGenerator);
         }
         return updateGenerated;
     }
 
     public void GenerateCelestialBody(bool randomizeSeeds = false, bool inEditor = false)
     {
-        if (!inEditor && currentSeeds == null)
+        if (!inEditor && _currentSeeds == null)
             return;
         if (randomizeSeeds)
             RandomizeSeeds();
-        if (rootChunks == null)
+        if (_rootChunks == null)
             InitRootChunks();
         GenerateMeshes();
         GenerateColors();
@@ -201,54 +217,54 @@ public class CelestialBodyGenerator : MonoBehaviour
 
     private void UpdateFilterSeeds()
     {
-        for (int i = 0; i < shapeSettings.filterLayers.Length; i++)
+        for (int i = 0; i < _shapeSettings.filterLayers.Length; i++)
         {
-            ShapeSettings.FilterLayer noiseLayer = shapeSettings.filterLayers[i];
+            ShapeSettings.FilterLayer noiseLayer = _shapeSettings.filterLayers[i];
             switch (noiseLayer.filterSettings.filterType)
             {
                 case FilterSettings.FilterType.Simplex:
-                    noiseLayer.filterSettings.simplexNoiseSettings.seed = currentSeeds[i];
+                    noiseLayer.filterSettings.simplexNoiseSettings.seed = _currentSeeds[i];
                     break;
                 case FilterSettings.FilterType.Ridge:
-                    noiseLayer.filterSettings.ridgeNoiseSettings.seed = currentSeeds[i];
+                    noiseLayer.filterSettings.ridgeNoiseSettings.seed = _currentSeeds[i];
                     break;
                 case FilterSettings.FilterType.Perlin:
-                    noiseLayer.filterSettings.perlinNoiseSettings.seed = currentSeeds[i];
+                    noiseLayer.filterSettings.perlinNoiseSettings.seed = _currentSeeds[i];
                     break;
                 case FilterSettings.FilterType.Crater:
-                    noiseLayer.filterSettings.craterSettings.seed = currentSeeds[i];
+                    noiseLayer.filterSettings.craterSettings.seed = _currentSeeds[i];
                     break;
             }
         }
-        switch (colorSettings.biomeColorSettings.filter.filterType)
+        switch (_colorSettings.biomeColorSettings.filter.filterType)
         {
             case FilterSettings.FilterType.Simplex:
-                colorSettings.biomeColorSettings.filter.simplexNoiseSettings.seed = currentSeeds[^1];
+                _colorSettings.biomeColorSettings.filter.simplexNoiseSettings.seed = _currentSeeds[^1];
                 break;
             case FilterSettings.FilterType.Ridge:
-                colorSettings.biomeColorSettings.filter.ridgeNoiseSettings.seed = currentSeeds[^1];
+                _colorSettings.biomeColorSettings.filter.ridgeNoiseSettings.seed = _currentSeeds[^1];
                 break;
             case FilterSettings.FilterType.Perlin:
-                colorSettings.biomeColorSettings.filter.perlinNoiseSettings.seed = currentSeeds[^1];
+                _colorSettings.biomeColorSettings.filter.perlinNoiseSettings.seed = _currentSeeds[^1];
                 break;
             case FilterSettings.FilterType.Crater:
-                colorSettings.biomeColorSettings.filter.craterSettings.seed = currentSeeds[^1];
+                _colorSettings.biomeColorSettings.filter.craterSettings.seed = _currentSeeds[^1];
                 break;
         }
     }
 
     private void RandomizeSeeds()
     {
-        for(int i = 0; i < currentSeeds.Length; i++)
+        for(int i = 0; i < _currentSeeds.Length; i++)
         {
-            currentSeeds[i] = RandomSeed();
+            _currentSeeds[i] = RandomSeed();
         }
         UpdateFilterSeeds();
     }
 
     private Vector3 RandomSeed()
     {
-        return new Vector3(Random.Range(seedRange.x, seedRange.y), Random.Range(seedRange.x, seedRange.y), Random.Range(seedRange.x, seedRange.y));
+        return new Vector3(Random.Range(_seedRange.x, _seedRange.y), Random.Range(_seedRange.x, _seedRange.y), Random.Range(_seedRange.x, _seedRange.y));
     }
 
     public void OnShapeSettingsUpdated()
@@ -270,28 +286,28 @@ public class CelestialBodyGenerator : MonoBehaviour
     private void GenerateMeshes()
     {
         // Always construct visual meshes for each root chunk as before.
-        for (int i = 0; i < 6 * rootLOD * rootLOD; i++)
+        for (int i = 0; i < 6 * _rootLOD * _rootLOD; i++)
         {
-            int faceIndex = i / (rootLOD * rootLOD);
+            int faceIndex = i / (_rootLOD * _rootLOD);
             if (renderMask == FaceRenderMask.All || (int)renderMask - 1 == faceIndex)
-                rootChunks[i].ConstructMesh();
+                _rootChunks[i].ConstructMesh();
         }
 
         // Handle colliders according to settings and the new toggle.
-        if (shapeSettings.meshColliderResolution > 0)
+        if (_shapeSettings.meshColliderResolution > 0)
         {
-            if (shapeSettings.fullBodyCollider)
+            if (_shapeSettings.fullBodyCollider)
             {
                 BuildFullBodyCollider();
             }
             else
             {
                 // Legacy per-chunk collider generation (unchanged)
-                for (int i = 0; i < 6 * rootLOD * rootLOD; i++)
+                for (int i = 0; i < 6 * _rootLOD * _rootLOD; i++)
                 {
-                    int faceIndex = i / (rootLOD * rootLOD);
+                    int faceIndex = i / (_rootLOD * _rootLOD);
                     if (renderMask == FaceRenderMask.All || (int)renderMask - 1 == faceIndex)
-                        rootChunks[i].ConstructMeshCollider();
+                        _rootChunks[i].ConstructMeshCollider();
                 }
             }
         }
@@ -301,7 +317,7 @@ public class CelestialBodyGenerator : MonoBehaviour
             RemoveFullBodyCollider();
         }
 
-        colorGenerator.UpdateElevation(shapeGenerator.elevationMinMax);
+        _colorGenerator.UpdateElevation(_shapeGenerator.elevationMinMax);
     }
 
     /* TODO:
@@ -309,26 +325,26 @@ public class CelestialBodyGenerator : MonoBehaviour
      */
     public void GenerateColors()
     {
-        colorGenerator.UpdateColors();
-        for (int i = 0; i < 6 * rootLOD * rootLOD; i++)
+        _colorGenerator.UpdateColors();
+        for (int i = 0; i < 6 * _rootLOD * _rootLOD; i++)
         {
-            int faceIndex = i / (rootLOD * rootLOD);
+            int faceIndex = i / (_rootLOD * _rootLOD);
             if (renderMask == FaceRenderMask.All || (int)renderMask - 1 == faceIndex)
-                rootChunks[i].UpdateUVs(colorGenerator);
+                _rootChunks[i].UpdateUVs(_colorGenerator);
         }
     }
 
     /// <summary>
     /// Build a single MeshCollider for the entire celestial body using the cube-to-sphere sampling
-    /// driven by shapeSettings.meshColliderResolution. This replaces per-chunk colliders when enabled.
+    /// driven by _shapeSettings.meshColliderResolution. This replaces per-chunk colliders when enabled.
     /// </summary>
     private void BuildFullBodyCollider()
     {
         // Clean up any existing one first
         RemoveFullBodyCollider();
 
-        int res = shapeSettings.meshColliderResolution;
-        if (res <= 0 || shapeGenerator == null || shapeSettings == null)
+        int res = _shapeSettings.meshColliderResolution;
+        if (res <= 0 || _shapeGenerator == null || _shapeSettings == null)
             return;
 
         List<Vector3> verts = new List<Vector3>(6 * res * res);
@@ -352,7 +368,7 @@ public class CelestialBodyGenerator : MonoBehaviour
                     Vector2 percent = new Vector2((float)x / (res - 1), (float)y / (res - 1));
                     Vector3 pointOnUnitCube = localUp + (2f * (percent.x - 0.5f) * localRight + 2f * (percent.y - 0.5f) * localForward);
                     Vector3 pointOnUnitSphere = pointOnUnitCube.normalized;
-                    Vector3 vertex = shapeGenerator.EvaluatePointOnSphere(pointOnUnitSphere);
+                    Vector3 vertex = _shapeGenerator.EvaluatePointOnSphere(pointOnUnitSphere);
                     verts.Add(vertex);
                 }
             }
@@ -385,34 +401,34 @@ public class CelestialBodyGenerator : MonoBehaviour
 
         // Create a child object to hold the collider so it can be cleaned up easily
         
-        fullBodyColliderObject = new GameObject("FullBodyCollider");
-        fullBodyColliderObject.transform.SetParent(transform, false);
-        fullBodyColliderObject.layer = gameObject.layer;
-        MeshCollider mc = fullBodyColliderObject.AddComponent<MeshCollider>();
+        _fullBodyColliderObject = new GameObject("FullBodyCollider");
+        _fullBodyColliderObject.transform.SetParent(transform, false);
+        _fullBodyColliderObject.layer = gameObject.layer;
+        MeshCollider mc = _fullBodyColliderObject.AddComponent<MeshCollider>();
         mc.sharedMesh = colliderMesh;
         mc.convex = true;
     }
 
     private void RemoveFullBodyCollider()
     {
-        if (fullBodyColliderObject == null)
+        if (_fullBodyColliderObject == null)
             return;
         if (Application.isEditor)
-            DestroyImmediate(fullBodyColliderObject);
+            DestroyImmediate(_fullBodyColliderObject);
         else
-            Destroy(fullBodyColliderObject);
-        fullBodyColliderObject = null;
+            Destroy(_fullBodyColliderObject);
+        _fullBodyColliderObject = null;
     }
 
     public Vector3[] GetSeeds()
     {
-        return currentSeeds;
+        return _currentSeeds;
     }
 
     public void SetSeeds(Vector3[] seeds)
     {
         DestroyGeneratedChunks();
-        currentSeeds = seeds;
+        _currentSeeds = seeds;
         UpdateFilterSeeds();
     }
 }

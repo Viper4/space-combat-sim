@@ -5,9 +5,9 @@ using UnityEngine;
 
 public static class SaveSystem
 {
-    private static readonly string SAVE_FOLDER = Application.dataPath + "/SaveData/";
-    private static readonly string SETTINGS_FOLDER = SAVE_FOLDER + "Settings/";
-    private static readonly string gameSettingsFile = "settings.dat";
+    private static readonly string _SAVE_FOLDER = Application.dataPath + "/SaveData/";
+    private static readonly string _SETTINGS_FOLDER = _SAVE_FOLDER + "Settings/";
+    private static readonly string _gameSettingsFile = "settings.dat";
 
     public static readonly GameSettings defaultGameSettings = new GameSettings
     {
@@ -54,8 +54,8 @@ public static class SaveSystem
 
     public static void Init()
     {
-        Directory.CreateDirectory(SAVE_FOLDER);
-        Directory.CreateDirectory(SETTINGS_FOLDER);
+        Directory.CreateDirectory(_SAVE_FOLDER);
+        Directory.CreateDirectory(_SETTINGS_FOLDER);
     }
 
     public static void SaveGameSettings(GameSettings fromSettings)
@@ -63,12 +63,12 @@ public static class SaveSystem
         string json = JsonUtility.ToJson(fromSettings, prettyPrint: true);
         Debug.Log("Saved settings.");
 
-        File.WriteAllText(SETTINGS_FOLDER + gameSettingsFile, json);
+        File.WriteAllText(_SETTINGS_FOLDER + _gameSettingsFile, json);
     }
 
     public static GameSettings LoadGameSettings()
     {
-        string path = SETTINGS_FOLDER + gameSettingsFile;
+        string path = _SETTINGS_FOLDER + _gameSettingsFile;
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
@@ -80,22 +80,22 @@ public static class SaveSystem
             }
         }
 
-        Debug.LogWarning("Could not find file, or file was empty '" + SETTINGS_FOLDER + gameSettingsFile + "', saving and loading defaults.");
+        Debug.LogWarning("Could not find file, or file was empty '" + _SETTINGS_FOLDER + _gameSettingsFile + "', saving and loading defaults.");
         SaveGameSettings(defaultGameSettings);
         return defaultGameSettings;
     }
 
     public static void DeleteFile(string fullFileName)
     {
-        if (File.Exists(SAVE_FOLDER + fullFileName))
+        if (File.Exists(_SAVE_FOLDER + fullFileName))
         {
-            File.Delete(SAVE_FOLDER + fullFileName);
+            File.Delete(_SAVE_FOLDER + fullFileName);
         }
     }
 
     public static string LatestFileInSaveFolder(bool returnExtension, string fileExtension = "")
     {
-        FileInfo latestFile = new DirectoryInfo(SAVE_FOLDER).GetFiles("*" + fileExtension, SearchOption.AllDirectories).OrderByDescending(f => f.LastWriteTime).FirstOrDefault();
+        FileInfo latestFile = new DirectoryInfo(_SAVE_FOLDER).GetFiles("*" + fileExtension, SearchOption.AllDirectories).OrderByDescending(f => f.LastWriteTime).FirstOrDefault();
 
         if (latestFile != null)
         {
@@ -118,11 +118,11 @@ public static class SaveSystem
     {
         if (returnExtension)
         {
-            return Directory.EnumerateFiles(SAVE_FOLDER, "*" + fileExtension, SearchOption.AllDirectories).Select(Path.GetFileName);
+            return Directory.EnumerateFiles(_SAVE_FOLDER, "*" + fileExtension, SearchOption.AllDirectories).Select(Path.GetFileName);
         }
         else
         {
-            return Directory.EnumerateFiles(SAVE_FOLDER, "*" + fileExtension, SearchOption.AllDirectories).Select(Path.GetFileNameWithoutExtension);
+            return Directory.EnumerateFiles(_SAVE_FOLDER, "*" + fileExtension, SearchOption.AllDirectories).Select(Path.GetFileNameWithoutExtension);
         }
     }
 }

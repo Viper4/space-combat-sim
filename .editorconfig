@@ -1,0 +1,97 @@
+root = true
+
+[*.cs]
+indent_style = spaces
+indent_size = 4
+charset = utf-8-bom
+end_of_line = crlf
+insert_final_newline = true
+
+# Unity/C# naming conventions
+dotnet_sort_system_directives_first = true
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# Constants use PascalCase and are evaluated before the general private-field rule.
+dotnet_naming_rule.constants.symbols = constants
+dotnet_naming_rule.constants.style = constant_style
+dotnet_naming_rule.constants.severity = suggestion
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+
+# Public static fields use PascalCase.
+dotnet_naming_rule.public_static_fields.symbols = public_static_fields
+dotnet_naming_rule.public_static_fields.style = public_static_field_style
+dotnet_naming_rule.public_static_fields.severity = suggestion
+dotnet_naming_symbols.public_static_fields.applicable_kinds = field
+dotnet_naming_symbols.public_static_fields.applicable_accessibilities = public
+dotnet_naming_symbols.public_static_fields.required_modifiers = static
+dotnet_naming_style.public_static_field_style.capitalization = pascal_case
+
+# All private fields, including Unity serialized fields, use an underscore prefix.
+dotnet_naming_rule.private_fields.symbols = private_fields
+dotnet_naming_rule.private_fields.style = private_field_style
+dotnet_naming_rule.private_fields.severity = suggestion
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.private_field_style.required_prefix = _
+dotnet_naming_style.private_field_style.capitalization = camel_case
+
+# Public fields and delegate/event fields use lowerCamelCase.
+dotnet_naming_rule.public_fields.symbols = public_fields
+dotnet_naming_rule.public_fields.style = public_field_style
+dotnet_naming_rule.public_fields.severity = suggestion
+dotnet_naming_symbols.public_fields.applicable_kinds = field
+dotnet_naming_symbols.public_fields.applicable_accessibilities = public
+dotnet_naming_style.public_field_style.capitalization = camel_case
+
+# Public declared events use UpperCamelCase. Action and UnityEvent fields remain lowerCamelCase fields.
+dotnet_naming_rule.public_events.symbols = public_events
+dotnet_naming_rule.public_events.style = public_event_style
+dotnet_naming_rule.public_events.severity = suggestion
+dotnet_naming_symbols.public_events.applicable_kinds = event
+dotnet_naming_symbols.public_events.applicable_accessibilities = public, protected, protected_internal
+dotnet_naming_style.public_event_style.capitalization = pascal_case
+
+# Public methods and properties use PascalCase.
+dotnet_naming_rule.public_members.symbols = public_members
+dotnet_naming_rule.public_members.style = public_member_style
+dotnet_naming_rule.public_members.severity = suggestion
+dotnet_naming_symbols.public_members.applicable_kinds = method, property
+dotnet_naming_symbols.public_members.applicable_accessibilities = public, protected, protected_internal
+dotnet_naming_style.public_member_style.capitalization = pascal_case
+
+# Locals and parameters use camelCase.
+dotnet_naming_rule.parameters.symbols = parameters
+dotnet_naming_rule.parameters.style = parameter_style
+dotnet_naming_rule.parameters.severity = suggestion
+dotnet_naming_symbols.parameters.applicable_kinds = parameter
+dotnet_naming_style.parameter_style.capitalization = camel_case
+
+dotnet_naming_rule.locals.symbols = locals
+dotnet_naming_rule.locals.style = local_style
+dotnet_naming_rule.locals.severity = suggestion
+dotnet_naming_symbols.locals.applicable_kinds = local
+dotnet_naming_style.local_style.capitalization = camel_case
+
+# Types, interfaces, and namespaces use PascalCase. Interfaces begin with I.
+dotnet_naming_rule.types.symbols = types
+dotnet_naming_rule.types.style = type_style
+dotnet_naming_rule.types.severity = suggestion
+dotnet_naming_symbols.types.applicable_kinds = class, struct, enum, delegate
+dotnet_naming_style.type_style.capitalization = pascal_case
+
+dotnet_naming_rule.interfaces.symbols = interfaces
+dotnet_naming_rule.interfaces.style = interface_style
+dotnet_naming_rule.interfaces.severity = suggestion
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.interface_style.required_prefix = I
+dotnet_naming_style.interface_style.capitalization = pascal_case
+
+dotnet_naming_rule.namespaces.symbols = namespaces
+dotnet_naming_rule.namespaces.style = namespace_style
+dotnet_naming_rule.namespaces.severity = suggestion
+dotnet_naming_symbols.namespaces.applicable_kinds = namespace
+dotnet_naming_style.namespace_style.capitalization = pascal_case

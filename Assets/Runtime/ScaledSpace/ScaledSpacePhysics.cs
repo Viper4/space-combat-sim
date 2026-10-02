@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using System.Collections.Generic;
 using SpaceStuff;
 using System;
@@ -12,23 +13,39 @@ using System.Collections;
 /// </summary>
 public class ScaledSpacePhysics : MonoBehaviour
 {
-    public static float speedOfLight = 2.99792458e8f; // Speed of light in m/s
+    [Header("Public Physics API")]
+    public static float SpeedOfLight = 2.99792458e8f; // Speed of light in m/s
 
     public static ScaledSpacePhysics Instance { get; private set; }
     
     public event Action<ScaledRigidbody> GravityStep;
 
-    public const double restitutionThreshold = 1.0;
-    [SerializeField] private int maxGridLevels;
-    [SerializeField] private double baseGridCellSize;
-    [SerializeField] private int cellScalingFactor;
-    public HGrid hGrid;
-    private Dictionary<uint, int> colliderIndexMap = new Dictionary<uint, int>();
-    private List<ScaledCollider> scaledColliders = new List<ScaledCollider>();
-    private HashSet<Pair> previousCollisions = new HashSet<Pair>();
+    public const double RestitutionThreshold = 1.0;
 
-    [SerializeField] private bool logCollisions = false;
-    [SerializeField] private bool logTimings = false;
+    public HGrid hGrid;
+
+    [Header("Spatial Grid")]
+[FormerlySerializedAs("maxGridLevels")]
+    [SerializeField]
+    private int _maxGridLevels;
+[FormerlySerializedAs("baseGridCellSize")]
+    [SerializeField]
+    private double _baseGridCellSize;
+[FormerlySerializedAs("cellScalingFactor")]
+    [SerializeField]
+    private int _cellScalingFactor;
+    [Header("Collision State")]
+    private Dictionary<uint, int> _colliderIndexMap = new Dictionary<uint, int>();
+    private List<ScaledCollider> _scaledColliders = new List<ScaledCollider>();
+    private HashSet<Pair> _previousCollisions = new HashSet<Pair>();
+
+    [Header("Diagnostics")]
+[FormerlySerializedAs("logCollisions")]
+    [SerializeField]
+    private bool _logCollisions = false;
+[FormerlySerializedAs("logTimings")]
+    [SerializeField]
+    private bool _logTimings = false;
 
     private void Awake()
     {
@@ -38,46 +55,46 @@ public class ScaledSpacePhysics : MonoBehaviour
             return;
         }
         Instance = this;
-        hGrid = new HGrid(maxGridLevels, baseGridCellSize, cellScalingFactor);
+        hGrid = new HGrid(_maxGridLevels, _baseGridCellSize, _cellScalingFactor);
     }
 
     public void RegisterCollider(ScaledCollider collider)
     {
-        if (colliderIndexMap.ContainsKey(collider.id))
+        if (_colliderIndexMap.ContainsKey(collider.id))
             return;
-        colliderIndexMap.Add(collider.id, scaledColliders.Count);
-        scaledColliders.Add(collider);
+        _colliderIndexMap.Add(collider.id, _scaledColliders.Count);
+        _scaledColliders.Add(collider);
         hGrid.UpdatePosition(collider);
     }
 
     private IEnumerator WaitToRemoveCollider(ScaledCollider collider)
     {
-        yield return new WaitForEndOfFrame(); // Avoid changing the scaledColliders while iterating it
-        int index = colliderIndexMap[collider.id];
-        int lastIndex = scaledColliders.Count - 1;
-        ScaledCollider last = scaledColliders[lastIndex];
+        yield return new WaitForEndOfFrame(); // Avoid changing the _scaledColliders while iterating it
+        int index = _colliderIndexMap[collider.id];
+        int lastIndex = _scaledColliders.Count - 1;
+        ScaledCollider last = _scaledColliders[lastIndex];
 
         // Replace with collider at end of list for fast removal and maintain indices
-        scaledColliders[index] = last;
-        colliderIndexMap[last.id] = index;
+        _scaledColliders[index] = last;
+        _colliderIndexMap[last.id] = index;
 
-        scaledColliders.RemoveAt(lastIndex);
-        colliderIndexMap.Remove(collider.id);
+        _scaledColliders.RemoveAt(lastIndex);
+        _colliderIndexMap.Remove(collider.id);
         hGrid.Delete(collider);
     }
 
     public void UnregisterCollider(ScaledCollider collider)
     {
-        if (this == null || !colliderIndexMap.ContainsKey(collider.id))
+        if (this == null || !_colliderIndexMap.ContainsKey(collider.id))
             return;
         StartCoroutine(WaitToRemoveCollider(collider));
     }
 
     public ScaledCollider GetScaledCollider(uint id)
     {
-        if (!colliderIndexMap.TryGetValue(id, out int index))
+        if (!_colliderIndexMap.TryGetValue(id, out int index))
             return null;
-        return scaledColliders[index];
+        return _scaledColliders[index];
     }
 
     public void UpdateGridSize(ScaledRigidbody rb)
@@ -117,7 +134,7 @@ public class ScaledSpacePhysics : MonoBehaviour
 
         stopwatch.Reset();
         stopwatch.Start();
-        foreach (ScaledCollider collider in scaledColliders)
+        foreach (ScaledCollider collider in _scaledColliders)
         {
             if (collider == null || !collider.enabled || collider.scaledRigidbody == null)
                 continue;
@@ -157,7 +174,7 @@ public class ScaledSpacePhysics : MonoBehaviour
                     {
                         currentCollisions.Add(collisionKey);
 
-                        if (!previousCollisions.Contains(collisionKey))
+                        if (!_previousCollisions.Contains(collisionKey))
                         {
                             collider.scaledRigidbody.RaiseTriggerEnter(collider, candidate);
                             candidate.scaledRigidbody.RaiseTriggerEnter(candidate, collider);
@@ -172,7 +189,7 @@ public class ScaledSpacePhysics : MonoBehaviour
                         ResolveCollision(ref collision);
 
                         // Track new collisions
-                        if (!previousCollisions.Contains(collisionKey))
+                        if (!_previousCollisions.Contains(collisionKey))
                         {
                             CollisionInfo collisionInfoForB = collision;
                             // Swap A and B for the second RB's event
@@ -196,18 +213,18 @@ public class ScaledSpacePhysics : MonoBehaviour
         }
         stopwatch.Stop();
         fullLoopTicks = stopwatch.ElapsedTicks;
-        if (logTimings)
+        if (_logTimings)
             Debug.Log(GameLog.ObjectLog(this, $"Full loop ticks: {fullLoopTicks}, Get candidates loop ticks: {getCandidatesTicks - collisionCheckTicks}, Check Collision ticks: {collisionCheckTicks}."));
         
         // Detect collision exits
-        foreach (Pair collision in previousCollisions)
+        foreach (Pair collision in _previousCollisions)
         {
             if (!currentCollisions.Contains(collision)
-                && colliderIndexMap.TryGetValue(collision.idA, out int indexA)
-                && colliderIndexMap.TryGetValue(collision.idB, out int indexB))
+                && _colliderIndexMap.TryGetValue(collision.idA, out int indexA)
+                && _colliderIndexMap.TryGetValue(collision.idB, out int indexB))
             {
-                ScaledCollider colliderA = scaledColliders[indexA];
-                ScaledCollider colliderB = scaledColliders[indexB];
+                ScaledCollider colliderA = _scaledColliders[indexA];
+                ScaledCollider colliderB = _scaledColliders[indexB];
                 if (colliderA == null || colliderB == null)
                     continue;
                 if (colliderA.isTrigger)
@@ -229,7 +246,7 @@ public class ScaledSpacePhysics : MonoBehaviour
             }
         }
 
-        previousCollisions = currentCollisions;
+        _previousCollisions = currentCollisions;
     }
 
     private double SweepCCD(Vector3d dispA, Vector3d dispB, Vector3d relPos0, double minDistance)
@@ -239,30 +256,30 @@ public class ScaledSpacePhysics : MonoBehaviour
         // relPos0 = startPosB - startPosA
         Vector3d relDisp = dispB - dispA;
 
-        double aCoeff   = relDisp.sqrMagnitude;
+        double aCoeff = relDisp.sqrMagnitude;
 
         // Reject: a and b didn't move closer to each other
         if (aCoeff <= double.Epsilon)
             return -1.0;
         
-        double r0Sq     = relPos0.sqrMagnitude;
+        double r0Sq = relPos0.sqrMagnitude;
         double minDistSq = minDistance * minDistance;
-        double cCoeff   = r0Sq - minDistSq;
+        double cCoeff = r0Sq - minDistSq;
 
-        // Reject: already overlapping — let discrete solver handle it
+        // Reject: already overlapping so let discrete solver handle it
         if (cCoeff < 0.0)
             return -1.0;
 
-        double halfB    = Vector3d.Dot(relPos0, relDisp);   // bCoeff/2
-        double bCoeff   = 2.0 * halfB;
+        double halfB = Vector3d.Dot(relPos0, relDisp); // bCoeff/2
+        double bCoeff = 2.0 * halfB;
         // Reject: closest approach along sweep exceeds minDistance
-        // |relPos0 × relDisp|² = |relPos0|²|relDisp|² - (relPos0·relDisp)²
+        // |relPos0 x relDisp|^2 = |relPos0|^2|relDisp|^2 - dot(relPos0, relDisp)^2
         double crossSq = aCoeff * r0Sq - halfB * halfB;
         if (crossSq > minDistSq * aCoeff)
             return -1.0;
 
         double t = SpaceMath.SolveQuadratic(aCoeff, bCoeff, cCoeff);
-        if (t > 1.0)   // t > 1 = collision outside this frame
+        if (t > 1.0) // t > 1 = collision outside this frame
             return -1.0;
         return t;
     }
@@ -314,7 +331,7 @@ public class ScaledSpacePhysics : MonoBehaviour
         {
             // Overlapping at end of frame — standard intersection
             distance = Math.Sqrt(sqrDistance);
-            if (logCollisions)
+            if (_logCollisions)
                 Debug.Log(GameLog.ObjectLog(this, $"Intersect Collide: {a.id} {a.isTrigger} {a.name} and {b.id} {b.isTrigger} {b.name}."));
         }
         else
@@ -332,7 +349,7 @@ public class ScaledSpacePhysics : MonoBehaviour
             posB = b.prevCenterPos + dispB * t;
             relativePosition = posB - posA;
             distance = minDistance; // Should be safe to assume the collision is once the spheres begin touching
-            if (logCollisions)
+            if (_logCollisions)
                 Debug.Log(GameLog.ObjectLog(this, $"CCD Collide: {a.id} {a.isTrigger} {a.name} and {b.id} {b.isTrigger} {b.name}."));
         }
 
@@ -376,7 +393,7 @@ public class ScaledSpacePhysics : MonoBehaviour
         double invMassA = collision.colliderA.scaledRigidbody.isKinematic ? 0.0 : 1.0 / collision.colliderA.scaledRigidbody.mass;
         double invMassB = collision.colliderB.scaledRigidbody.isKinematic ? 0.0 : 1.0 / collision.colliderB.scaledRigidbody.mass;
 
-        float avgRestitution = Math.Abs(velocityAlongNormal) < restitutionThreshold ? 0f : (collision.colliderA.restitution + collision.colliderB.restitution) * 0.5f;
+        float avgRestitution = Math.Abs(velocityAlongNormal) < RestitutionThreshold ? 0f : (collision.colliderA.restitution + collision.colliderB.restitution) * 0.5f;
         double impulseMagnitude = -(1.0 + avgRestitution) * velocityAlongNormal / (invMassA + invMassB);
 
         // Apply impulses

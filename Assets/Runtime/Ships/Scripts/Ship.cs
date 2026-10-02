@@ -4,55 +4,118 @@ using FishNet.Object;
 using SpaceStuff;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.Events;
 using Random = UnityEngine.Random;
 
 [RequireComponent(typeof(ScaledRigidbody), typeof(RadarTarget))]
 public class Ship : NetworkBehaviour
 {
+    private static readonly int _startupHash = Animator.StringToHash("Startup");
+    
     [Header("Ship")]
     public ScaledRigidbody scaledRigidbody;
     public RadarTarget radarTarget;
     public StatSystem statSystem;
     public Shields shields;
-    [SerializeField] private NetworkScaledObject networkScaledObject;
-    [SerializeField] private AlertSystem alertSystem;
-    [SerializeField, Tooltip("Minimum collision impulse for ship to take damage")] private float minImpulse = 5f;
+    
+[FormerlySerializedAs("networkScaledObject")]
+    [SerializeField]
+    private NetworkScaledObject _networkScaledObject;
+[FormerlySerializedAs("alertSystem")]
+    [SerializeField]
+    private AlertSystem _alertSystem;
+[FormerlySerializedAs("minImpulse")]
+    [SerializeField]
+    [Tooltip("Minimum collision impulse for ship to take damage")]
+    private float _minImpulse = 5f;
     // Need separate scales since unity's impulse calculation is different from our custom scaled space one
-    [SerializeField] private double unityCollideImpulseScale = 0.01;
-    [SerializeField] private double scaledCollideImpulseScale = 0.01;
-    [SerializeField, Tooltip("Local Z position at the front tip of the ship")] private float maxLocalZ;
-    [SerializeField, Tooltip("Collisions at the front of the ship multiply damage by this.")] private float minRamAttenuation = 0.5f;
-    [SerializeField, Tooltip("Collisions at the back of the ship multiply damage by this.")] private float maxRamAttenuation = 1.0f;
-    private TargetingSystem targetingSystem;
+[FormerlySerializedAs("unityCollideImpulseScale")]
+    [SerializeField]
+    private double _unityCollideImpulseScale = 0.01;
+[FormerlySerializedAs("scaledCollideImpulseScale")]
+    [SerializeField]
+    private double _scaledCollideImpulseScale = 0.01;
+[FormerlySerializedAs("maxLocalZ")]
+    [SerializeField]
+    [Tooltip("Local Z position at the front tip of the ship")]
+    private float _maxLocalZ;
+[FormerlySerializedAs("minRamAttenuation")]
+    [SerializeField]
+    [Tooltip("Collisions at the front of the ship multiply damage by this.")]
+    private float _minRamAttenuation = 0.5f;
+[FormerlySerializedAs("maxRamAttenuation")]
+    [SerializeField]
+    [Tooltip("Collisions at the back of the ship multiply damage by this.")]
+    private float _maxRamAttenuation = 1.0f;
+    private TargetingSystem _targetingSystem;
 
     [Header("Startup")]
-    [SerializeField] private AudioClip batteryStartClip;
-    [SerializeField] private GameObject batteryOnIndicator;
-    [SerializeField] private GameObject batteryOffIndicator;
-    [SerializeField] private AudioClip beepClip;
-    [SerializeField] private AudioClip APUStartClip;
-    [SerializeField] private AudioClip shutdownClip;
-    [SerializeField] private AudioClip engineOnClip;
-    [SerializeField] private AudioClip engineStartClip;
-    [SerializeField] private float engineAmbientVolume = 0.7f;
-    [SerializeField] private Vector2 APUOnTimeRange;
-    [SerializeField, Tooltip("Radius to add to this RadarTarget's passive emission while battery is on.")] private float batteryOnEmission = 50f;
-    [SerializeField, Tooltip("Radius to add to this RadarTarget's passive emission while APU is started.")] private float APUStartedEmission = 500f;
-    [SerializeField, Tooltip("Radius to add to this RadarTarget's passive emission while engine is started and in cruise.")] private float engineCruiseEmission = 750f;
-    [SerializeField, Tooltip("Radius to add to this RadarTarget's passive emission while engine is started and in high-g.")] private float engineHighGEmission = 1500f;
-    [SerializeField, Tooltip("Radius to add to this RadarTarget's passive emission while shields are active.")] private float shieldsEmission = 2000f;
+    [SerializeField]
+    private bool _startedOnAwake;
+[FormerlySerializedAs("batteryStartClip")]
+    [SerializeField]
+    private AudioClip _batteryStartClip;
+[FormerlySerializedAs("batteryOnIndicator")]
+    [SerializeField]
+    private GameObject _batteryOnIndicator;
+[FormerlySerializedAs("batteryOffIndicator")]
+    [SerializeField]
+    private GameObject _batteryOffIndicator;
+[FormerlySerializedAs("beepClip")]
+    [SerializeField]
+    private AudioClip _beepClip;
+[FormerlySerializedAs("APUStartClip")]
+    [SerializeField]
+    private AudioClip _APUStartClip;
+[FormerlySerializedAs("shutdownClip")]
+    [SerializeField]
+    private AudioClip _shutdownClip;
+[FormerlySerializedAs("engineOnClip")]
+    [SerializeField]
+    private AudioClip _engineOnClip;
+[FormerlySerializedAs("engineStartClip")]
+    [SerializeField]
+    private AudioClip _engineStartClip;
+[FormerlySerializedAs("engineAmbientVolume")]
+    [SerializeField]
+    private float _engineAmbientVolume = 0.7f;
+[FormerlySerializedAs("APUOnTimeRange")]
+    [SerializeField]
+    private Vector2 _APUOnTimeRange;
+[FormerlySerializedAs("batteryOnEmission")]
+    [SerializeField]
+    [Tooltip("Radius to add to this RadarTarget's passive emission while battery is on.")]
+    private float _batteryOnEmission = 50f;
+[FormerlySerializedAs("APUStartedEmission")]
+    [SerializeField]
+    [Tooltip("Radius to add to this RadarTarget's passive emission while APU is started.")]
+    private float _APUStartedEmission = 500f;
+[FormerlySerializedAs("engineCruiseEmission")]
+    [SerializeField]
+    [Tooltip("Radius to add to this RadarTarget's passive emission while engine is started and in cruise.")]
+    private float _engineCruiseEmission = 750f;
+[FormerlySerializedAs("engineHighGEmission")]
+    [SerializeField]
+    [Tooltip("Radius to add to this RadarTarget's passive emission while engine is started and in high-g.")]
+    private float _engineHighGEmission = 1500f;
+[FormerlySerializedAs("shieldsEmission")]
+    [SerializeField]
+    [Tooltip("Radius to add to this RadarTarget's passive emission while shields are active.")]
+    private float _shieldsEmission = 2000f;
 
-    [HideInInspector] public bool isStarted = false;
-    private bool isBatteryOn;
-    private bool isAPUOn;
-    private Coroutine APUOnRoutine;
-    private Coroutine APUStartupRoutine;
-    private Coroutine APUShutdownRoutine;
-    private bool isEngineOn;
-    private bool engineStarted;
-    private Coroutine engineOnRoutine;
-    private Coroutine engineStartupRoutine;
+    [HideInInspector]
+    public bool isStarted = false;
+    private bool _isBatteryOn;
+    private bool _isAPUOn;
+    private Coroutine _APUOnRoutine;
+    private Coroutine _APUStartupRoutine;
+    private Coroutine _APUShutdownRoutine;
+    private bool _isEngineOn;
+    private bool _engineStarted;
+    private Coroutine _engineOnRoutine;
+    private Coroutine _engineStartupRoutine;
+
     public UnityEvent OnAPUOn;
     public UnityEvent OnAPUOff;
     public UnityEvent OnStartupStart;
@@ -64,81 +127,163 @@ public class Ship : NetworkBehaviour
 
     [Header("HUD/UI")]
     public GameObject hologramPrefab;
-    [SerializeField] private Transform velocityDirectionPivot;
-    [SerializeField] private TextMeshProUGUI speedText;
+[FormerlySerializedAs("velocityDirectionPivot")]
+    [SerializeField]
+    private Transform _velocityDirectionPivot;
+[FormerlySerializedAs("speedText")]
+    [SerializeField]
+    private TextMeshProUGUI _speedText;
 
     [Header("Visual/Audio effects")]
-    [SerializeField] private Animator effectsAnimator;
-    [SerializeField] private AudioSource startAudioSource;
-    [SerializeField] private AudioSource[] ambientAudioSources;
-    [SerializeField] private float[] minAmbientVolumes;
-    [SerializeField] private float[] maxAmbientVolumes;
-    [SerializeField] private TextMeshProUGUI[] startupTexts;
+[FormerlySerializedAs("effectsAnimator")]
+    [SerializeField]
+    private Animator _effectsAnimator;
+[FormerlySerializedAs("startAudioSource")]
+    [SerializeField]
+    private AudioSource _startAudioSource;
+[FormerlySerializedAs("ambientAudioSources")]
+    [SerializeField]
+    private AudioSource[] _ambientAudioSources;
+[FormerlySerializedAs("minAmbientVolumes")]
+    [SerializeField]
+    private float[] _minAmbientVolumes;
+[FormerlySerializedAs("maxAmbientVolumes")]
+    [SerializeField]
+    private float[] _maxAmbientVolumes;
+[FormerlySerializedAs("startupTexts")]
+    [SerializeField]
+    private TextMeshProUGUI[] _startupTexts;
 
-    [SerializeField] private InertialEffects inertialEffects;
-    [SerializeField] private AudioSource thrusterAudioSource;
-    [SerializeField] private float thrusterVolumeScale = 1.0f;
-    [SerializeField] private AudioSource engineAmbientAudioSource;
-    [SerializeField] private float engineAmbientShutdownTime = 2.5f;
-    [SerializeField] private AudioSource engineAudioSource;
-    [SerializeField] private float engineVolumeScale = 0.8f;
-    [SerializeField] private GameObject rocketTrail;
-    [SerializeField] private float engineTrailScale = 1.0f;
-    [SerializeField] private AudioClip normalEngineClip;
-    [SerializeField] private AudioClip launchEngineClip;
+
+[FormerlySerializedAs("inertialEffects")]
+    [SerializeField]
+    private InertialEffects _inertialEffects;
+[FormerlySerializedAs("thrusterAudioSource")]
+    [SerializeField]
+    private AudioSource _thrusterAudioSource;
+[FormerlySerializedAs("thrusterVolumeScale")]
+    [SerializeField]
+    private float _thrusterVolumeScale = 1.0f;
+[FormerlySerializedAs("engineAmbientAudioSource")]
+    [SerializeField]
+    private AudioSource _engineAmbientAudioSource;
+[FormerlySerializedAs("engineAmbientShutdownTime")]
+    [SerializeField]
+    private float _engineAmbientShutdownTime = 2.5f;
+[FormerlySerializedAs("engineAudioSource")]
+    [SerializeField]
+    private AudioSource _engineAudioSource;
+[FormerlySerializedAs("engineVolumeScale")]
+    [SerializeField]
+    private float _engineVolumeScale = 0.8f;
+[FormerlySerializedAs("rocketTrail")]
+    [SerializeField]
+    private GameObject _rocketTrail;
+[FormerlySerializedAs("engineTrailScale")]
+    [SerializeField]
+    private float _engineTrailScale = 1.0f;
+[FormerlySerializedAs("normalEngineClip")]
+    [SerializeField]
+    private AudioClip _normalEngineClip;
+[FormerlySerializedAs("launchEngineClip")]
+    [SerializeField]
+    private AudioClip _launchEngineClip;
 
     [Header("Ship controls")]
-    [SerializeField] private float engineCruiseAcc = 4f;
-    [SerializeField] private float engineHighGAcc = 14f;
-    [SerializeField] private float thrusterCruiseAcc = 1f;
-    [SerializeField] private float thrusterHighGAcc = 4f;
-    [SerializeField, Tooltip("Thruster distance from ship's x axis (Pitch)")] private float thrusterRadiusX = 6f;
-    [SerializeField, Tooltip("Thruster distance from ship's y axis (Yaw)")] private float thrusterRadiusY = 6f;
-    [SerializeField, Tooltip("Thruster distance from ship's z axis (Roll)")] private float thrusterRadiusZ = 1.5f;
-    [SerializeField] private Vector3 thrusterCruiseAngAcc;
-    [SerializeField] private Vector3 thrusterHighGAngAcc;
-    private bool rollMode = true;
-    private bool highGMode = false;
+[FormerlySerializedAs("engineCruiseAcc")]
+    [SerializeField]
+    private float _engineCruiseAcc = 4f;
+[FormerlySerializedAs("engineHighGAcc")]
+    [SerializeField]
+    private float _engineHighGAcc = 14f;
+[FormerlySerializedAs("thrusterCruiseAcc")]
+    [SerializeField]
+    private float _thrusterCruiseAcc = 1f;
+[FormerlySerializedAs("thrusterHighGAcc")]
+    [SerializeField]
+    private float _thrusterHighGAcc = 4f;
+[FormerlySerializedAs("thrusterRadiusX")]
+    [SerializeField]
+    [Tooltip("Thruster distance from ship's x axis (Pitch)")]
+    private float _thrusterRadiusX = 6f;
+[FormerlySerializedAs("thrusterRadiusY")]
+    [SerializeField]
+    [Tooltip("Thruster distance from ship's y axis (Yaw)")]
+    private float _thrusterRadiusY = 6f;
+[FormerlySerializedAs("thrusterRadiusZ")]
+    [SerializeField]
+    [Tooltip("Thruster distance from ship's z axis (Roll)")]
+    private float _thrusterRadiusZ = 1.5f;
+[FormerlySerializedAs("thrusterCruiseAngAcc")]
+    [SerializeField]
+    private Vector3 _thrusterCruiseAngAcc;
+[FormerlySerializedAs("thrusterHighGAngAcc")]
+    [SerializeField]
+    private Vector3 _thrusterHighGAngAcc;
+    private bool _rollMode = true;
+    private bool _highGMode = false;
 
-    private bool autoStabilizeRot = false;
-    private bool autoStabilizePos = false;
-    private bool useRelativeVelocity = false;
-    private Vector3 stableVelocity;
-    private Vector3 stableLocalVelocity;
-    private Vector3 stableLocalAngularVelocity;
+    private bool _autoStabilizeRot = false;
+    private bool _autoStabilizePos = false;
+    private bool _useRelativeVelocity = false;
+    private Vector3 _stableVelocity;
+    private Vector3 _stableLocalVelocity;
+    private Vector3 _stableLocalAngularVelocity;
 
-    private bool matchTargetLinearVelocity = false;
-    private bool matchTargetAngularVelocity = false;
-    private float matchDistance = -1.0f;
+    private bool _matchTargetLinearVelocity = false;
+    private bool _matchTargetAngularVelocity = false;
+    private float _matchDistance = -1.0f;
 
-    [SerializeField, Range(0, 1000)] private float autoP, autoI, autoD;
-    private PIDController xRotatePID;
-    private PIDController yRotatePID;
-    private PIDController zRotatePID;
 
-    private PIDController xMovePID;
-    private PIDController yMovePID;
-    private PIDController zMovePID;
+[FormerlySerializedAs("autoD")]
+    [SerializeField]
+    [Range(0, 1000)]
+    private float _autoP, _autoI, _autoD;
+    private PIDController _xRotatePID;
+    private PIDController _yRotatePID;
+    private PIDController _zRotatePID;
 
-    [SerializeField, Range(0, 1000)] private float matchDistanceP, matchDistanceI, matchDistanceD;
-    private PIDController matchDistancePID;
+    private PIDController _xMovePID;
+    private PIDController _yMovePID;
+    private PIDController _zMovePID;
 
-    private Vector3 moveInput;
-    private Vector3 lookInput;
 
-    private bool moving = false;
-    private bool rotating = false;
+[FormerlySerializedAs("matchDistanceD")]
+    [SerializeField]
+    [Range(0, 1000)]
+    private float _matchDistanceP, _matchDistanceI, _matchDistanceD;
+    private PIDController _matchDistancePID;
+
+    private Vector3 _moveInput;
+    private Vector3 _lookInput;
+
+    private bool _moving = false;
+    private bool _rotating = false;
 
     [Header("Fuel")]
-    [SerializeField, Tooltip("Fuel consumption rate while idling in kg/s.")] private float idleFuelConsumption = 0.1f;
-    [SerializeField, Tooltip("Fuel consumption rate while at max thrust in kg/s.")] private float maxFuelConsumption = 10f;
-    [SerializeField, Tooltip("Exponential factor in fuel consumption formula.")] private float fuelConsumptionFactor = 1.6f;
-    private float fuel;
-    [SerializeField, Tooltip("Max fuel capacity in kg.")] private float maxFuel = 5000f;
-    [SerializeField] private SliderIndicator fuelIndicator;
-    private double baseMass;
+[FormerlySerializedAs("idleFuelConsumption")]
+    [SerializeField]
+    [Tooltip("Fuel consumption rate while idling in kg/s.")]
+    private float _idleFuelConsumption = 0.1f;
+[FormerlySerializedAs("maxFuelConsumption")]
+    [SerializeField]
+    [Tooltip("Fuel consumption rate while at max thrust in kg/s.")]
+    private float _maxFuelConsumption = 10f;
+[FormerlySerializedAs("fuelConsumptionFactor")]
+    [SerializeField]
+    [Tooltip("Exponential factor in _fuel consumption formula.")]
+    private float _fuelConsumptionFactor = 1.6f;
+    private float _fuel;
+[FormerlySerializedAs("maxFuel")]
+    [SerializeField]
+    [Tooltip("Max _fuel capacity in kg.")]
+    private float _maxFuel = 5000f;
+[FormerlySerializedAs("fuelIndicator")]
+    [SerializeField]
+    private SliderIndicator _fuelIndicator;
+    private double _baseMass;
 
-    private bool IsOwnerOrOffline => IsOwner || IsOffline;
+    private bool _IsOwnerOrOffline => IsOwner || IsOffline;
 
     private void Awake()
     {
@@ -147,44 +292,52 @@ public class Ship : NetworkBehaviour
 
         float mass = (float)scaledRigidbody.mass;
         Vector3 inertiaTensor = scaledRigidbody.attachedRigidbody.inertiaTensor;
-        thrusterCruiseAngAcc = new Vector3(
-            thrusterCruiseAcc * thrusterRadiusX * mass / inertiaTensor.x,
-            thrusterCruiseAcc * thrusterRadiusY * mass / inertiaTensor.y,
-            thrusterCruiseAcc * thrusterRadiusZ * mass / inertiaTensor.z
+        _thrusterCruiseAngAcc = new Vector3(
+            _thrusterCruiseAcc * _thrusterRadiusX * mass / inertiaTensor.x,
+            _thrusterCruiseAcc * _thrusterRadiusY * mass / inertiaTensor.y,
+            _thrusterCruiseAcc * _thrusterRadiusZ * mass / inertiaTensor.z
         );
 
-        thrusterHighGAngAcc = new Vector3(
-            thrusterHighGAcc * thrusterRadiusX * mass / inertiaTensor.x,
-            thrusterHighGAcc * thrusterRadiusY * mass / inertiaTensor.y,
-            thrusterHighGAcc * thrusterRadiusZ * mass / inertiaTensor.z
+        _thrusterHighGAngAcc = new Vector3(
+            _thrusterHighGAcc * _thrusterRadiusX * mass / inertiaTensor.x,
+            _thrusterHighGAcc * _thrusterRadiusY * mass / inertiaTensor.y,
+            _thrusterHighGAcc * _thrusterRadiusZ * mass / inertiaTensor.z
         );
-        xRotatePID = new PIDController(autoP, autoI, autoD);
-        yRotatePID = new PIDController(autoP, autoI, autoD);
-        zRotatePID = new PIDController(autoP, autoI, autoD);
+        _xRotatePID = new PIDController(_autoP, _autoI, _autoD);
+        _yRotatePID = new PIDController(_autoP, _autoI, _autoD);
+        _zRotatePID = new PIDController(_autoP, _autoI, _autoD);
 
-        xMovePID = new PIDController(autoP, autoI, autoD);
-        yMovePID = new PIDController(autoP, autoI, autoD);
-        zMovePID = new PIDController(autoP, autoI, autoD);
+        _xMovePID = new PIDController(_autoP, _autoI, _autoD);
+        _yMovePID = new PIDController(_autoP, _autoI, _autoD);
+        _zMovePID = new PIDController(_autoP, _autoI, _autoD);
 
-        matchDistancePID = new PIDController(matchDistanceP, matchDistanceI, matchDistanceD);
+        _matchDistancePID = new PIDController(_matchDistanceP, _matchDistanceI, _matchDistanceD);
         if (IsOffline)
         {
             scaledRigidbody.OnScaledCollisionEnter += OnScaledCollide;
         }
-        fuel = maxFuel;
-        fuelIndicator.UpdateUI(fuel, maxFuel);
+        _fuel = _maxFuel;
+        _fuelIndicator.UpdateUI(_fuel, _maxFuel);
 
-        baseMass = scaledRigidbody.mass;
+        _baseMass = scaledRigidbody.mass;
 
-        if (TryGetComponent(out targetingSystem))
+        if (TryGetComponent(out _targetingSystem))
         {
-            targetingSystem.OnTargetChange += SetTargetMatchDistance;
+            _targetingSystem.OnTargetChange += SetTargetMatchDistance;
         }
 
         if (PlayerInfoRelay.Instance != null)
             PlayerInfoRelay.Instance.OnPlayerInfoChanged += UpdateShipName;
 
-        if (IsOffline)
+        if (_startedOnAwake)
+        {
+            SetBatteryOn(true);
+            _isAPUOn = true;
+            _isEngineOn = true;
+            StartAPU();
+            SetEngineStarted(true);
+        }
+        else if (IsOffline)
         {
             OnShutdownEnd?.Invoke(); // Update UI elements active state
         }
@@ -212,9 +365,9 @@ public class Ship : NetworkBehaviour
     private void OnDestroy()
     {
         scaledRigidbody.OnScaledCollisionEnter -= OnScaledCollide;
-        if (targetingSystem != null)
+        if (_targetingSystem != null)
         {
-            targetingSystem.OnTargetChange -= SetTargetMatchDistance;
+            _targetingSystem.OnTargetChange -= SetTargetMatchDistance;
         }
 
         if (PlayerInfoRelay.Instance != null)
@@ -231,53 +384,53 @@ public class Ship : NetworkBehaviour
 
     private void ReadLocalInput()
     {
-        moveInput = Vector3.zero;
-        lookInput = Vector2.zero;
+        _moveInput = Vector3.zero;
+        _lookInput = Vector2.zero;
         if (GameManager.Instance.IsPaused)
             return;
 
-        moveInput = GameManager.Instance.inputActions.Player.Move.ReadValue<Vector3>();
+        _moveInput = GameManager.Instance.inputActions.Player.Move.ReadValue<Vector3>();
         if (Cursor.lockState == CursorLockMode.Locked)
         {
-            lookInput = GameManager.Instance.inputActions.Player.Look.ReadValue<Vector2>();
-            lookInput *= GameManager.Instance.GetRangedSettingValue("Sensitivity") * GameManager.Instance.sensitivityScale;
+            _lookInput = GameManager.Instance.inputActions.Player.Look.ReadValue<Vector2>();
+            _lookInput *= GameManager.Instance.GetRangedSettingValue("Sensitivity") * GameManager.Instance.sensitivityScale;
         }
     }
 
     private float CalculateFuelBurn(double input, double maxInput)
     {
-        float t = (float)Math.Pow(Math.Abs(input) / maxInput, fuelConsumptionFactor);
-        return Mathf.Lerp(0.0f, maxFuelConsumption, t);
+        float t = (float)Math.Pow(Math.Abs(input) / maxInput, _fuelConsumptionFactor);
+        return Mathf.Lerp(0.0f, _maxFuelConsumption, t);
     }
 
     private void ApplyForceAndTorque()
     {
         // Calculate local force to apply
-        Vector3 desiredMove = Vector3.ClampMagnitude(moveInput, 1f); // Prevent from moving faster than max force allows
-        moving = desiredMove.x != 0 || desiredMove.y != 0 || desiredMove.z != 0;
+        Vector3 desiredMove = Vector3.ClampMagnitude(_moveInput, 1f); // Prevent from _moving faster than max force allows
+        _moving = desiredMove.x != 0 || desiredMove.y != 0 || desiredMove.z != 0;
         
-        if (autoStabilizePos)
+        if (_autoStabilizePos)
         {
             Vector3 stableFinalLocalVel = desiredMove * (float)(scaledRigidbody.velocity.sqrMagnitude + 1.0);
-            if (!moving && targetingSystem != null && targetingSystem.lockedTarget != null)
+            if (!_moving && _targetingSystem != null && _targetingSystem.LockedTarget != null)
             {
                 bool shouldUpdateLocalVel = false;
                 Vector3 desiredWorldVel = Vector3.zero;
-                if (matchTargetLinearVelocity)
+                if (_matchTargetLinearVelocity)
                 {
-                    desiredWorldVel += targetingSystem.lockedTarget.scaledRigidbody.velocity.ToVector3();
+                    desiredWorldVel += _targetingSystem.LockedTarget.scaledRigidbody.velocity.ToVector3();
                     shouldUpdateLocalVel = true;
                 }
 
-                if (matchDistance > 0)
+                if (_matchDistance > 0)
                 {
-                    Vector3d toTarget = targetingSystem.lockedTarget.scaledRigidbody.scaledTransform.realPosition - scaledRigidbody.scaledTransform.realPosition;
+                    Vector3d toTarget = _targetingSystem.LockedTarget.scaledRigidbody.scaledTransform.realPosition - scaledRigidbody.scaledTransform.realPosition;
                     double distance = toTarget.magnitude;
-                    double distanceError = distance - matchDistance;
+                    double distanceError = distance - _matchDistance;
                     if (distance > 0.001)
                     {
                         Vector3 targetDirection = (toTarget / distance).ToVector3();
-                        float closingSpeed = matchDistancePID.GetOutput((float)distanceError, Time.fixedDeltaTime);
+                        float closingSpeed = _matchDistancePID.GetOutput((float)distanceError, Time.fixedDeltaTime);
                         desiredWorldVel += targetDirection * closingSpeed;
                         shouldUpdateLocalVel = true;
                     }
@@ -289,97 +442,97 @@ public class Ship : NetworkBehaviour
             else
             {
                 // Add local desired move velocity for PID to move to
-                if (useRelativeVelocity)
+                if (_useRelativeVelocity)
                 {
-                    stableFinalLocalVel += stableLocalVelocity;
+                    stableFinalLocalVel += _stableLocalVelocity;
                 }
                 else
                 {
-                    // stableVelocity is in world coords, convert to local
-                    stableFinalLocalVel += transform.InverseTransformDirection(stableVelocity);
+                    // _stableVelocity is in world coords, convert to local
+                    stableFinalLocalVel += transform.InverseTransformDirection(_stableVelocity);
                 }
             }
 
             Vector3 localVelocity = transform.InverseTransformDirection(scaledRigidbody.velocity.ToVector3());
             Vector3 error = stableFinalLocalVel - localVelocity;
 
-            float fx = xMovePID.GetOutput(error.x, Time.fixedDeltaTime);
-            float fy = yMovePID.GetOutput(error.y, Time.fixedDeltaTime);
-            float fz = zMovePID.GetOutput(error.z, Time.fixedDeltaTime);
+            float fx = _xMovePID.GetOutput(error.x, Time.fixedDeltaTime);
+            float fy = _yMovePID.GetOutput(error.y, Time.fixedDeltaTime);
+            float fz = _zMovePID.GetOutput(error.z, Time.fixedDeltaTime);
             desiredMove = new Vector3(fx, fy, fz);
             desiredMove = Vector3.ClampMagnitude(desiredMove, 1f);
         }
 
         // Engine can only move ship forward so use engine for +z and thrusters for -z
         Vector3d finalAcc;
-        if (highGMode)
+        if (_highGMode)
         {
             finalAcc = new Vector3d(
-                desiredMove.x * thrusterHighGAcc,
-                desiredMove.y * thrusterHighGAcc,
-                desiredMove.z > 0 ? desiredMove.z * engineHighGAcc : desiredMove.z * thrusterHighGAcc
+                desiredMove.x * _thrusterHighGAcc,
+                desiredMove.y * _thrusterHighGAcc,
+                desiredMove.z > 0 ? desiredMove.z * _engineHighGAcc : desiredMove.z * _thrusterHighGAcc
             );
         }
         else
         {
             finalAcc = new Vector3d(
-                desiredMove.x * thrusterCruiseAcc,
-                desiredMove.y * thrusterCruiseAcc,
-                desiredMove.z > 0 ? desiredMove.z * engineCruiseAcc : desiredMove.z * thrusterCruiseAcc
+                desiredMove.x * _thrusterCruiseAcc,
+                desiredMove.y * _thrusterCruiseAcc,
+                desiredMove.z > 0 ? desiredMove.z * _engineCruiseAcc : desiredMove.z * _thrusterCruiseAcc
             );
         }
 
         if (finalAcc.sqrMagnitude > 0.0001)
             scaledRigidbody.AddRelativeForce(finalAcc, ForceMode.Acceleration);
 
-        fuel -= (CalculateFuelBurn(finalAcc.x, engineHighGAcc)
-                + CalculateFuelBurn(finalAcc.y, engineHighGAcc)
-                + CalculateFuelBurn(finalAcc.z, engineHighGAcc)) * Time.fixedDeltaTime;
+        _fuel -= (CalculateFuelBurn(finalAcc.x, _engineHighGAcc)
+                + CalculateFuelBurn(finalAcc.y, _engineHighGAcc)
+                + CalculateFuelBurn(finalAcc.z, _engineHighGAcc)) * Time.fixedDeltaTime;
 
         // Calculate local torque to apply
         Vector3d desiredRotate;
 
         // Rotation inputs for pitch and roll
-        Vector2 desiredLook = Vector2.ClampMagnitude(lookInput, 1f); // Prevent from rotating faster than max torque allows
+        Vector2 desiredLook = Vector2.ClampMagnitude(_lookInput, 1f); // Prevent from _rotating faster than max torque allows
         desiredRotate = new Vector3d(-desiredLook.y, 0.0, 0.0);
-        if (rollMode)
+        if (_rollMode)
             desiredRotate.z = -desiredLook.x;
         else
             desiredRotate.y = desiredLook.x;
-        rotating = lookInput.x != 0 || lookInput.y != 0;
+        _rotating = _lookInput.x != 0 || _lookInput.y != 0;
 
-        if (autoStabilizeRot && !rotating)
+        if (_autoStabilizeRot && !_rotating)
         {
             Vector3 localAngularVelocity = transform.InverseTransformDirection(scaledRigidbody.angularVelocity);
-            Vector3 finalStableLocalAngVel = stableLocalAngularVelocity;
-            if (matchTargetAngularVelocity && targetingSystem != null && targetingSystem.lockedTarget != null)
+            Vector3 finalStableLocalAngVel = _stableLocalAngularVelocity;
+            if (_matchTargetAngularVelocity && _targetingSystem != null && _targetingSystem.LockedTarget != null)
             {
-                finalStableLocalAngVel = transform.InverseTransformDirection(targetingSystem.lockedTarget.scaledRigidbody.angularVelocity);
+                finalStableLocalAngVel = transform.InverseTransformDirection(_targetingSystem.LockedTarget.scaledRigidbody.angularVelocity);
             }
             Vector3 error = finalStableLocalAngVel - localAngularVelocity;
 
-            float tx = xRotatePID.GetOutput(error.x, Time.fixedDeltaTime);
-            float ty = yRotatePID.GetOutput(error.y, Time.fixedDeltaTime);
-            float tz = zRotatePID.GetOutput(error.z, Time.fixedDeltaTime);
+            float tx = _xRotatePID.GetOutput(error.x, Time.fixedDeltaTime);
+            float ty = _yRotatePID.GetOutput(error.y, Time.fixedDeltaTime);
+            float tz = _zRotatePID.GetOutput(error.z, Time.fixedDeltaTime);
             desiredRotate = new Vector3d(tx, ty, tz);
             desiredRotate = Vector3d.ClampMagnitude(desiredRotate, 1f);
         }
 
         Vector3d finalAngAcc;
-        if (highGMode)
+        if (_highGMode)
         {
             finalAngAcc = new Vector3d(
-                desiredRotate.x * thrusterHighGAngAcc.x,
-                desiredRotate.y * thrusterHighGAngAcc.y,
-                desiredRotate.z * thrusterHighGAngAcc.z
+                desiredRotate.x * _thrusterHighGAngAcc.x,
+                desiredRotate.y * _thrusterHighGAngAcc.y,
+                desiredRotate.z * _thrusterHighGAngAcc.z
             );
         }
         else
         {
             finalAngAcc = new Vector3d(
-                desiredRotate.x * thrusterCruiseAngAcc.x,
-                desiredRotate.y * thrusterCruiseAngAcc.y,
-                desiredRotate.z * thrusterCruiseAngAcc.z
+                desiredRotate.x * _thrusterCruiseAngAcc.x,
+                desiredRotate.y * _thrusterCruiseAngAcc.y,
+                desiredRotate.z * _thrusterCruiseAngAcc.z
             );
         }
 
@@ -387,11 +540,11 @@ public class Ship : NetworkBehaviour
         {
             scaledRigidbody.AddRelativeTorque(finalAngAcc, ForceMode.Acceleration);
         }
-        fuel -= (CalculateFuelBurn(finalAngAcc.x, thrusterHighGAngAcc.x) 
-                + CalculateFuelBurn(finalAngAcc.y, thrusterHighGAngAcc.y) 
-                + CalculateFuelBurn(finalAngAcc.z, thrusterHighGAngAcc.z)) * Time.fixedDeltaTime;
+        _fuel -= (CalculateFuelBurn(finalAngAcc.x, _thrusterHighGAngAcc.x) 
+                + CalculateFuelBurn(finalAngAcc.y, _thrusterHighGAngAcc.y) 
+                + CalculateFuelBurn(finalAngAcc.z, _thrusterHighGAngAcc.z)) * Time.fixedDeltaTime;
 
-        if (IsOwnerOrOffline)
+        if (_IsOwnerOrOffline)
         {
             UpdateOwnerEffects(finalAcc, desiredRotate, finalAngAcc);
         }
@@ -403,15 +556,15 @@ public class Ship : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if (!IsOwnerOrOffline && !IsServerInitialized)
+        if (!_IsOwnerOrOffline && !IsServerInitialized)
             return;
         
-        if (IsOwnerOrOffline)
+        if (_IsOwnerOrOffline)
             ReadLocalInput();
 
         if (!isStarted)
         {
-            if (IsOwnerOrOffline)
+            if (_IsOwnerOrOffline)
             {
                 UpdateOwnerEffects(Vector3d.zero, Vector3d.zero, Vector3d.zero);
             }
@@ -422,16 +575,16 @@ public class Ship : NetworkBehaviour
             return;
         }
 
-        if (engineStarted)
+        if (_engineStarted)
         {
-            if (IsOwnerOrOffline)
+            if (_IsOwnerOrOffline)
                 ApplyForceAndTorque(); // NetworkScaledObject should handle syncing stuff to server
-            fuel -= idleFuelConsumption * Time.fixedDeltaTime * 2f;
+            _fuel -= _idleFuelConsumption * Time.fixedDeltaTime * 2f;
         }
         else
         {
-            fuel -= idleFuelConsumption * Time.fixedDeltaTime;
-            if (IsOwnerOrOffline)
+            _fuel -= _idleFuelConsumption * Time.fixedDeltaTime;
+            if (_IsOwnerOrOffline)
             {
                 UpdateOwnerEffects(Vector3d.zero, Vector3d.zero, Vector3d.zero);
             }
@@ -441,28 +594,28 @@ public class Ship : NetworkBehaviour
             }
         }
         
-        if (fuel <= 0f)
+        if (_fuel <= 0f)
         {
-            fuel = 0f;
+            _fuel = 0f;
             Shutdown(true);
             SetBatteryOn(false);
         }
-        scaledRigidbody.mass = baseMass + fuel;
+        scaledRigidbody.mass = _baseMass + _fuel;
     }
     
     [ObserversRpc(ExcludeServer = true, ExcludeOwner = true, BufferLast = true)]
     private void SetRocketTrailActiveObserversRpc(bool active)
     {
-        if (rocketTrail.activeSelf != active)
+        if (_rocketTrail.activeSelf != active)
         {
-            rocketTrail.SetActive(active);
+            _rocketTrail.SetActive(active);
         }
     }
 
     [ObserversRpc(ExcludeServer = true, ExcludeOwner = true)]
     private void SetRocketTrailScaleObserversRpc(float scale)
     {
-        rocketTrail.transform.localScale = scale * Vector3.one;
+        _rocketTrail.transform.localScale = scale * Vector3.one;
     }
 
     private void UpdateServerEffects(Vector3d finalAcc)
@@ -473,41 +626,41 @@ public class Ship : NetworkBehaviour
         if (hasForce && finalAcc.z > 0.0)
         {
             // Main engine effects
-            float t = (float)finalAcc.z / engineHighGAcc;
-            if (!rocketTrail.activeSelf)
+            float t = (float)finalAcc.z / _engineHighGAcc;
+            if (!_rocketTrail.activeSelf)
             {
-                rocketTrail.SetActive(true);
+                _rocketTrail.SetActive(true);
                 SetRocketTrailActiveObserversRpc(true);
             }
-            float scale = t * engineTrailScale;
-            rocketTrail.transform.localScale = scale * Vector3.one;
+            float scale = t * _engineTrailScale;
+            _rocketTrail.transform.localScale = scale * Vector3.one;
             SetRocketTrailScaleObserversRpc(scale);
         }
-        else if (rocketTrail.activeSelf)
+        else if (_rocketTrail.activeSelf)
         {
-            rocketTrail.SetActive(false);
+            _rocketTrail.SetActive(false);
             SetRocketTrailActiveObserversRpc(false);
         }
     }
 
     private void UpdateOwnerEffects(Vector3d finalAcc, Vector3d desiredRotate, Vector3d finalAngAcc)
     {
-        fuelIndicator.UpdateUI(fuel, maxFuel);
-        if (alertSystem != null)
+        _fuelIndicator.UpdateUI(_fuel, _maxFuel);
+        if (_alertSystem != null)
         {
-            float fuelPercent = fuel / maxFuel;
+            float fuelPercent = _fuel / _maxFuel;
             if (fuelPercent < 0.05f)
             {
-                alertSystem.SetAlert("Bingo Fuel", true);
+                _alertSystem.SetAlert("Bingo Fuel", true);
             }
             else if (fuelPercent < 0.25f)
             {
-                alertSystem.SetAlert("Low Fuel", true);
+                _alertSystem.SetAlert("Low Fuel", true);
             }
             else
             {
-                alertSystem.SetAlert("Low Fuel", false);
-                alertSystem.SetAlert("Bingo Fuel", false);
+                _alertSystem.SetAlert("Low Fuel", false);
+                _alertSystem.SetAlert("Bingo Fuel", false);
             }
         }
         // Visual effects for force
@@ -525,38 +678,38 @@ public class Ship : NetworkBehaviour
             {
                 double magnitude = finalAcc.magnitude;
 
-                thrusterAudioSource.transform.localPosition = new Vector3(
-                    -(float)(finalAcc.x / magnitude) * thrusterRadiusX,
-                    -(float)(finalAcc.y / magnitude) * thrusterRadiusY,
-                    -(float)(finalAcc.z / magnitude) * thrusterRadiusZ
+                _thrusterAudioSource.transform.localPosition = new Vector3(
+                    -(float)(finalAcc.x / magnitude) * _thrusterRadiusX,
+                    -(float)(finalAcc.y / magnitude) * _thrusterRadiusY,
+                    -(float)(finalAcc.z / magnitude) * _thrusterRadiusZ
                 );
-                thrusterAudioSource.volume = (float)magnitude / thrusterHighGAcc * thrusterVolumeScale;
+                _thrusterAudioSource.volume = (float)magnitude / _thrusterHighGAcc * _thrusterVolumeScale;
             }
 
             // Main engine effects
             if (usingMainEngine)
             {
-                float t = (float)finalAcc.z / engineHighGAcc;
-                if (!rocketTrail.activeSelf)
+                float t = (float)finalAcc.z / _engineHighGAcc;
+                if (!_rocketTrail.activeSelf)
                 {
-                    rocketTrail.SetActive(true);
+                    _rocketTrail.SetActive(true);
                 }
-                rocketTrail.transform.localScale = t * engineTrailScale * Vector3.one;
-                engineAudioSource.clip = highGMode ? launchEngineClip : normalEngineClip;
-                engineAudioSource.volume = t * engineVolumeScale;
-                if (!engineAudioSource.isPlaying)
-                    engineAudioSource.Play();
+                _rocketTrail.transform.localScale = t * _engineTrailScale * Vector3.one;
+                _engineAudioSource.clip = _highGMode ? _launchEngineClip : _normalEngineClip;
+                _engineAudioSource.volume = t * _engineVolumeScale;
+                if (!_engineAudioSource.isPlaying)
+                    _engineAudioSource.Play();
             }
-            else if (rocketTrail.activeSelf)
+            else if (_rocketTrail.activeSelf)
             {
-                engineAudioSource.volume = 0f;
-                rocketTrail.SetActive(false);
+                _engineAudioSource.volume = 0f;
+                _rocketTrail.SetActive(false);
             }
         }
-        else if (rocketTrail.activeSelf)
+        else if (_rocketTrail.activeSelf)
         {
-            engineAudioSource.volume = 0f;
-            rocketTrail.SetActive(false);
+            _engineAudioSource.volume = 0f;
+            _rocketTrail.SetActive(false);
         }
         
         // Audio effects for torque
@@ -565,28 +718,28 @@ public class Ship : NetworkBehaviour
         {
             if (!hasForce)
             {
-                thrusterAudioSource.transform.position = transform.position;
-                thrusterAudioSource.volume = (float)desiredRotate.magnitude * thrusterVolumeScale;
+                _thrusterAudioSource.transform.position = transform.position;
+                _thrusterAudioSource.volume = (float)desiredRotate.magnitude * _thrusterVolumeScale;
             }
             else
             {
-                thrusterAudioSource.volume = Mathf.Max(thrusterAudioSource.volume, (float)desiredRotate.magnitude * thrusterVolumeScale);
+                _thrusterAudioSource.volume = Mathf.Max(_thrusterAudioSource.volume, (float)desiredRotate.magnitude * _thrusterVolumeScale);
             }
         }
         else if (!usingThrusters)
         {
-            thrusterAudioSource.volume = 0f;
+            _thrusterAudioSource.volume = 0f;
         }
 
         // Update speed HUD UI
-        speedText.text = "SPD " + SpaceMath.SpeedToFormattedString(scaledRigidbody.velocity.magnitude, "F2");
+        _speedText.text = "SPD " + SpaceMath.SpeedToFormattedString(scaledRigidbody.velocity.magnitude, "F2");
         if (scaledRigidbody.velocity != Vector3d.zero)
-            velocityDirectionPivot.rotation = Quaternion.LookRotation(scaledRigidbody.velocity.ToVector3(), transform.up);
+            _velocityDirectionPivot.rotation = Quaternion.LookRotation(scaledRigidbody.velocity.ToVector3(), transform.up);
 
         // Update inertial effects
-        if (inertialEffects != null)
+        if (_inertialEffects != null)
         {
-            inertialEffects.UpdateEffects(finalAcc.ToVector3(), finalAngAcc.ToVector3(), transform.InverseTransformDirection(scaledRigidbody.angularVelocity));
+            _inertialEffects.UpdateEffects(finalAcc.ToVector3(), finalAngAcc.ToVector3(), transform.InverseTransformDirection(scaledRigidbody.angularVelocity));
         }
     }
 
@@ -612,14 +765,14 @@ public class Ship : NetworkBehaviour
         // if (collisionInfo.transformB.CompareTag("Projectile") || collisionInfo.transformB.CompareTag("Torpedo"))
         //     return;
 
-        double sqrImpulse = scaledCollideImpulseScale * collisionInfo.impulse.sqrMagnitude / (scaledRigidbody.mass * scaledRigidbody.mass);
-        if (sqrImpulse < minImpulse * minImpulse)
+        double sqrImpulse = _scaledCollideImpulseScale * collisionInfo.impulse.sqrMagnitude / (scaledRigidbody.mass * scaledRigidbody.mass);
+        if (sqrImpulse < _minImpulse * _minImpulse)
             return;
 
         // Ram attenuation
         Vector3d relativeCollisionPoint = collisionInfo.contactPoint - scaledRigidbody.scaledTransform.realPosition;
-        float t = Mathf.Clamp01((-(float)relativeCollisionPoint.z + maxLocalZ) / (2f * maxLocalZ));
-        float attenuation = Mathf.Lerp(minRamAttenuation, maxRamAttenuation, t);
+        float t = Mathf.Clamp01((-(float)relativeCollisionPoint.z + _maxLocalZ) / (2f * _maxLocalZ));
+        float attenuation = Mathf.Lerp(_minRamAttenuation, _maxRamAttenuation, t);
         float damage = (float)(attenuation * sqrImpulse);
 
         Vector3 renderContactPoint = (collisionInfo.contactPoint - FloatingWorldOrigin.Instance.scaledTransform.realPosition).ToVector3();
@@ -638,8 +791,8 @@ public class Ship : NetworkBehaviour
         //     return;
 
         Vector3 impulse = collision.impulse;
-        double sqrImpulse = unityCollideImpulseScale * impulse.sqrMagnitude / (scaledRigidbody.mass * scaledRigidbody.mass);
-        if (sqrImpulse < minImpulse * minImpulse)
+        double sqrImpulse = _unityCollideImpulseScale * impulse.sqrMagnitude / (scaledRigidbody.mass * scaledRigidbody.mass);
+        if (sqrImpulse < _minImpulse * _minImpulse)
             return;
 
         ContactPoint contact = collision.GetContact(0);
@@ -651,8 +804,8 @@ public class Ship : NetworkBehaviour
 
         // Ram attenuation
         Vector3 relativeCollisionPoint = contact.point - transform.position;
-        float t = Mathf.Clamp01((-relativeCollisionPoint.z + maxLocalZ) / (2f * maxLocalZ));
-        float attenuation = Mathf.Lerp(minRamAttenuation, maxRamAttenuation, t);
+        float t = Mathf.Clamp01((-relativeCollisionPoint.z + _maxLocalZ) / (2f * _maxLocalZ));
+        float attenuation = Mathf.Lerp(_minRamAttenuation, _maxRamAttenuation, t);
         float damage = (float)(attenuation * Math.Sqrt(sqrImpulse));
         if (!IsOffline)
             ApplyCollideDamageToObservers(damage, contact.point);
@@ -661,194 +814,194 @@ public class Ship : NetworkBehaviour
     }
 
     [ServerRpc]
-    private void SendAutoRotStabilizationToServer(bool autoStabilizeRot)
+    private void SendAutoRotStabilizationToServer(bool _autoStabilizeRot)
     {
-        this.autoStabilizeRot = autoStabilizeRot;
+        this._autoStabilizeRot = _autoStabilizeRot;
     }
 
     public void SetAutoRotStabilization(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
-        autoStabilizeRot = state == 1;
+        _autoStabilizeRot = state == 1;
         if (IsOwner)
-            SendAutoRotStabilizationToServer(autoStabilizeRot);
+            SendAutoRotStabilizationToServer(_autoStabilizeRot);
     }
 
     [ServerRpc]
-    private void SendAutoPosStabilizationToServer(bool autoStabilizePos)
+    private void SendAutoPosStabilizationToServer(bool _autoStabilizePos)
     {
-        this.autoStabilizePos = autoStabilizePos;
+        this._autoStabilizePos = _autoStabilizePos;
     }
 
     public void SetAutoPosStabilization(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
-        autoStabilizePos = state == 1;
+        _autoStabilizePos = state == 1;
         if (IsOwner)
-            SendAutoPosStabilizationToServer(autoStabilizePos);
+            SendAutoPosStabilizationToServer(_autoStabilizePos);
     }
 
     [ServerRpc]
-    private void SendRelativeVelocityToServer(bool useRelativeVelocity)
+    private void SendRelativeVelocityToServer(bool _useRelativeVelocity)
     {
-        this.useRelativeVelocity = useRelativeVelocity;
+        this._useRelativeVelocity = _useRelativeVelocity;
     }
 
     public void ToggleRelativeVelocity(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
-        useRelativeVelocity = state == 1;
+        _useRelativeVelocity = state == 1;
         if (IsOwner)
-            SendRelativeVelocityToServer(useRelativeVelocity);
+            SendRelativeVelocityToServer(_useRelativeVelocity);
     }
 
     public void SetStableConfiguration(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
         if (state == 0)
         {
-            stableVelocity = Vector3.zero;
-            stableLocalVelocity = Vector3.zero;
-            stableLocalAngularVelocity = Vector3.zero;
+            _stableVelocity = Vector3.zero;
+            _stableLocalVelocity = Vector3.zero;
+            _stableLocalAngularVelocity = Vector3.zero;
         }
         else
         {
-            if (useRelativeVelocity)
+            if (_useRelativeVelocity)
             {
-                stableLocalVelocity = transform.InverseTransformDirection(scaledRigidbody.velocity.ToVector3());
+                _stableLocalVelocity = transform.InverseTransformDirection(scaledRigidbody.velocity.ToVector3());
             }
             else
             {
-                stableVelocity = scaledRigidbody.velocity.ToVector3();
+                _stableVelocity = scaledRigidbody.velocity.ToVector3();
             }
-            stableLocalAngularVelocity = transform.InverseTransformDirection(scaledRigidbody.angularVelocity);
+            _stableLocalAngularVelocity = transform.InverseTransformDirection(scaledRigidbody.angularVelocity);
         }
     }
 
     [ServerRpc]
-    private void SendRollYawToggleToServer(bool rollMode)
+    private void SendRollYawToggleToServer(bool _rollMode)
     {
-        this.rollMode = rollMode;
+        this._rollMode = _rollMode;
     }
 
     public void ToggleRollYaw(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
-        rollMode = state == 0;
+        _rollMode = state == 0;
         if (IsOwner)
-            SendRollYawToggleToServer(rollMode);
+            SendRollYawToggleToServer(_rollMode);
     }
 
     private void UpdateNetworkMaxAcceleration()
     {
         Vector3 negativeMax;
         Vector3 positiveMax;
-        if (highGMode)
+        if (_highGMode)
         {
-            negativeMax = Vector3.one * thrusterHighGAcc;
+            negativeMax = Vector3.one * _thrusterHighGAcc;
             positiveMax = negativeMax;
-            positiveMax.z = engineHighGAcc;
+            positiveMax.z = _engineHighGAcc;
         }
         else
         {
-            negativeMax = Vector3.one * thrusterCruiseAcc;
+            negativeMax = Vector3.one * _thrusterCruiseAcc;
             positiveMax = negativeMax;
-            positiveMax.z = engineCruiseAcc;
+            positiveMax.z = _engineCruiseAcc;
         }
-        networkScaledObject.SetMaxAcceleration(positiveMax, negativeMax);
+        _networkScaledObject.SetMaxAcceleration(positiveMax, negativeMax);
     }
 
     [ServerRpc]
-    private void SetHighGModeServerRpc(bool highGMode)
+    private void SetHighGModeServerRpc(bool _highGMode)
     {
-        this.highGMode = highGMode;
+        this._highGMode = _highGMode;
         UpdateNetworkMaxAcceleration();
         UpdatePassiveEmission();
     }
 
     public void ToggleHighGMode(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
-        highGMode = state == 1;
+        _highGMode = state == 1;
         if (IsOwner)
-            SetHighGModeServerRpc(highGMode);
+            SetHighGModeServerRpc(_highGMode);
         UpdatePassiveEmission();
     }
 
     [ServerRpc]
     private void SetMatchTargetAngularVelocityServerRpc(bool value)
     {
-        this.matchTargetLinearVelocity = value;
+        this._matchTargetLinearVelocity = value;
     }
 
     public void ToggleMatchTargetAngularVelocity(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
-        matchTargetAngularVelocity = state == 1;
+        _matchTargetAngularVelocity = state == 1;
         if (IsOwner)
-            SetMatchTargetAngularVelocityServerRpc(matchTargetAngularVelocity);
+            SetMatchTargetAngularVelocityServerRpc(_matchTargetAngularVelocity);
     }
 
     [ServerRpc]
     private void SetMatchTargetLinearVelocityServerRpc(bool value)
     {
-        this.matchTargetLinearVelocity = value;
+        this._matchTargetLinearVelocity = value;
     }
 
     public void ToggleMatchTargetLinearVelocity(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
-        matchTargetLinearVelocity = state == 1;
+        _matchTargetLinearVelocity = state == 1;
         if (IsOwner)
-            SetMatchTargetLinearVelocityServerRpc(matchTargetLinearVelocity);
+            SetMatchTargetLinearVelocityServerRpc(_matchTargetLinearVelocity);
     }
 
     [ServerRpc]
     private void SetMatchTargetDistance(float distance)
     {
-        this.matchDistance = distance;
+        this._matchDistance = distance;
     }
 
     private void SetTargetMatchDistance()
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
-        if (matchDistance < 0)
+        if (_matchDistance < 0)
             return;
-        if (targetingSystem != null && targetingSystem.lockedTarget != null)
+        if (_targetingSystem != null && _targetingSystem.LockedTarget != null)
         {
-            matchDistance = (float)(targetingSystem.lockedTarget.scaledRigidbody.scaledTransform.realPosition - scaledRigidbody.scaledTransform.realPosition).magnitude;
+            _matchDistance = (float)(_targetingSystem.LockedTarget.scaledRigidbody.scaledTransform.realPosition - scaledRigidbody.scaledTransform.realPosition).magnitude;
             if (IsOwner)
-                SetMatchTargetDistance(matchDistance);
+                SetMatchTargetDistance(_matchDistance);
         }
     }
 
     public void ToggleMatchTargetDistance(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
         if (state == 0)
         {
-            matchDistance = -1;
+            _matchDistance = -1;
         }
         else
         {
-            matchDistance = 0;
+            _matchDistance = 0;
             SetTargetMatchDistance();
         }
     }
 
     public void ToggleBattery(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
         if (state == 0)
         {
@@ -860,16 +1013,16 @@ public class Ship : NetworkBehaviour
         }
         else
         {
-            if (fuel <= 0f)
+            if (_fuel <= 0f)
                 return;
-            startAudioSource.PlayOneShot(batteryStartClip);
+            _startAudioSource.PlayOneShot(_batteryStartClip);
             SetBatteryOn(true);
         }
     }
 
     public void ToggleAPU(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
         switch (state)
         {
@@ -880,24 +1033,24 @@ public class Ship : NetworkBehaviour
                 }
                 else
                 {
-                    if (APUOnRoutine != null)
+                    if (_APUOnRoutine != null)
                     {
-                        StopCoroutine(APUOnRoutine);
-                        APUOnRoutine = null;
+                        StopCoroutine(_APUOnRoutine);
+                        _APUOnRoutine = null;
                     }
-                    if (APUStartupRoutine != null)
+                    if (_APUStartupRoutine != null)
                     {
-                        StopCoroutine(APUStartupRoutine);
-                        APUStartupRoutine = null;
+                        StopCoroutine(_APUStartupRoutine);
+                        _APUStartupRoutine = null;
                     }
-                    isAPUOn = false;
+                    _isAPUOn = false;
                     OnAPUOff?.Invoke();
                 }
                 break;
             case 1:
-                if (!isBatteryOn || isStarted || APUStartupRoutine != null)
+                if (!_isBatteryOn || isStarted || _APUStartupRoutine != null)
                     return;
-                APUOnRoutine ??= StartCoroutine(TurnAPUOn());
+                _APUOnRoutine ??= StartCoroutine(TurnAPUOn());
                 break;
             case 2:
                 StartAPU();
@@ -907,34 +1060,34 @@ public class Ship : NetworkBehaviour
 
     public void ToggleEngine(int state)
     {
-        if (!IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline)
             return;
         switch (state)
         {
             case 0:
-                if (engineStarted)
+                if (_engineStarted)
                 {
                     ShutdownEngine();
                 }
                 else
                 {
-                    if (engineOnRoutine != null)
+                    if (_engineOnRoutine != null)
                     {
-                        StopCoroutine(engineOnRoutine);
-                        engineOnRoutine = null;
+                        StopCoroutine(_engineOnRoutine);
+                        _engineOnRoutine = null;
                     }
-                    if (engineStartupRoutine != null)
+                    if (_engineStartupRoutine != null)
                     {
-                        StopCoroutine(engineStartupRoutine);
-                        engineStartupRoutine = null;
+                        StopCoroutine(_engineStartupRoutine);
+                        _engineStartupRoutine = null;
                     }
-                    isEngineOn = false;
+                    _isEngineOn = false;
                 }
                 break;
             case 1:
-                if (engineStarted || !isStarted)
+                if (_engineStarted || !isStarted)
                     return;
-                engineOnRoutine ??= StartCoroutine(EngineOnRoutine());
+                _engineOnRoutine ??= StartCoroutine(EngineOnRoutine());
                 break;
             case 2:
                 StartEngine();
@@ -945,14 +1098,14 @@ public class Ship : NetworkBehaviour
     public void UpdatePassiveEmission()
     {
         float emissionRadius = 0f;
-        if (isBatteryOn)
-            emissionRadius += batteryOnEmission;
+        if (_isBatteryOn)
+            emissionRadius += _batteryOnEmission;
         if (isStarted)
-            emissionRadius += APUStartedEmission;
-        if (engineStarted)
-            emissionRadius += highGMode ? engineHighGEmission : engineCruiseEmission;
+            emissionRadius += _APUStartedEmission;
+        if (_engineStarted)
+            emissionRadius += _highGMode ? _engineHighGEmission : _engineCruiseEmission;
         if (shields.IsActive)
-            emissionRadius += shieldsEmission;
+            emissionRadius += _shieldsEmission;
         if (emissionRadius <= 0)
         {
             radarTarget.SetEmissionActive(false);
@@ -967,217 +1120,224 @@ public class Ship : NetworkBehaviour
     }
 
     [ServerRpc]
-    private void UpdateBatteryServerRpc(bool value)
+    private void ServerReceiveBatteryOn(bool value)
     {
-        isBatteryOn = value;
+        _isBatteryOn = value;
         UpdatePassiveEmission();
     }
 
     [ServerRpc]
-    private void UpdateAPUServerRpc(bool value)
+    private void ServerReceiveStarted(bool value)
     {
         isStarted = value;
         if (!value)
-            isAPUOn = false;
+            _isAPUOn = false;
         UpdatePassiveEmission();
+        ObserversReceiveStarted(value);
     }
 
     [ServerRpc]
-    private void UpdateEngineServerRpc(bool value)
+    private void ServerReceiveEngineOn(bool value)
     {
-        engineStarted = value;
+        _engineStarted = value;
         if (!value)
-            isEngineOn = false;
+            _isEngineOn = false;
         UpdatePassiveEmission();
+    }
+
+    [ObserversRpc(ExcludeOwner = true, ExcludeServer = true)]
+    private void ObserversReceiveStarted(bool value)
+    {
+        isStarted = value;
     }
 
     private void SetBatteryOn(bool value)
     {
-        if (isBatteryOn == value)
+        if (_isBatteryOn == value)
             return;
-        isBatteryOn = value;
-        batteryOnIndicator.SetActive(value);
-        batteryOffIndicator.SetActive(!value);
+        _isBatteryOn = value;
+        _batteryOnIndicator.SetActive(value);
+        _batteryOffIndicator.SetActive(!value);
         UpdatePassiveEmission();
         if (IsOwner && !IsServerInitialized)
-            UpdateBatteryServerRpc(value);
+            ServerReceiveBatteryOn(value);
     }
 
     private void SetAPUStarted(bool value)
     {
         isStarted = value;
         if (!value)
-            isAPUOn = false;
+            _isAPUOn = false;
         UpdatePassiveEmission();
         if (IsOwner && !IsServerInitialized)
-            UpdateAPUServerRpc(value);
+            ServerReceiveStarted(value);
     }
 
     private void SetEngineStarted(bool value)
     {
-        engineStarted = value;
+        _engineStarted = value;
         if (!value)
-            isEngineOn = false;
+            _isEngineOn = false;
         UpdatePassiveEmission();
         if (IsOwner && !IsServerInitialized)
-            UpdateEngineServerRpc(value);
+            ServerReceiveEngineOn(value);
     }
 
     private IEnumerator TurnAPUOn()
     {
-        if (fuel <= 0f)
+        if (_fuel <= 0f)
             yield break;
-        startAudioSource.clip = beepClip;
-        startAudioSource.Play();
-        yield return new WaitForSeconds(Random.Range(APUOnTimeRange.x, APUOnTimeRange.y));
-        startAudioSource.PlayOneShot(beepClip);
-        isAPUOn = true;
-        APUOnRoutine = null;
+        _startAudioSource.clip = _beepClip;
+        _startAudioSource.Play();
+        yield return new WaitForSeconds(Random.Range(_APUOnTimeRange.x, _APUOnTimeRange.y));
+        _startAudioSource.PlayOneShot(_beepClip);
+        _isAPUOn = true;
+        _APUOnRoutine = null;
         OnAPUOn?.Invoke();
     }
 
     private IEnumerator APUStartup()
     {
-        if (fuel <= 0f)
+        if (_fuel <= 0f)
             yield break;
-        yield return new WaitUntil(() => isAPUOn);
+        yield return new WaitUntil(() => _isAPUOn);
         OnStartupStart?.Invoke();
-        startAudioSource.clip = APUStartClip;
-        startAudioSource.Play();
-        effectsAnimator.SetTrigger("Startup");
-        for(int i = 0; i < startupTexts.Length; i++)
+        _startAudioSource.clip = _APUStartClip;
+        _startAudioSource.Play();
+        _effectsAnimator.SetTrigger(_startupHash);
+        for(int i = 0; i < _startupTexts.Length; i++)
         {
-            startupTexts[i].text = "INITIALIZING...";
+            _startupTexts[i].text = "INITIALIZING...";
         }
         yield return new WaitForEndOfFrame();
-        AnimatorStateInfo animatorStateInfo = effectsAnimator.GetCurrentAnimatorStateInfo(0);
+        AnimatorStateInfo animatorStateInfo = _effectsAnimator.GetCurrentAnimatorStateInfo(0);
         float t = animatorStateInfo.normalizedTime;
         while (animatorStateInfo.IsName("Startup") && t < 1f)
         {
-            for (int i = 0; i < ambientAudioSources.Length; i++)
+            for (int i = 0; i < _ambientAudioSources.Length; i++)
             {
-                ambientAudioSources[i].volume = Mathf.Lerp(minAmbientVolumes[i], maxAmbientVolumes[i], t);
+                _ambientAudioSources[i].volume = Mathf.Lerp(_minAmbientVolumes[i], _maxAmbientVolumes[i], t);
             }
             yield return new WaitForEndOfFrame();
-            animatorStateInfo = effectsAnimator.GetCurrentAnimatorStateInfo(0);
+            animatorStateInfo = _effectsAnimator.GetCurrentAnimatorStateInfo(0);
             t = animatorStateInfo.normalizedTime;
         }
-        for (int i = 0; i < ambientAudioSources.Length; i++)
+        for (int i = 0; i < _ambientAudioSources.Length; i++)
         {
-            ambientAudioSources[i].volume = maxAmbientVolumes[i];
+            _ambientAudioSources[i].volume = _maxAmbientVolumes[i];
         }
         SetAPUStarted(true);
-        APUStartupRoutine = null;
+        _APUStartupRoutine = null;
         OnStartupEnd?.Invoke();
     }
 
     private IEnumerator ShutdownAPURoutine(bool instant)
     {
         OnShutdownStart?.Invoke();
-        startAudioSource.clip = shutdownClip;
-        startAudioSource.Play();
+        _startAudioSource.clip = _shutdownClip;
+        _startAudioSource.Play();
         ShutdownEngine();
         if (instant)
         {
-            for (int i = 0; i < ambientAudioSources.Length; i++)
+            for (int i = 0; i < _ambientAudioSources.Length; i++)
             {
-                ambientAudioSources[i].volume = 0;
+                _ambientAudioSources[i].volume = 0;
             }
             SetAPUStarted(false);
-            APUShutdownRoutine = null;
+            _APUShutdownRoutine = null;
             OnShutdownEnd?.Invoke();
             OnAPUOff?.Invoke();
             yield break;
         }
-        for(int i = 0; i < startupTexts.Length; i++)
+        for(int i = 0; i < _startupTexts.Length; i++)
         {
-            startupTexts[i].text = "SHUTTING DOWN...";
+            _startupTexts[i].text = "SHUTTING DOWN...";
         }
-        effectsAnimator.SetTrigger("Shutdown");
+        _effectsAnimator.SetTrigger("Shutdown");
         yield return new WaitForEndOfFrame();
-        AnimatorStateInfo animatorStateInfo = effectsAnimator.GetCurrentAnimatorStateInfo(0);
+        AnimatorStateInfo animatorStateInfo = _effectsAnimator.GetCurrentAnimatorStateInfo(0);
         float t = animatorStateInfo.normalizedTime;
         while (animatorStateInfo.IsName("Shutdown") && t < 1f)
         {
-            for (int i = 0; i < ambientAudioSources.Length; i++)
+            for (int i = 0; i < _ambientAudioSources.Length; i++)
             {
-                ambientAudioSources[i].volume = Mathf.Lerp(maxAmbientVolumes[i], minAmbientVolumes[i], t);
+                _ambientAudioSources[i].volume = Mathf.Lerp(_maxAmbientVolumes[i], _minAmbientVolumes[i], t);
             }
             yield return new WaitForEndOfFrame();
-            animatorStateInfo = effectsAnimator.GetCurrentAnimatorStateInfo(0);
+            animatorStateInfo = _effectsAnimator.GetCurrentAnimatorStateInfo(0);
             t = animatorStateInfo.normalizedTime;
         }
-        for (int i = 0; i < ambientAudioSources.Length; i++)
+        for (int i = 0; i < _ambientAudioSources.Length; i++)
         {
-            ambientAudioSources[i].volume = 0;
+            _ambientAudioSources[i].volume = 0;
         }
         SetAPUStarted(false);
-        APUShutdownRoutine = null;
+        _APUShutdownRoutine = null;
         OnShutdownEnd?.Invoke();
         OnAPUOff?.Invoke();
     }
 
     public void StartAPU()
     {
-        if (!IsOwnerOrOffline || !isBatteryOn || isStarted || APUStartupRoutine != null || fuel <= 0f)
+        if (!_IsOwnerOrOffline || !_isBatteryOn || isStarted || _APUStartupRoutine != null || _fuel <= 0f)
             return;
-        APUStartupRoutine = StartCoroutine(APUStartup());
+        _APUStartupRoutine = StartCoroutine(APUStartup());
     }
 
     private void ResetAllCoroutines()
     {
         StopAllCoroutines();
-        APUOnRoutine = null;
-        APUStartupRoutine = null;
-        engineOnRoutine = null;
-        engineStartupRoutine = null;
+        _APUOnRoutine = null;
+        _APUStartupRoutine = null;
+        _engineOnRoutine = null;
+        _engineStartupRoutine = null;
     }
 
     public void Shutdown(bool instant)
     {
-        if (!IsOwnerOrOffline || !isStarted || APUShutdownRoutine != null)
+        if (!_IsOwnerOrOffline || !isStarted || _APUShutdownRoutine != null)
             return;
         ResetAllCoroutines();
-        APUShutdownRoutine = StartCoroutine(ShutdownAPURoutine(instant));
+        _APUShutdownRoutine = StartCoroutine(ShutdownAPURoutine(instant));
     }
 
     private IEnumerator EngineOnRoutine()
     {
-        if (fuel <= 0f)
+        if (_fuel <= 0f)
             yield break;
-        startAudioSource.PlayOneShot(beepClip);
-        startAudioSource.clip = engineOnClip;
-        startAudioSource.Play();
-        yield return new WaitWhile(() => startAudioSource.isPlaying);
-        startAudioSource.PlayOneShot(beepClip);
-        isEngineOn = true;
-        engineOnRoutine = null;
+        _startAudioSource.PlayOneShot(_beepClip);
+        _startAudioSource.clip = _engineOnClip;
+        _startAudioSource.Play();
+        yield return new WaitWhile(() => _startAudioSource.isPlaying);
+        _startAudioSource.PlayOneShot(_beepClip);
+        _isEngineOn = true;
+        _engineOnRoutine = null;
     }
 
     private IEnumerator EngineStartRoutine()
     {
-        if (fuel <= 0f)
+        if (_fuel <= 0f)
             yield break;
-        yield return new WaitUntil(() => isEngineOn);
-        engineAmbientAudioSource.PlayOneShot(engineStartClip, 0.9f);
+        yield return new WaitUntil(() => _isEngineOn);
+        _engineAmbientAudioSource.PlayOneShot(_engineStartClip, 0.9f);
         float timer = 0f;
-        engineAmbientAudioSource.volume = 0f;
-        engineAmbientAudioSource.pitch = 1f;
-        engineAmbientAudioSource.Play();
-        while(timer < engineStartClip.length)
+        _engineAmbientAudioSource.volume = 0f;
+        _engineAmbientAudioSource.pitch = 1f;
+        _engineAmbientAudioSource.Play();
+        while(timer < _engineStartClip.length)
         {
             timer += Time.deltaTime;
-            engineAmbientAudioSource.volume = engineAmbientVolume * timer / engineStartClip.length;
+            _engineAmbientAudioSource.volume = _engineAmbientVolume * timer / _engineStartClip.length;
             yield return null;
         }
         SetEngineStarted(true);
-        engineStartupRoutine = null;
+        _engineStartupRoutine = null;
         OnEngineStart?.Invoke();
     }
 
     private void StartEngine()
     {
-        if (!IsOwnerOrOffline || !isStarted || engineStarted || engineStartupRoutine != null || fuel <= 0f)
+        if (!_IsOwnerOrOffline || !isStarted || _engineStarted || _engineStartupRoutine != null || _fuel <= 0f)
             return;
         StartCoroutine(EngineStartRoutine());
     }
@@ -1185,25 +1345,25 @@ public class Ship : NetworkBehaviour
     private IEnumerator SlowDownEngineAudio()
     {
         float timer = 0f;
-        while(timer < engineAmbientShutdownTime)
+        while(timer < _engineAmbientShutdownTime)
         {
             timer += Time.deltaTime;
-            float t = 1f - timer / engineAmbientShutdownTime;
-            engineAmbientAudioSource.volume = engineAmbientVolume * t;
-            engineAmbientAudioSource.pitch = t;
+            float t = 1f - timer / _engineAmbientShutdownTime;
+            _engineAmbientAudioSource.volume = _engineAmbientVolume * t;
+            _engineAmbientAudioSource.pitch = t;
             yield return null;
         }
-        engineAmbientAudioSource.Stop();
+        _engineAmbientAudioSource.Stop();
     }
 
     private void ShutdownEngine()
     {
-        if (!IsOwnerOrOffline || !engineStarted)
+        if (!_IsOwnerOrOffline || !_engineStarted)
             return;
-        if (engineStartupRoutine != null)
+        if (_engineStartupRoutine != null)
         {
-            StopCoroutine(engineStartupRoutine);
-            engineStartupRoutine = null;
+            StopCoroutine(_engineStartupRoutine);
+            _engineStartupRoutine = null;
         }
         StartCoroutine(SlowDownEngineAudio());
         SetEngineStarted(false);

@@ -236,7 +236,7 @@ MonoBehaviour:
   attachedRadar: {fileID: 0}
   alertWhenTargeting: 1
   stealthReduction: 0
-  emissionTrigger: {fileID: 0}
+  _emissionTrigger: {fileID: 0}
   radarIndex: -1
   passivelyDetected: 0
   activelyDetected: 0
@@ -257,21 +257,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e67c9a4f7bd32b64e98f85e426f57e36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DoubleRigidbody
-  freezePositionX: 0
-  freezePositionY: 0
-  freezePositionZ: 0
-  freezeRotationX: 1
-  freezeRotationY: 1
-  freezeRotationZ: 1
-  overrideUnity: 1
+  _freezePositionX: 0
+  _freezePositionY: 0
+  _freezePositionZ: 0
+  _freezeRotationX: 1
+  _freezeRotationY: 1
+  _freezeRotationZ: 1
+  _overrideUnity: 1
   _mass: 10000000000
   _isKinematic: 0
   _velocity:
     x: 1
     y: 0
     z: 0
-  affectedByGravity: 0
-  gravityAcceleration:
+  acceleration:
+    x: 0
+    y: 0
+    z: 0
+  _affectedByGravity: 0
+  _gravityAcceleration:
     x: 0
     y: 0
     z: 0
@@ -296,17 +300,21 @@ MonoBehaviour:
     x: 1
     y: 1
     z: 1
-  minScreenPixelSize: 3
+  _useRealScaleForRadius: 0
+  _worldSpaceOnlyRenderers: []
+  _minScreenPixelSize: 3
+  _scaleFactor: 1000
+  index: -1
   visible: 1
+  trackedColliders:
+  - {fileID: 650810436}
+  trackedRenderers:
+  - {fileID: 650810424}
   scaledSpaceLayer: 3
   inScaledSpace: 0
-  scaleFactor: 1000
   worldSpaceThreshold: 3900
   scaledSpaceThreshold: 4100
   realRadius: 0.5
-  useRealScaleForRadius: 0
-  index: -1
-  worldSpaceOnlyRenderers: []
 --- !u!54 &650810432
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -361,11 +369,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2951f6ee8618a04381b9452b76413e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScaledCollider
-  center:
+  _center:
     x: 0
     y: 0
     z: 0
-  radius: 0.5
+  _radius: 0.5
   isTrigger: 0
   restitution: 0
   hGridCell:
@@ -501,43 +509,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f134fe8baf0354b479ad2e0a6b35c5a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TorpedoTuner
-  torpedoPrefab: {fileID: 269455487507855666, guid: 8968789abfb75054ca700962bc739bf9, type: 3}
-  target: {fileID: 650810428}
-  spectateIndex: 0
-  spectateDesiredMarker: {fileID: 1844566786}
+  _torpedoPrefab: {fileID: 269455487507855666, guid: 8968789abfb75054ca700962bc739bf9, type: 3}
+  _target: {fileID: 650810428}
+  _spectateIndex: 0
+  _spectateDesiredMarker: {fileID: 1844566786}
   spectateForwardMarker: {fileID: 1534464859}
-  minDistance: 1000
-  maxDistance: 10000
-  targetMaxSpeed: 1000
-  targetMaxAcceleration: 80
-  torpedoMaxSpeed: 500
-  torpedoMaxAngularSpeed: 25
-  useInitialGenome: 0
-  initialP: 160.4743
-  initialI: 85
-  initialD: 14.86
-  initialNC: 4
-  populationSize: 100
-  maxGenerations: 100
-  eliteCount: 5
-  tournamentSize: 3
-  mutationChance: 0.25
-  pMutationStrength: 25
-  iMutationStrength: 0
-  dMutationStrength: 12.5
-  nCMutationStrength: 0
-  maxTime: 60
-  timeScale: 1
-  proportionalRange: {x: 0, y: 1000}
-  integralRange: {x: 0, y: 0}
-  derivativeRange: {x: 0, y: 1000}
-  navigationConstantRange: {x: 4, y: 4}
-  bestP: 5
-  bestI: 0
-  bestD: 1
-  bestNavConstant: 0
-  bestFitness: -3.4028235e+38
-  numAlive: 0
+  _minDistance: 1000
+  _maxDistance: 10000
+  _targetMaxSpeed: 1000
+  _targetMaxAcceleration: 80
+  _torpedoMaxSpeed: 500
+  _torpedoMaxAngularSpeed: 25
+  _useInitialGenome: 1
+  _initialP: 389.4045
+  _initialI: 0
+  _initialD: 100
+  _initialNC: 4
+  _populationSize: 100
+  _maxGenerations: 100
+  _eliteCount: 5
+  _tournamentSize: 3
+  _mutationChance: 0.25
+  _pMutationStrength: 25
+  _iMutationStrength: 0
+  _dMutationStrength: 12.5
+  _nCMutationStrength: 0
+  _maxTime: 60
+  _timeScale: 1
+  _proportionalRange: {x: 0, y: 1000}
+  _integralRange: {x: 0, y: 0}
+  _derivativeRange: {x: 0, y: 1000}
+  _navigationConstantRange: {x: 4, y: 4}
+  _bestP: 389.4045
+  _bestI: 0
+  _bestD: 100
+  _bestNavConstant: 4
+  _bestFitness: -3.4028235e+38
+  _numAlive: 0
 --- !u!1001 &1058813858
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -546,6 +554,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 535608371676836388, guid: 5bfeeca501d7e63459bc77b3b68b443e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3205122277117613498, guid: 5bfeeca501d7e63459bc77b3b68b443e, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.15541
@@ -585,6 +597,14 @@ PrefabInstance:
     - target: {fileID: 3205122277117613498, guid: 5bfeeca501d7e63459bc77b3b68b443e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5818370712609849670, guid: 5bfeeca501d7e63459bc77b3b68b443e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5818370712609849670, guid: 5bfeeca501d7e63459bc77b3b68b443e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7591276985565681240, guid: 5bfeeca501d7e63459bc77b3b68b443e, type: 3}
       propertyPath: m_Name
@@ -714,6 +734,10 @@ PrefabInstance:
     - target: {fileID: 8078023125236402177, guid: 280b21a2dfc296f419068d14e447d20f, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9041505651328768104, guid: 280b21a2dfc296f419068d14e447d20f, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

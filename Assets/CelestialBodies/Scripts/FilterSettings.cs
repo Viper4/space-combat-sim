@@ -15,11 +15,16 @@ public class FilterSettings
     }
     public FilterType filterType;
 
-    [ConditionalHide("filterType", 0)] public SimplexNoiseSettings simplexNoiseSettings;
-    [ConditionalHide("filterType", 1)] public RidgeNoiseSettings ridgeNoiseSettings;
-    [ConditionalHide("filterType", 2)] public PerlinNoiseSettings perlinNoiseSettings;
-    [ConditionalHide("filterType", 3)] public CraterSettings craterSettings;
-    [ConditionalHide("filterType", 4)] public ValleyNoiseSettings valleyNoiseSettings;
+    [ConditionalHide("filterType", 0)]
+    public SimplexNoiseSettings simplexNoiseSettings;
+    [ConditionalHide("filterType", 1)]
+    public RidgeNoiseSettings ridgeNoiseSettings;
+    [ConditionalHide("filterType", 2)]
+    public PerlinNoiseSettings perlinNoiseSettings;
+    [ConditionalHide("filterType", 3)]
+    public CraterSettings craterSettings;
+    [ConditionalHide("filterType", 4)]
+    public ValleyNoiseSettings valleyNoiseSettings;
 
     public class BaseSettings
     {

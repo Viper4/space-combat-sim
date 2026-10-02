@@ -36,7 +36,8 @@ namespace SpaceStuff
     //
     // Summary:
     //     Representation of 3D vectors and points in double precision.
-    [Serializable, UseGlobalCustomSerializer]
+    [Serializable]
+    [UseGlobalCustomSerializer]
     public struct Vector3d : IEquatable<Vector3d>, IFormattable
     {
         //public const double kEpsilon = 1E-05;
@@ -58,25 +59,25 @@ namespace SpaceStuff
         //     Z component of the vector.
         public double z;
 
-        private static readonly Vector3d zeroVector = new Vector3d(0, 0, 0);
+        private static readonly Vector3d _zeroVector = new Vector3d(0, 0, 0);
 
-        private static readonly Vector3d oneVector = new Vector3d(1, 1, 1);
+        private static readonly Vector3d _oneVector = new Vector3d(1, 1, 1);
 
-        private static readonly Vector3d upVector = new Vector3d(0, 1, 0);
+        private static readonly Vector3d _upVector = new Vector3d(0, 1, 0);
 
-        private static readonly Vector3d downVector = new Vector3d(0, -1, 0);
+        private static readonly Vector3d _downVector = new Vector3d(0, -1, 0);
 
-        private static readonly Vector3d leftVector = new Vector3d(-1, 0, 0);
+        private static readonly Vector3d _leftVector = new Vector3d(-1, 0, 0);
 
-        private static readonly Vector3d rightVector = new Vector3d(1, 0, 0);
+        private static readonly Vector3d _rightVector = new Vector3d(1, 0, 0);
 
-        private static readonly Vector3d forwardVector = new Vector3d(0, 0, 1);
+        private static readonly Vector3d _forwardVector = new Vector3d(0, 0, 1);
 
-        private static readonly Vector3d backVector = new Vector3d(0, 0, -1);
+        private static readonly Vector3d _backVector = new Vector3d(0, 0, -1);
 
-        private static readonly Vector3d positiveInfinityVector = new Vector3d(double.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
+        private static readonly Vector3d _positiveInfinityVector = new Vector3d(double.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
 
-        private static readonly Vector3d negativeInfinityVector = new Vector3d(float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
+        private static readonly Vector3d _negativeInfinityVector = new Vector3d(float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
 
         public double this[int index]
         {
@@ -155,7 +156,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return zeroVector;
+                return _zeroVector;
             }
         }
 
@@ -167,7 +168,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return oneVector;
+                return _oneVector;
             }
         }
 
@@ -179,7 +180,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return forwardVector;
+                return _forwardVector;
             }
         }
 
@@ -191,7 +192,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return backVector;
+                return _backVector;
             }
         }
 
@@ -203,7 +204,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return upVector;
+                return _upVector;
             }
         }
 
@@ -215,7 +216,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return downVector;
+                return _downVector;
             }
         }
 
@@ -227,7 +228,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return leftVector;
+                return _leftVector;
             }
         }
 
@@ -239,7 +240,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return rightVector;
+                return _rightVector;
             }
         }
 
@@ -252,7 +253,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return positiveInfinityVector;
+                return _positiveInfinityVector;
             }
         }
 
@@ -265,7 +266,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return negativeInfinityVector;
+                return _negativeInfinityVector;
             }
         }
 
@@ -1480,7 +1481,7 @@ namespace SpaceStuff
     /// </summary>
     public struct Quadrilateral
     {
-        private static readonly Quadrilateral zeroQuad = new Quadrilateral(Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+        private static readonly Quadrilateral _zeroQuad = new Quadrilateral(Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
 
         /// <summary>
         /// Bottom left corner
@@ -1512,7 +1513,7 @@ namespace SpaceStuff
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return zeroQuad;
+                return _zeroQuad;
             }
         }
     }

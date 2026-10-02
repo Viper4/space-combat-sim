@@ -2,13 +2,13 @@ using System.Collections.Generic;
 
 public static class RadarRegistry
 {
-    private static uint nextId;
+    private static uint _nextId;
 
     private static readonly Dictionary<uint, RadarTarget> targets = new();
 
     public static uint Register(RadarTarget target)
     {
-        uint id = nextId++;
+        uint id = _nextId++;
         targets[id] = target;
 
         return id;
@@ -27,6 +27,6 @@ public static class RadarRegistry
     public static void Clear()
     {
         targets.Clear();
-        nextId = 0;
+        _nextId = 0;
     }
 }

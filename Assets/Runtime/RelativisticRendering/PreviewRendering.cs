@@ -1,49 +1,70 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class PreviewRendering : MonoBehaviour
 {
-    [SerializeField] private Transform start;
-    [SerializeField] private Transform end;
-    [SerializeField] private float transformLerpSpeed = 1f;
-    [SerializeField] private bool lerpTransforms = true;
+[FormerlySerializedAs("start")]
+    [SerializeField]
+    private Transform _start;
+[FormerlySerializedAs("end")]
+    [SerializeField]
+    private Transform _end;
+[FormerlySerializedAs("transformLerpSpeed")]
+    [SerializeField]
+    private float _transformLerpSpeed = 1f;
+[FormerlySerializedAs("lerpTransforms")]
+    [SerializeField]
+    private bool _lerpTransforms = true;
 
-    [SerializeField] private float speedOfLight = 1f;
-    [SerializeField] private float startSpeed = -1f;
-    [SerializeField] private float endSpeed = 1f;
-    [SerializeField] private float velocityLerpSpeed = 0.5f;
-    [SerializeField] private bool changeSkyboxMaterial;
+[FormerlySerializedAs("speedOfLight")]
+    [SerializeField]
+    private float _speedOfLight = 1f;
+[FormerlySerializedAs("startSpeed")]
+    [SerializeField]
+    private float _startSpeed = -1f;
+[FormerlySerializedAs("endSpeed")]
+    [SerializeField]
+    private float _endSpeed = 1f;
+[FormerlySerializedAs("velocityLerpSpeed")]
+    [SerializeField]
+    private float _velocityLerpSpeed = 0.5f;
+[FormerlySerializedAs("changeSkyboxMaterial")]
+    [SerializeField]
+    private bool _changeSkyboxMaterial;
 
     [Tooltip("Seconds spent easing position direction when the velocity sign flips.")]
-    [SerializeField] private float directionTransitionTime = 1f;
+[FormerlySerializedAs("directionTransitionTime")]
+    [SerializeField]
+    private float _directionTransitionTime = 1f;
 
-    // Position along the start->end path, wrapping in [0, 1).
-    private float transformT;
+    // Position along the _start->_end path, wrapping in [0, 1).
+    private float _transformT;
     // -1..1 signed speed multiplier for position movement; smoothly eased
     // whenever the velocity's sign changes.
-    private float currentDirection = 1f;
-    private float directionVelocity;
+    private float _currentDirection = 1f;
+    private float _directionVelocity;
 
     // Drives the smoothly oscillating relative-velocity value.
-    private float velocityPhase;
-    private float previousVelocitySign = 1f;
+    private float _velocityPhase;
+    private float _previousVelocitySign = 1f;
 
-    private Transform[] children;
-    private Material[] childMaterials;
-    private Vector3 velocityDir;
+    private Transform[] _children;
+    private Material[] _childMaterials;
+    private Vector3 _velocityDir;
 
     private Material _skyboxMaterial;
 
     private void Start()
     {
-        children = new Transform[transform.childCount];
-        childMaterials = new Material[transform.childCount];
+        _children = new Transform[transform.childCount];
+        _childMaterials = new Material[transform.childCount];
         for (int i = 0; i < transform.childCount; i++)
         {
-            children[i] = transform.GetChild(i);
-            childMaterials[i] = children[i].GetComponent<MeshRenderer>().material;
-            childMaterials[i].SetFloat(ScaledSpaceVisuals.SpeedOfLightID, speedOfLight);
+            _children[i] = transform.GetChild(i);
+            _childMaterials[i] = _children[i].GetComponent<MeshRenderer>().material;
+            _childMaterials[i].SetFloat(ScaledSpaceVisuals.SpeedOfLightID, _speedOfLight);
         }
-        velocityDir = (end.position - start.position).normalized;
+        _velocityDir = (_end.position - _start.position).normalized;
         _skyboxMaterial = Instantiate(RenderSettings.skybox);
         RenderSettings.skybox = _skyboxMaterial;
     }
@@ -52,55 +73,55 @@ public class PreviewRendering : MonoBehaviour
     {
         for (int i = 0; i < transform.childCount; i++)
         {
-            Destroy(childMaterials[i]);
+            Destroy(_childMaterials[i]);
         }
     }
 
     private void Update()
     {
-        velocityPhase += Time.deltaTime * velocityLerpSpeed;
-        float velocityT = (Mathf.Sin(velocityPhase) + 1f) * 0.5f;
+        _velocityPhase += Time.deltaTime * _velocityLerpSpeed;
+        float velocityT = (Mathf.Sin(_velocityPhase) + 1f) * 0.5f;
 
         // Signed speed the velocity is currently moving at (matches the
         // Lerp used for the material vector below): negative while easing
-        // toward startSpeed, positive while easing toward endSpeed.
-        float signedVelocity = Mathf.Lerp(startSpeed, endSpeed, velocityT);
+        // toward _startSpeed, positive while easing toward _endSpeed.
+        float signedVelocity = Mathf.Lerp(_startSpeed, _endSpeed, velocityT);
         float velocitySign = signedVelocity >= 0f ? 1f : -1f;
 
         // Whenever the velocity's sign flips, retarget the position
         // direction to match it. SmoothDamp eases the change instead of
         // snapping, so it doesn't look abrupt even on an instant flip.
-        if (velocitySign != previousVelocitySign)
+        if (velocitySign != _previousVelocitySign)
         {
-            previousVelocitySign = velocitySign;
+            _previousVelocitySign = velocitySign;
         }
 
-        if (lerpTransforms)
+        if (_lerpTransforms)
         {
-            currentDirection = Mathf.SmoothDamp(currentDirection, velocitySign, ref directionVelocity, directionTransitionTime);
-            transformT += Time.deltaTime * transformLerpSpeed * currentDirection; // flip current direction since its relativeVelocity
+            _currentDirection = Mathf.SmoothDamp(_currentDirection, velocitySign, ref _directionVelocity, _directionTransitionTime);
+            _transformT += Time.deltaTime * _transformLerpSpeed * _currentDirection; // flip current direction since its relativeVelocity
             // Wrap into [0, 1) rather than clamping/bouncing.
-            transformT = Mathf.Repeat(transformT, 1f);
+            _transformT = Mathf.Repeat(_transformT, 1f);
         }
 
-        int childCount = children.Length;
+        int childCount = _children.Length;
         for (int i = 0; i < childCount; i++)
         {
-            // Spread children evenly around the loop and let each wrap
-            // independently once it reaches the end of the path.
+            // Spread _children evenly around the loop and let each wrap
+            // independently once it reaches the _end of the path.
             float phaseOffset = childCount > 0 ? (i / (float)childCount) : 0f;
-            float childT = Mathf.Repeat(transformT + phaseOffset, 1f);
+            float childT = Mathf.Repeat(_transformT + phaseOffset, 1f);
 
-            children[i].SetPositionAndRotation(
-                Vector3.Lerp(start.position, end.position, childT),
-                Quaternion.Slerp(start.rotation, end.rotation, childT));
+            _children[i].SetPositionAndRotation(
+                Vector3.Lerp(_start.position, _end.position, childT),
+                Quaternion.Slerp(_start.rotation, _end.rotation, childT));
 
-            childMaterials[i].SetVector(ScaledSpaceVisuals.ObserverVelocityID, velocityDir * signedVelocity);
+            _childMaterials[i].SetVector(ScaledSpaceVisuals.ObserverVelocityID, _velocityDir * signedVelocity);
         }
-        if (changeSkyboxMaterial)
+        if (_changeSkyboxMaterial)
         {
-            _skyboxMaterial.SetFloat(ScaledSpaceVisuals.SpeedOfLightID, speedOfLight);
-            _skyboxMaterial.SetVector(ScaledSpaceVisuals.ObserverVelocityID, velocityDir * signedVelocity);
+            _skyboxMaterial.SetFloat(ScaledSpaceVisuals.SpeedOfLightID, _speedOfLight);
+            _skyboxMaterial.SetVector(ScaledSpaceVisuals.ObserverVelocityID, _velocityDir * signedVelocity);
         }
     }
 }

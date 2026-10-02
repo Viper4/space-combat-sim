@@ -59,7 +59,7 @@ MonoBehaviour:
   colorAdjustments: {fileID: 0}
   screenBlur: {fileID: 0}
   volumeMultiplier: 1
-  loadSettings: 1
+  _loadSettings: 1
 --- !u!114 &4662644585144104821
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -72,12 +72,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e89749aef766d6047902b8ef3a5e45f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScaledSpaceVisuals
-  dynamicScaleFactor: 1
-  minRenderDistance: 10
-  maxRenderDistance: 1750
-  pollTime: 30
-  nonlinearRemap: 1
-  power: 1
+  _dynamicScaleFactor: 1
+  _minRenderDistance: 10
+  _maxRenderDistance: 1500
+  _pollTime: 30
+  _nonlinearRemap: 1
+  _power: 1
 --- !u!114 &5266690781531635550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -90,11 +90,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d486ab46dbbf6414ca0e9fcfa1614ef6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScaledSpacePhysics
-  maxGridLevels: 16
-  baseGridCellSize: 1
-  cellScalingFactor: 16
-  logCollisions: 0
-  logTimings: 0
+  _maxGridLevels: 16
+  _baseGridCellSize: 1
+  _cellScalingFactor: 16
+  _logCollisions: 0
+  _logTimings: 0
 --- !u!1 &230284701958847676
 GameObject:
   m_ObjectHideFlags: 0
@@ -1231,11 +1231,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 311ed8032ba0e2d418803299104e419e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DebugUI
-  panel: {fileID: 1368727552258302120}
-  logText: {fileID: 4807361596662223942}
-  detailsText: {fileID: 2853944411115715612}
-  pollingTime: 0.5
-  maxUniqueLogs: 500
+  _panel: {fileID: 1368727552258302120}
+  _logText: {fileID: 4807361596662223942}
+  _detailsText: {fileID: 2853944411115715612}
+  _pollingTime: 0.5
+  _maxUniqueLogs: 500
 --- !u!1 &5145755871010757425
 GameObject:
   m_ObjectHideFlags: 0
@@ -3025,21 +3025,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a77a16ca2b160474888a3f77d1d080db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseUI
-  pauseRoot: {fileID: 5362044868111178772}
-  mainPanel: {fileID: 1776161896643561321}
-  settingsPanel: {fileID: 8110240893904287014}
-  resumeButton: {fileID: 7176651500726830362}
-  settingsButton: {fileID: 6227606021709884288}
-  leaveButton: {fileID: 3874361613075905194}
-  exitDesktopButton: {fileID: 587005605257197070}
-  settingsBackButton: {fileID: 897219135929551272}
-  keybindListContent: {fileID: 4942892351524943737}
-  rangedSettingRowPrefab: {fileID: 6266040559086433290, guid: 3d4d232489e773e448a7a5c5eb5dcb0a, type: 3}
-  keybindRowPrefab: {fileID: 7841211213008552877, guid: 176cc92bcaf7aa547b8db5b656564335, type: 3}
-  rebindableMapNames:
+  _pauseRoot: {fileID: 5362044868111178772}
+  _mainPanel: {fileID: 1776161896643561321}
+  _settingsPanel: {fileID: 8110240893904287014}
+  _resumeButton: {fileID: 7176651500726830362}
+  _settingsButton: {fileID: 6227606021709884288}
+  _leaveButton: {fileID: 3874361613075905194}
+  _exitDesktopButton: {fileID: 587005605257197070}
+  _settingsBackButton: {fileID: 897219135929551272}
+  _keybindListContent: {fileID: 4942892351524943737}
+  _rangedSettingRowPrefab: {fileID: 6266040559086433290, guid: 3d4d232489e773e448a7a5c5eb5dcb0a, type: 3}
+  _keybindRowPrefab: {fileID: 7841211213008552877, guid: 176cc92bcaf7aa547b8db5b656564335, type: 3}
+  _resetAllButton: {fileID: 672895743800210986}
+  _rebindableMapNames:
   - Player
   - UI
-  excludedActionNames:
+  _excludedActionNames:
   - Point
   - ScrollWheel
   - Click
@@ -3051,9 +3052,8 @@ MonoBehaviour:
   - Cancel
   - Navigate
   - Look
-  rebindOverlay: {fileID: 7542559417207823738}
-  rebindOverlayLabel: {fileID: 899429040556423941}
-  resetAllButton: {fileID: 672895743800210986}
+  _rebindOverlay: {fileID: 7542559417207823738}
+  _rebindOverlayLabel: {fileID: 899429040556423941}
 --- !u!82 &597665885234139154
 AudioSource:
   m_ObjectHideFlags: 0

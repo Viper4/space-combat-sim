@@ -3,21 +3,32 @@ using FishNet.Connection;
 using FishNet.Object;
 using FishNet;
 using UnityEngine;
+using UnityEngine.Serialization;
 using SpaceStuff;
 using FishNet.Managing.Scened;
 
 public class ShipSpawner : MonoBehaviour
 {
     [Header("Spawn")]
-    [SerializeField] private NetworkObject shipPrefab;
-    [SerializeField] private Vector3d[] spawnCenters;
-    [SerializeField] private double[] spawnRadii;
-    [SerializeField] private double bufferRadius = 100.0;
-    [SerializeField] private LayerMask collisionLayers;
+[FormerlySerializedAs("shipPrefab")]
+    [SerializeField]
+    private NetworkObject _shipPrefab;
+[FormerlySerializedAs("spawnCenters")]
+    [SerializeField]
+    private Vector3d[] _spawnCenters;
+[FormerlySerializedAs("spawnRadii")]
+    [SerializeField]
+    private double[] _spawnRadii;
+[FormerlySerializedAs("bufferRadius")]
+    [SerializeField]
+    private double _bufferRadius = 100.0;
+[FormerlySerializedAs("collisionLayers")]
+    [SerializeField]
+    private LayerMask _collisionLayers;
 
     private readonly Dictionary<int, Ship> playerShips = new();
 
-    private int nextSpawnIndex;
+    private int _nextSpawnIndex;
 
     private void Awake()
     {
@@ -81,7 +92,7 @@ public class ShipSpawner : MonoBehaviour
         if (playerShips.ContainsKey(0))
             return;
 
-        NetworkObject shipObject = Instantiate(shipPrefab);
+        NetworkObject shipObject = Instantiate(_shipPrefab);
         shipObject.name = "Player";
 
         if (!shipObject.TryGetComponent<Ship>(out var ship))
@@ -90,7 +101,7 @@ public class ShipSpawner : MonoBehaviour
             return;
         }
 
-        GetSpawnPoint(bufferRadius, out Vector3d spawnPosition, out Quaternion spawnRotation);
+        GetSpawnPoint(_bufferRadius, out Vector3d spawnPosition, out Quaternion spawnRotation);
         if (!shipObject.TryGetComponent<ScaledTransform>(out var scaledTransform))
         {
             Debug.LogWarning(GameLog.ComponentNotFound(this, $"SpawnOfflinePlayerShip at {spawnPosition}", shipObject, "ScaledTransform"));
@@ -114,7 +125,7 @@ public class ShipSpawner : MonoBehaviour
         if (playerShips.ContainsKey(conn.ClientId))
             return;
 
-        NetworkObject shipObject = Instantiate(shipPrefab);
+        NetworkObject shipObject = Instantiate(_shipPrefab);
         PlayerRegistry.TryGetPlayer(conn.ClientId, out var playerInfo);
         shipObject.name = playerInfo.Username;
         if (!shipObject.TryGetComponent<Ship>(out var ship))
@@ -123,7 +134,7 @@ public class ShipSpawner : MonoBehaviour
             return;
         }
 
-        GetSpawnPoint(bufferRadius, out Vector3d spawnPosition, out Quaternion spawnRotation);
+        GetSpawnPoint(_bufferRadius, out Vector3d spawnPosition, out Quaternion spawnRotation);
         if (!shipObject.TryGetComponent<ScaledTransform>(out var scaledTransform))
         {
             Debug.LogWarning(GameLog.ComponentNotFound(this, $"SpawnPlayerShip at {spawnPosition}", shipObject, "ScaledTransform"));
@@ -157,32 +168,32 @@ public class ShipSpawner : MonoBehaviour
         }
     }
 
-    private void GetSpawnPoint(double bufferRadius, out Vector3d position, out Quaternion rotation)
+    private void GetSpawnPoint(double _bufferRadius, out Vector3d position, out Quaternion rotation)
     {
-        if (spawnCenters == null || spawnCenters.Length == 0)
+        if (_spawnCenters == null || _spawnCenters.Length == 0)
         {
             position = Vector3d.zero;
             rotation = Quaternion.identity;
             return;
         }
 
-        Vector3d center = spawnCenters[nextSpawnIndex];
-        position = center + Random.insideUnitSphere.ToVector3d() * spawnRadii[nextSpawnIndex];
+        Vector3d center = _spawnCenters[_nextSpawnIndex];
+        position = center + Random.insideUnitSphere.ToVector3d() * _spawnRadii[_nextSpawnIndex];
 
         for (int i = 0; i < 100; i++)
         {
-            if (!ScaledSpacePhysics.Instance.CheckSphere(position, bufferRadius, collisionLayers, true))
+            if (!ScaledSpacePhysics.Instance.CheckSphere(position, _bufferRadius, _collisionLayers, true))
             {
                 break;
             }
-            position = center + Random.insideUnitSphere.ToVector3d() * spawnRadii[nextSpawnIndex];
+            position = center + Random.insideUnitSphere.ToVector3d() * _spawnRadii[_nextSpawnIndex];
         }
         rotation = Random.rotation;
 
-        nextSpawnIndex++;
+        _nextSpawnIndex++;
 
-        if (nextSpawnIndex >= spawnCenters.Length)
-            nextSpawnIndex = 0;
+        if (_nextSpawnIndex >= _spawnCenters.Length)
+            _nextSpawnIndex = 0;
     }
 
     public Ship GetPlayerShip(NetworkConnection conn)

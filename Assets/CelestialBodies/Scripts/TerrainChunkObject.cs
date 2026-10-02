@@ -4,14 +4,14 @@ using UnityEngine;
 
 public class TerrainChunkObject : MonoBehaviour
 {
-    private TerrainChunk chunk;
+    private TerrainChunk _chunk;
     public MeshFilter meshFilter;
     public MeshCollider meshCollider;
     public MeshRenderer meshRenderer;
 
-    public void Init(TerrainChunk chunk)
+    public void Init(TerrainChunk _chunk)
     {
-        this.chunk = chunk;
+        this._chunk = _chunk;
         meshFilter = gameObject.AddComponent<MeshFilter>();
         meshRenderer = gameObject.AddComponent<MeshRenderer>();
     }

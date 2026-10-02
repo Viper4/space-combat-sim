@@ -1,74 +1,95 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.InputSystem;
 
 /// <summary>
 /// Master script for the camera: owns the transform, the follow behavior, GUI-mode
-/// cursor toggling, mouse-look while in guiMode, FOV syncing, and all inertial
+/// cursor toggling, mouse-look while in _guiMode, FOV syncing, and all inertial
 /// offset state (shake/push/tilt). InertialEffects computes those offsets from ship
 /// acceleration and pushes them here via SetPushAndTilt/AddShakeImpulse — CameraControl
 /// holds no reference to InertialEffects and is the single place that writes to transform.
 /// </summary>
 public class CameraControl : MonoBehaviour
 {
-    [SerializeField] private Transform lockedPoint;
-    [SerializeField] private Transform[] freePoints;
-    private int currentFreePoint;
+    [Header("Camera References")]
+[FormerlySerializedAs("lockedPoint")]
+    [SerializeField]
+    private Transform _lockedPoint;
+[FormerlySerializedAs("freePoints")]
+    [SerializeField]
+    private Transform[] _freePoints;
 
     // Tracked in the ship's local space so world velocity cannot cause drift.
-    [SerializeField] private Transform shipTransform;
-
-    private Vector3    baseLocalPos;
-    private Quaternion baseLocalRot;
+[FormerlySerializedAs("shipTransform")]
+    [SerializeField]
+    private Transform _shipTransform;
 
     [Header("Follow")]
-    [SerializeField] private float lerpSpeed  = 5f;
-    [SerializeField] private float slerpSpeed = 10f;
-
-    [Header("Inertial Offsets (driven by InertialEffects)")]
+[FormerlySerializedAs("lerpSpeed")]
     [SerializeField]
-    private float shakeDecaySpeed = 12f;
-    private Vector3 shakeOffset;      // world-space additive, decays each FixedUpdate
-    private Vector3 localPushOffset;  // ship local-space, set directly by InertialEffects
-    private Vector3 tiltEulerOffset;  // ship local-space Euler degrees, set directly by InertialEffects
+    private float _lerpSpeed  = 5f;
+[FormerlySerializedAs("slerpSpeed")]
+    [SerializeField]
+    private float _slerpSpeed = 10f;
 
-    [Header("Mouse Look (GUI Mode)")]
-    [SerializeField, Tooltip("Max tilt (degrees) on each local axis from mouse look")]
-    private Vector2 maxMouseLookTilt = new Vector2(15f, 20f);
-    [SerializeField, Tooltip("Max positional offset (m) on each local axis from mouse look")]
-    private Vector2 maxMouseLookOffset = new Vector2(0.5f, 0.5f);
-    [SerializeField, Tooltip("How quickly mouse-look offset returns to zero after leaving GUI mode")]
-    private float mouseLookReturnSpeed = 3f;
-    [SerializeField, Tooltip("How quickly mouse-look offset follows the mouse's current screen position")]
-    private float mouseLookFollowSpeed = 8f;
+    [Header("Inertial Offsets")]
+[FormerlySerializedAs("shakeDecaySpeed")]
+    [SerializeField]
+    private float _shakeDecaySpeed = 12f;
 
-    private Vector3 mouseLookTiltOffset;   // local Euler degrees, holds at the mouse's current screen position
-    private Vector3 mouseLookPosOffset;    // local-space meters, holds at the mouse's current screen position
+    [Header("Mouse Look")]
+[FormerlySerializedAs("maxMouseLookTilt")]
+    [SerializeField]
+    [Tooltip("Max tilt (degrees) on each local axis from mouse look")]
+    private Vector2 _maxMouseLookTilt = new Vector2(15f, 20f);
+[FormerlySerializedAs("maxMouseLookOffset")]
+    [SerializeField]
+    [Tooltip("Max positional offset (m) on each local axis from mouse look")]
+    private Vector2 _maxMouseLookOffset = new Vector2(0.5f, 0.5f);
+[FormerlySerializedAs("mouseLookReturnSpeed")]
+    [SerializeField]
+    [Tooltip("How quickly mouse-look offset returns to zero after leaving GUI mode")]
+    private float _mouseLookReturnSpeed = 3f;
+[FormerlySerializedAs("mouseLookFollowSpeed")]
+    [SerializeField]
+    [Tooltip("How quickly mouse-look offset follows the mouse's current screen position")]
+    private float _mouseLookFollowSpeed = 8f;
 
-    private bool guiMode = false;
+    [Header("Runtime State")]
+    private int _currentFreePoint;
+    private Vector3 _baseLocalPos;
+    private Quaternion _baseLocalRot;
+    private Vector3 _shakeOffset;      // world-space additive, decays each FixedUpdate
+    private Vector3 _localPushOffset;  // ship local-space, set directly by InertialEffects
+    private Vector3 _tiltEulerOffset;  // ship local-space Euler degrees, set directly by InertialEffects
+    private Vector3 _mouseLookTiltOffset;   // local Euler degrees, holds at the mouse's current screen position
+    private Vector3 _mouseLookPosOffset;    // local-space meters, holds at the mouse's current screen position
 
-    private Camera[] cameras;
+    private bool _guiMode = false;
+
+    private Camera[] _cameras;
 
     private void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
-        currentFreePoint = freePoints.Length / 2;
+        _currentFreePoint = _freePoints.Length / 2;
 
         GameManager.Instance.AddRangedSettingListener("Field of View", OnFOVUpdated);
 
-        if (shipTransform != null)
+        if (_shipTransform != null)
         {
-            baseLocalPos = shipTransform.InverseTransformPoint(lockedPoint.position);
-            baseLocalRot = Quaternion.Inverse(shipTransform.rotation) * lockedPoint.rotation;
+            _baseLocalPos = _shipTransform.InverseTransformPoint(_lockedPoint.position);
+            _baseLocalRot = Quaternion.Inverse(_shipTransform.rotation) * _lockedPoint.rotation;
         }
         else
         {
             // Camera is not a child of the ship — fall back to world space.
-            baseLocalPos = lockedPoint.position;
-            baseLocalRot = lockedPoint.rotation;
+            _baseLocalPos = _lockedPoint.position;
+            _baseLocalRot = _lockedPoint.rotation;
         }
 
-        cameras = GetComponentsInChildren<Camera>();
+        _cameras = GetComponentsInChildren<Camera>();
     }
 
     private void OnDestroy()
@@ -81,10 +102,10 @@ public class CameraControl : MonoBehaviour
     // pushes the results in here; CameraControl composes them into the final transform.
 
     /// <summary>Ship-local-space push offset (inertial drift) and tilt (angular inertia), in degrees.</summary>
-    public void SetPushAndTilt(Vector3 localPushOffset, Vector3 tiltEulerOffsetDegrees)
+    public void SetPushAndTilt(Vector3 _localPushOffset, Vector3 tiltEulerOffsetDegrees)
     {
-        this.localPushOffset = localPushOffset;
-        this.tiltEulerOffset = tiltEulerOffsetDegrees;
+        this._localPushOffset = _localPushOffset;
+        this._tiltEulerOffset = tiltEulerOffsetDegrees;
     }
 
     /// <summary>
@@ -94,11 +115,11 @@ public class CameraControl : MonoBehaviour
     /// </summary>
     public void AddShakeImpulse(Vector3 worldShakeOffset)
     {
-        shakeOffset = worldShakeOffset;
+        _shakeOffset = worldShakeOffset;
     }
 
     /// <summary>Current ship-local camera position, for InertialEffects to use as its lever arm.</summary>
-    public Vector3 GetCameraLocalPosition() => baseLocalPos;
+    public Vector3 GetCameraLocalPosition() => _baseLocalPos;
 
     private void Update()
     {
@@ -108,8 +129,8 @@ public class CameraControl : MonoBehaviour
         // ── Cursor lock toggle ──────────────────────────────────────────────
         if (GameManager.Instance.inputActions.Player.GUIToggle.WasPressedThisFrame())
         {
-            guiMode = !guiMode;
-            if (guiMode)
+            _guiMode = !_guiMode;
+            if (_guiMode)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible   = true;
@@ -127,7 +148,7 @@ public class CameraControl : MonoBehaviour
         // rather than reverting to center the instant the mouse stops moving.
         // Moving the mouse left/right tilts+pans the camera left/right (yaw, +X pan),
         // moving up/down tilts+pans the camera up/down (pitch, +Y pan).
-        if (guiMode)
+        if (_guiMode)
         {
             Vector2 mousePos = Mouse.current.position.ReadValue();
             Vector2 normalized = new Vector2(
@@ -136,38 +157,38 @@ public class CameraControl : MonoBehaviour
             );
 
             Vector3 targetTilt = new Vector3(
-                Mathf.Lerp(-maxMouseLookTilt.x, maxMouseLookTilt.x, 1f - normalized.y), // mouse toward top of screen -> tilt up
-                Mathf.Lerp(-maxMouseLookTilt.y, maxMouseLookTilt.y, normalized.x), // mouse toward right of screen -> tilt right
+                Mathf.Lerp(-_maxMouseLookTilt.x, _maxMouseLookTilt.x, 1f - normalized.y), // mouse toward top of screen -> tilt up
+                Mathf.Lerp(-_maxMouseLookTilt.y, _maxMouseLookTilt.y, normalized.x), // mouse toward right of screen -> tilt right
                 0f
             );
 
             Vector3 targetPos = new Vector3(
-                Mathf.Lerp(-maxMouseLookOffset.x, maxMouseLookOffset.x, normalized.x),
-                Mathf.Lerp(-maxMouseLookOffset.y, maxMouseLookOffset.y, normalized.y),
+                Mathf.Lerp(-_maxMouseLookOffset.x, _maxMouseLookOffset.x, normalized.x),
+                Mathf.Lerp(-_maxMouseLookOffset.y, _maxMouseLookOffset.y, normalized.y),
                 0f
             );
 
             // Always ease toward the target derived from current mouse position —
             // when the mouse stops moving, normalized stays constant, so the offset
             // settles at that position instead of reverting to center.
-            mouseLookTiltOffset = Vector3.Lerp(mouseLookTiltOffset, targetTilt, mouseLookFollowSpeed * Time.deltaTime);
-            mouseLookPosOffset  = Vector3.Lerp(mouseLookPosOffset,  targetPos,  mouseLookFollowSpeed * Time.deltaTime);
+            _mouseLookTiltOffset = Vector3.Lerp(_mouseLookTiltOffset, targetTilt, _mouseLookFollowSpeed * Time.deltaTime);
+            _mouseLookPosOffset  = Vector3.Lerp(_mouseLookPosOffset,  targetPos,  _mouseLookFollowSpeed * Time.deltaTime);
 
             if (GameManager.Instance.inputActions.Player.GUILeft.WasPressedThisFrame())
             {
-                currentFreePoint = Mathf.Max(currentFreePoint-1, 0);
+                _currentFreePoint = Mathf.Max(_currentFreePoint-1, 0);
             }
 
             if (GameManager.Instance.inputActions.Player.GUIRight.WasPressedThisFrame())
             {
-                currentFreePoint = Mathf.Min(currentFreePoint+1, freePoints.Length-1);
+                _currentFreePoint = Mathf.Min(_currentFreePoint+1, _freePoints.Length-1);
             }
         }
         else
         {
             // Not in GUI mode — ease any residual mouse-look offset back to zero.
-            mouseLookTiltOffset = Vector3.Lerp(mouseLookTiltOffset, Vector3.zero, mouseLookReturnSpeed * Time.deltaTime);
-            mouseLookPosOffset  = Vector3.Lerp(mouseLookPosOffset,  Vector3.zero, mouseLookReturnSpeed * Time.deltaTime);
+            _mouseLookTiltOffset = Vector3.Lerp(_mouseLookTiltOffset, Vector3.zero, _mouseLookReturnSpeed * Time.deltaTime);
+            _mouseLookPosOffset  = Vector3.Lerp(_mouseLookPosOffset,  Vector3.zero, _mouseLookReturnSpeed * Time.deltaTime);
         }
     }
 
@@ -176,17 +197,17 @@ public class CameraControl : MonoBehaviour
         // ── Resolve target in ship local space ──────────────────────────────
         Vector3    targetWorldPos;
         Quaternion targetWorldRot;
-        if (guiMode)
-            freePoints[currentFreePoint].GetPositionAndRotation(out targetWorldPos, out targetWorldRot);
+        if (_guiMode)
+            _freePoints[_currentFreePoint].GetPositionAndRotation(out targetWorldPos, out targetWorldRot);
         else
-            lockedPoint.GetPositionAndRotation(out targetWorldPos, out targetWorldRot);
+            _lockedPoint.GetPositionAndRotation(out targetWorldPos, out targetWorldRot);
 
         Vector3    targetLocalPos;
         Quaternion targetLocalRot;
-        if (shipTransform != null)
+        if (_shipTransform != null)
         {
-            targetLocalPos = shipTransform.InverseTransformPoint(targetWorldPos);
-            targetLocalRot = Quaternion.Inverse(shipTransform.rotation) * targetWorldRot;
+            targetLocalPos = _shipTransform.InverseTransformPoint(targetWorldPos);
+            targetLocalRot = Quaternion.Inverse(_shipTransform.rotation) * targetWorldRot;
         }
         else
         {
@@ -197,35 +218,35 @@ public class CameraControl : MonoBehaviour
         // ── Lerp base pose in local space ────────────────────────────────────
         // Ship translation does not change local-space positions, so no matter
         // how fast the ship is moving the camera cannot drift out of the hull.
-        baseLocalPos = Vector3.Lerp   (baseLocalPos, targetLocalPos, lerpSpeed  * Time.fixedDeltaTime);
-        baseLocalRot = Quaternion.Slerp(baseLocalRot, targetLocalRot, slerpSpeed * Time.fixedDeltaTime);
+        _baseLocalPos = Vector3.Lerp   (_baseLocalPos, targetLocalPos, _lerpSpeed  * Time.fixedDeltaTime);
+        _baseLocalRot = Quaternion.Slerp(_baseLocalRot, targetLocalRot, _slerpSpeed * Time.fixedDeltaTime);
 
         // ── Shake decays per fixed step ──────────────────────────────────────
-        shakeOffset = Vector3.Lerp(shakeOffset, Vector3.zero, shakeDecaySpeed * Time.fixedDeltaTime);
+        _shakeOffset = Vector3.Lerp(_shakeOffset, Vector3.zero, _shakeDecaySpeed * Time.fixedDeltaTime);
 
         // ── Compose final world transform ────────────────────────────────────
-        // localPushOffset/tiltEulerOffset/mouse-look offsets are all in ship or
+        // _localPushOffset/_tiltEulerOffset/mouse-look offsets are all in ship or
         // camera local space, so they're summed/right-multiplied before the
         // local→world conversion — they stay aligned to the ship's/camera's own
         // axes regardless of world orientation.
         //
-        // shakeOffset is world-space and added last (small jitter; direction irrelevant).
-        Vector3 localPos = baseLocalPos + localPushOffset + mouseLookPosOffset;
-        Quaternion localRot = baseLocalRot
-            * Quaternion.Euler(tiltEulerOffset)
-            * Quaternion.Euler(mouseLookTiltOffset);
+        // _shakeOffset is world-space and added last (small jitter; direction irrelevant).
+        Vector3 localPos = _baseLocalPos + _localPushOffset + _mouseLookPosOffset;
+        Quaternion localRot = _baseLocalRot
+            * Quaternion.Euler(_tiltEulerOffset)
+            * Quaternion.Euler(_mouseLookTiltOffset);
 
-        if (shipTransform != null)
+        if (_shipTransform != null)
         {
             transform.SetPositionAndRotation(
-                shipTransform.TransformPoint(localPos) + shakeOffset,
-                shipTransform.rotation * localRot
+                _shipTransform.TransformPoint(localPos) + _shakeOffset,
+                _shipTransform.rotation * localRot
             );
         }
         else
         {
             transform.SetPositionAndRotation(
-                localPos + shakeOffset,
+                localPos + _shakeOffset,
                 localRot
             );
         }
@@ -234,7 +255,7 @@ public class CameraControl : MonoBehaviour
     private void OnFOVUpdated()
     {
         float fov = GameManager.Instance.GetRangedSettingValue("Field of View");
-        foreach (Camera camera in cameras)
+        foreach (Camera camera in _cameras)
         {
             camera.fieldOfView = fov;
         }

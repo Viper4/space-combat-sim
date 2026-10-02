@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -34,58 +35,90 @@ public class PauseUI : MonoBehaviour
 
     [Header("Root Canvas / Panel")]
     [Tooltip("The top-level GameObject that wraps the entire pause menu. Toggled on/off.")]
-    [SerializeField] private GameObject pauseRoot;
+[FormerlySerializedAs("pauseRoot")]
+    [SerializeField]
+    private GameObject _pauseRoot;
 
     [Header("Panels")]
-    [SerializeField] private GameObject mainPanel;
-    [SerializeField] private GameObject settingsPanel;
+[FormerlySerializedAs("mainPanel")]
+    [SerializeField]
+    private GameObject _mainPanel;
+[FormerlySerializedAs("settingsPanel")]
+    [SerializeField]
+    private GameObject _settingsPanel;
 
     [Header("Main Panel Buttons")]
-    [SerializeField] private Button resumeButton;
-    [SerializeField] private Button settingsButton;
-    [SerializeField] private Button leaveButton;         // Hidden when not in a lobby
-    [SerializeField] private Button exitDesktopButton;
+[FormerlySerializedAs("resumeButton")]
+    [SerializeField]
+    private Button _resumeButton;
+[FormerlySerializedAs("settingsButton")]
+    [SerializeField]
+    private Button _settingsButton;
+[FormerlySerializedAs("leaveButton")]
+    [SerializeField]
+    private Button _leaveButton;         // Hidden when not in a lobby
+[FormerlySerializedAs("exitDesktopButton")]
+    [SerializeField]
+    private Button _exitDesktopButton;
 
     [Header("Settings Panel")]
-    [SerializeField] private Button settingsBackButton;
+[FormerlySerializedAs("settingsBackButton")]
+    [SerializeField]
+    private Button _settingsBackButton;
     [Tooltip("RectTransform that is the Content child of the ScrollRect in the settings panel.")]
-    [SerializeField] private RectTransform keybindListContent;
-    [SerializeField] private RangedSettingRow rangedSettingRowPrefab;
+[FormerlySerializedAs("keybindListContent")]
+    [SerializeField]
+    private RectTransform _keybindListContent;
+[FormerlySerializedAs("rangedSettingRowPrefab")]
+    [SerializeField]
+    private RangedSettingRow _rangedSettingRowPrefab;
     [Tooltip("Prefab with: action-name label (TMP), binding label (TMP), rebind button, reset button.")]
-    [SerializeField] private KeybindRow keybindRowPrefab;
-
+[FormerlySerializedAs("keybindRowPrefab")]
+    [SerializeField]
+    private KeybindRow _keybindRowPrefab;
+[FormerlySerializedAs("resetAllButton")]
+    [SerializeField]
+    private Button _resetAllButton;
+    
     [Header("Rebinding")]
     [Tooltip("Action-map names whose actions will appear in the rebind list. Order is preserved.")]
-    [SerializeField] private string[] rebindableMapNames = { "Player", "UI" };
+[FormerlySerializedAs("rebindableMapNames")]
+    [SerializeField]
+    private string[] _rebindableMapNames = { "Player", "UI" };
     [Tooltip("Actions to skip even if they are in a rebindable map (e.g. internal composites).")]
-    [SerializeField] private string[] excludedActionNames = { "Point", "ScrollWheel", "Click", "MiddleClick", "RightClick", "TrackedDeviceOrientation", "TrackedDevicePosition" };
+[FormerlySerializedAs("excludedActionNames")]
+    [SerializeField]
+    private string[] _excludedActionNames = { "Point", "ScrollWheel", "Click", "MiddleClick", "RightClick", "TrackedDeviceOrientation", "TrackedDevicePosition" };
 
     [Header("Overlay")]
     [Tooltip("Semi-transparent panel shown while waiting for a key press during rebinding.")]
-    [SerializeField] private GameObject rebindOverlay;
-    [SerializeField] private TextMeshProUGUI rebindOverlayLabel;
-    [SerializeField] private Button resetAllButton;
+[FormerlySerializedAs("rebindOverlay")]
+    [SerializeField]
+    private GameObject _rebindOverlay;
+[FormerlySerializedAs("rebindOverlayLabel")]
+    [SerializeField]
+    private TextMeshProUGUI _rebindOverlayLabel;
 
     // ── Private ────────────────────────────────────────────────────────────────
 
     private InputActionRebindingExtensions.RebindingOperation _currentRebind;
     private readonly List<GameObject> _spawnedRows = new();
 
-    private CursorLockMode originalLockState;
-    private bool originalCursorVisibility;
+    private CursorLockMode _originalLockState;
+    private bool _originalCursorVisibility;
 
     // ── Lifecycle ──────────────────────────────────────────────────────────────
 
     private void Awake()
     {
-        pauseRoot.SetActive(false);
-        rebindOverlay.SetActive(false);
+        _pauseRoot.SetActive(false);
+        _rebindOverlay.SetActive(false);
 
-        resumeButton     .onClick.AddListener(Resume);
-        settingsButton   .onClick.AddListener(OpenSettings);
-        leaveButton      .onClick.AddListener(Leave);
-        exitDesktopButton.onClick.AddListener(ExitDesktop);
-        settingsBackButton.onClick.AddListener(CloseSettings);
+        _resumeButton     .onClick.AddListener(Resume);
+        _settingsButton   .onClick.AddListener(OpenSettings);
+        _leaveButton      .onClick.AddListener(Leave);
+        _exitDesktopButton.onClick.AddListener(ExitDesktop);
+        _settingsBackButton.onClick.AddListener(CloseSettings);
     }
 
     private void OnDestroy()
@@ -118,14 +151,14 @@ public class PauseUI : MonoBehaviour
             return;
         GameManager.Instance.IsPaused = true;
 
-        originalLockState = Cursor.lockState;
-        originalCursorVisibility = Cursor.visible;
+        _originalLockState = Cursor.lockState;
+        _originalCursorVisibility = Cursor.visible;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
         RefreshLeaveButtonVisibility();
-        ShowPanel(mainPanel);
-        pauseRoot.SetActive(true);
+        ShowPanel(_mainPanel);
+        _pauseRoot.SetActive(true);
 
         if (InstanceFinder.NetworkManager.IsOffline)
             Time.timeScale = 0f;
@@ -143,14 +176,14 @@ public class PauseUI : MonoBehaviour
         }
         else
         {
-            Cursor.lockState = originalLockState;
-            Cursor.visible = originalCursorVisibility;
+            Cursor.lockState = _originalLockState;
+            Cursor.visible = _originalCursorVisibility;
         }
 
         // Cancel any in-progress rebind so we don't leave listeners dangling.
         CancelCurrentRebind();
 
-        pauseRoot.SetActive(false);
+        _pauseRoot.SetActive(false);
         GameManager.Instance.SaveSettings();
 
         if (InstanceFinder.NetworkManager.IsOffline)
@@ -162,14 +195,14 @@ public class PauseUI : MonoBehaviour
     private void OpenSettings()
     {
         BuildKeybindList();
-        ShowPanel(settingsPanel);
+        ShowPanel(_settingsPanel);
     }
 
     private void CloseSettings()
     {
         GameManager.Instance.SaveSettings();
         CancelCurrentRebind();
-        ShowPanel(mainPanel);
+        ShowPanel(_mainPanel);
     }
 
     private void Leave()
@@ -198,15 +231,15 @@ public class PauseUI : MonoBehaviour
 
     private void RefreshLeaveButtonVisibility()
     {
-        leaveButton.gameObject.SetActive(SceneManager.GetActiveScene().buildIndex != 0);
+        _leaveButton.gameObject.SetActive(SceneManager.GetActiveScene().buildIndex != 0);
     }
 
     // ── Panel Helpers ──────────────────────────────────────────────────────────
 
     private void ShowPanel(GameObject target)
     {
-        mainPanel    .SetActive(target == mainPanel);
-        settingsPanel.SetActive(target == settingsPanel);
+        _mainPanel    .SetActive(target == _mainPanel);
+        _settingsPanel.SetActive(target == _settingsPanel);
     }
 
     // ── Keybind List ───────────────────────────────────────────────────────────
@@ -228,23 +261,23 @@ public class PauseUI : MonoBehaviour
     private void BuildKeybindList()
     {
         // Destroy stale rows from a previous open.
-        resetAllButton.onClick.RemoveAllListeners();
+        _resetAllButton.onClick.RemoveAllListeners();
         foreach (var row in _spawnedRows)
             Destroy(row);
         _spawnedRows.Clear();
 
         InputActionAsset asset = GameManager.Instance.inputActions.asset;
-        var excluded = new HashSet<string>(excludedActionNames);
+        var excluded = new HashSet<string>(_excludedActionNames);
 
         foreach (RangedSetting setting in GameManager.Instance.gameSettings.rangedSettings)
         {
-            RangedSettingRow row = Instantiate(rangedSettingRowPrefab, keybindListContent);
+            RangedSettingRow row = Instantiate(_rangedSettingRowPrefab, _keybindListContent);
             row.Initialize(setting.name);
-            resetAllButton.onClick.AddListener(row.OnResetClicked);
+            _resetAllButton.onClick.AddListener(row.OnResetClicked);
             _spawnedRows.Add(row.gameObject);
         }
 
-        foreach (string mapName in rebindableMapNames)
+        foreach (string mapName in _rebindableMapNames)
         {
             InputActionMap map = asset.FindActionMap(mapName, throwIfNotFound: false);
             if (map == null)
@@ -267,11 +300,11 @@ public class PauseUI : MonoBehaviour
                     
                     string bindingName = GetBindingName(binding);
 
-                    KeybindRow row = Instantiate(keybindRowPrefab, keybindListContent);
+                    KeybindRow row = Instantiate(_keybindRowPrefab, _keybindListContent);
                     string label = firstBinding ? action.name : "";
                     row.Initialize(action, i, bindingName, label, this);
 
-                    resetAllButton.onClick.AddListener(row.OnResetClicked);
+                    _resetAllButton.onClick.AddListener(row.OnResetClicked);
 
                     firstBinding = false;
                     _spawnedRows.Add(row.gameObject);
@@ -332,10 +365,10 @@ public class PauseUI : MonoBehaviour
 
     private void ShowRebindOverlay(string actionName)
     {
-        rebindOverlay.SetActive(true);
-        if (rebindOverlayLabel != null)
-            rebindOverlayLabel.text = $"Press a key to bind\n<b>{actionName}</b>\n\n<size=70%>Escape to cancel</size>";
+        _rebindOverlay.SetActive(true);
+        if (_rebindOverlayLabel != null)
+            _rebindOverlayLabel.text = $"Press a key to bind\n<b>{actionName}</b>\n\n<size=70%>Escape to cancel</size>";
     }
 
-    private void HideRebindOverlay() => rebindOverlay.SetActive(false);
+    private void HideRebindOverlay() => _rebindOverlay.SetActive(false);
 }

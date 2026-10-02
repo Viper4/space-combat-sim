@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using TMPro;
 using System;
 using UnityEngine.UI;
@@ -7,10 +8,18 @@ using UnityEngine.Events;
 
 public class TurretPanel : MonoBehaviour
 {
-    [SerializeField] private Color activeColor = Color.green;
-    [SerializeField] private Color inactiveColor = Color.yellow;
-    [SerializeField] private Color destroyedColor = Color.red;
-    [SerializeField] private Image image;
+[FormerlySerializedAs("activeColor")]
+    [SerializeField]
+    private Color _activeColor = Color.green;
+[FormerlySerializedAs("inactiveColor")]
+    [SerializeField]
+    private Color _inactiveColor = Color.yellow;
+[FormerlySerializedAs("destroyedColor")]
+    [SerializeField]
+    private Color _destroyedColor = Color.red;
+[FormerlySerializedAs("image")]
+    [SerializeField]
+    private Image _image;
 
     public TextMeshProUGUI title;
     public TextMeshProUGUI statusText;
@@ -19,8 +28,10 @@ public class TurretPanel : MonoBehaviour
     public SliderIndicator ammoIndicator;
     public Transform modelParent;
     
-    [HideInInspector] public Transform[] platformModels;
-    [HideInInspector] public Transform[] rotatingObjectModels;
+    [HideInInspector]
+    public Transform[] platformModels;
+    [HideInInspector]
+    public Transform[] rotatingObjectModels;
 
     private List<Material> _modelMaterials = new();
     private Turret _turret;
@@ -42,7 +53,7 @@ public class TurretPanel : MonoBehaviour
         void ammoListener(int x) => ammoIndicator.UpdateUI(x, turret.GetMaxAmmo());
         _turret.OnAmmoChanged += ammoListener;
         _ammoListener = ammoListener;
-        listener(turret.GetCurrentAmmo()); // Update indicator immediately
+        ammoIndicator.UpdateUI(turret.GetCurrentAmmo(), turret.GetMaxAmmo()); // Update indicator immediately
     }
 
     public void GetMaterials(GameObject[] gameObjects)
@@ -87,24 +98,24 @@ public class TurretPanel : MonoBehaviour
         Color color;
         if (_turret.statSystem.health <= 0f)
         {
-            color = destroyedColor;
+            color = _destroyedColor;
             statusText.text = "<color=red>Destroyed</color>";
         }
         else
         {
             if (_turret.GetActive())
             {
-                color = activeColor;
+                color = _activeColor;
                 statusText.text = "<color=green>Active</color>";
             }
             else
             {
-                color = inactiveColor;
+                color = _inactiveColor;
                 statusText.text = "<color=yellow>Inactive</color>";
             }
         }
 
-        image.color = color;
+        _image.color = color;
         color.a = 0.9f;
         foreach(Material material in _modelMaterials)
         {
@@ -116,9 +127,9 @@ public class TurretPanel : MonoBehaviour
     private void UpdateTarget()
     {
         string targetColor = _turret.WantsToShoot ? "red" : "yellow";
-        if (_turret.currentTarget != null)
+        if (_turret.CurrentTarget != null)
         {
-            targetText.text = $"<color={targetColor}>" + _turret.currentTarget.name + "</color>";
+            targetText.text = $"<color={targetColor}>" + _turret.CurrentTarget.name + "</color>";
         }
         else if (_turret.turretSystem.manualControl)
         {

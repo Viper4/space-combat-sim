@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using System.Collections.Generic;
 using UnityEngine.UI;
 using TMPro;
@@ -6,9 +7,13 @@ using System.Linq;
 
 public class SliderIndicator : MonoBehaviour
 {
-    [SerializeField] private List<Slider> sliders = new List<Slider>();
-    private List<Image> fillImages = new List<Image>();
-    [SerializeField] private List<TextMeshProUGUI> texts = new List<TextMeshProUGUI>();
+[FormerlySerializedAs("sliders")]
+    [SerializeField]
+    private List<Slider> _sliders = new List<Slider>();
+    private List<Image> _fillImages = new List<Image>();
+[FormerlySerializedAs("texts")]
+    [SerializeField]
+    private List<TextMeshProUGUI> _texts = new List<TextMeshProUGUI>();
     
     private enum TextType
     {
@@ -17,10 +22,16 @@ public class SliderIndicator : MonoBehaviour
         Decimal,
         Division
     }
-    [SerializeField] private TextType textType = TextType.Raw;
-    [SerializeField] private string textFormat = "F2";
+[FormerlySerializedAs("textType")]
+    [SerializeField]
+    private TextType _textType = TextType.Raw;
+[FormerlySerializedAs("textFormat")]
+    [SerializeField]
+    private string _textFormat = "F2";
 
-    [SerializeField] private Gradient progressGradient;
+[FormerlySerializedAs("progressGradient")]
+    [SerializeField]
+    private Gradient _progressGradient;
 
     private void Awake()
     {
@@ -29,54 +40,54 @@ public class SliderIndicator : MonoBehaviour
 
     private void GetFillImages()
     {
-        fillImages.Clear();
-        foreach (Slider slider in sliders)
+        _fillImages.Clear();
+        foreach (Slider slider in _sliders)
         {
-            fillImages.Add(slider.fillRect.GetComponent<Image>());
+            _fillImages.Add(slider.fillRect.GetComponent<Image>());
         }
     }
 
     public void UpdateUI(float numerator, float denominator)
     {
-        if (sliders.Count != fillImages.Count)
+        if (_sliders.Count != _fillImages.Count)
         {
             GetFillImages();
         }
         float percent = numerator / denominator;
-        Color color = progressGradient.Evaluate(percent);
-        if (sliders.Count > 0)
+        Color color = _progressGradient.Evaluate(percent);
+        if (_sliders.Count > 0)
         {
-            for (int i = 0; i < sliders.Count; i++)
+            for (int i = 0; i < _sliders.Count; i++)
             {
-                sliders[i].value = percent;
+                _sliders[i].value = percent;
                 if (color != Color.clear)
                 {
-                    fillImages[i].color = color;
+                    _fillImages[i].color = color;
                 }
             }
         }
-        if (texts.Count > 0)
+        if (_texts.Count > 0)
         {
-            for (int i = 0; i < texts.Count; i++)
+            for (int i = 0; i < _texts.Count; i++)
             {
-                switch(textType)
+                switch(_textType)
                 {
                     case TextType.Raw:
-                        texts[i].text = numerator.ToString(textFormat);
+                        _texts[i].text = numerator.ToString(_textFormat);
                         break;
                     case TextType.Percent:
-                        texts[i].text = (percent * 100f).ToString(textFormat) + "%";
+                        _texts[i].text = (percent * 100f).ToString(_textFormat) + "%";
                         break;
                     case TextType.Decimal:
-                        texts[i].text = percent.ToString(textFormat);
+                        _texts[i].text = percent.ToString(_textFormat);
                         break;
                     case TextType.Division:
-                        texts[i].text = numerator.ToString(textFormat) + " / " + denominator.ToString(textFormat);
+                        _texts[i].text = numerator.ToString(_textFormat) + " / " + denominator.ToString(_textFormat);
                         break;
                 }
                 if (color != Color.clear)
                 {
-                    texts[i].color = color;
+                    _texts[i].color = color;
                 }
             }
         }
@@ -84,12 +95,12 @@ public class SliderIndicator : MonoBehaviour
 
     public void AddSlider(Slider slider)
     {
-        sliders.Add(slider);
-        fillImages.Add(slider.fillRect.GetComponent<Image>());
+        _sliders.Add(slider);
+        _fillImages.Add(slider.fillRect.GetComponent<Image>());
     }
 
     public void AddText(TextMeshProUGUI text)
     {
-        texts.Add(text);
+        _texts.Add(text);
     }
 }

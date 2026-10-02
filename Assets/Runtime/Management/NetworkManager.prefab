@@ -92,7 +92,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5832215894785519728
 RectTransform:
   m_ObjectHideFlags: 0
@@ -231,12 +231,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 478b2426d888e4d4b804aa04717eccb0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LobbyManager
-  mainServerAddress: FUCK
-  mainServerPort: 7770
-  privateServerPort: 7777
-  connectionTimeoutSeconds: 5
-  kickWindowSeconds: 2
-  playerInfoRelayPrefab: {fileID: 2770388785015131211, guid: 4e3ca8337d01055439bea7c14dec7c76, type: 3}
+  _mainServerAddress: FUCK
+  _mainServerPort: 7770
+  _privateServerPort: 7777
+  _connectionTimeoutSeconds: 5
+  _kickWindowSeconds: 2
+  _playerInfoRelayPrefab: {fileID: 2770388785015131211, guid: 4e3ca8337d01055439bea7c14dec7c76, type: 3}
 --- !u!1 &2484388540321068244
 GameObject:
   m_ObjectHideFlags: 0
@@ -271,7 +271,7 @@ RectTransform:
   m_Father: {fileID: 4608404449231826128}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -358,8 +358,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 020b72bef5a203243a06ac020410a859, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  loadingPanel: {fileID: 535608371676836388}
-  progressIndicator: {fileID: 6781173609419541346}
+  _loadingPanel: {fileID: 535608371676836388}
+  _progressIndicator: {fileID: 6781173609419541346}
 --- !u!1 &5370943039507405655
 GameObject:
   m_ObjectHideFlags: 0
@@ -410,13 +410,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8841dd59cf26ad64fb64eb17669419ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SliderIndicator
-  sliders:
+  _sliders:
   - {fileID: 2285240203132922594}
-  texts:
+  _texts:
   - {fileID: 5777100045376276375}
-  textType: 1
-  textFormat: F2
-  progressGradient:
+  _textType: 1
+  _textFormat: F2
+  _progressGradient:
     serializedVersion: 2
     key0: {r: 0, g: 1, b: 0, a: 1}
     key1: {r: 0, g: 1, b: 0, a: 1}

@@ -4,28 +4,41 @@ using System.Text.RegularExpressions;
 using FishNet;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class DebugUI : MonoBehaviour
 {
     [Header("UI")]
-    [SerializeField] private GameObject panel;
-    [SerializeField] private TextMeshProUGUI logText;
-    [SerializeField] private TextMeshProUGUI detailsText;
-    [SerializeField, Tooltip("How often to update the details text.")] private float pollingTime = 0.5f;
+[FormerlySerializedAs("panel")]
+    [SerializeField]
+    private GameObject _panel;
+[FormerlySerializedAs("logText")]
+    [SerializeField]
+    private TextMeshProUGUI _logText;
+[FormerlySerializedAs("detailsText")]
+    [SerializeField]
+    private TextMeshProUGUI _detailsText;
+[FormerlySerializedAs("pollingTime")]
+    [SerializeField]
+    [Tooltip("How often to update the details text.")]
+    private float _pollingTime = 0.5f;
 
     [Header("Settings")]
-    [SerializeField] private int maxUniqueLogs = 200;
+[FormerlySerializedAs("maxUniqueLogs")]
+    [SerializeField]
+    private int _maxUniqueLogs = 200;
 
-    private StringBuilder logStringBuilder = new(4096);
+    private StringBuilder _logStringBuilder = new(4096);
 
     private readonly Dictionary<string, LogData> logs = new();
 
-    private static readonly Regex ColonRegex = new(@"].*:", RegexOptions.Compiled);
-    private static readonly Regex NumberRegex = new(@"\d+(\.\d+)?", RegexOptions.Compiled);
+    private static readonly Regex _ColonRegex = new(@"].*:", RegexOptions.Compiled);
+    private static readonly Regex _NumberRegex = new(@"\d+(\.\d+)?", RegexOptions.Compiled);
 
-    private float time;
-    private int frameCount;
+    private float _time;
+    private int _frameCount;
 
     private class LogData
     {
@@ -52,37 +65,38 @@ public class DebugUI : MonoBehaviour
 
     private void Update()
     {
-        time += Time.unscaledDeltaTime;
-        frameCount++;
+        _time += Time.unscaledDeltaTime;
+        _frameCount++;
 
-        if (time >= pollingTime)
+        if (_time >= _pollingTime)
         {
-            int frameRate = Mathf.RoundToInt(frameCount / time);
-            detailsText.text = $"{frameRate} FPS";
+            int frameRate = Mathf.RoundToInt(_frameCount / _time);
+            _detailsText.text = $"{frameRate} FPS";
             if (InstanceFinder.IsOffline)
             {
-                detailsText.text += "\nOffline";
+                _detailsText.text += "\nOffline";
             }
             else
             {
                 if (LobbyManager.Instance.IsHosting)
                 {
-                    detailsText.text += "\nHosting";
+                    _detailsText.text += "\nHosting";
                 }
                 else
                 {
-                    detailsText.text += "\nConnected";
+                    _detailsText.text += "\nConnected";
                 }
             }
+            _detailsText.text += $"\nScene: {SceneManager.GetActiveScene().name}";
 
-            time -= pollingTime;
-            frameCount = 0;
+            _time -= _pollingTime;
+            _frameCount = 0;
         }
     }
 
     private void TogglePanel(InputAction.CallbackContext context)
     {
-        panel.SetActive(!panel.activeSelf);
+        _panel.SetActive(!_panel.activeSelf);
     }
 
     private void HandleLog(string condition, string stackTrace, LogType type)
@@ -96,7 +110,7 @@ public class DebugUI : MonoBehaviour
         }
         else
         {
-            if (logs.Count >= maxUniqueLogs)
+            if (logs.Count >= _maxUniqueLogs)
                 return;
 
             logs[key] = new LogData
@@ -112,7 +126,7 @@ public class DebugUI : MonoBehaviour
 
     private string GenerateTemplateKey(string message)
     {
-        Match colonMatch = ColonRegex.Match(message);
+        Match colonMatch = _ColonRegex.Match(message);
         if (colonMatch.Success)
         {
             return colonMatch.Value;
@@ -122,7 +136,7 @@ public class DebugUI : MonoBehaviour
 
     private void RefreshLog()
     {
-        logStringBuilder.Clear();
+        _logStringBuilder.Clear();
 
         foreach (var pair in logs)
         {
@@ -142,14 +156,14 @@ public class DebugUI : MonoBehaviour
             if (log.Count > 1)
                 logMessage += $" <color=#88FF88>(x{log.Count})</color>";
 
-            logStringBuilder.Append(logMessage + "\n");
+            _logStringBuilder.Append(logMessage + "\n");
         }
-        logText.text = logStringBuilder.ToString();
+        _logText.text = _logStringBuilder.ToString();
     }
 
     public void ClearLogs()
     {
         logs.Clear();
-        logText.text = string.Empty;
+        _logText.text = string.Empty;
     }
 }

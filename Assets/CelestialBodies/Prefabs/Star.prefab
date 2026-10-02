@@ -21,6 +21,8 @@ GameObject:
   - component: {fileID: 9185686016837872124}
   - component: {fileID: 5037673740273060479}
   - component: {fileID: -7707620682968170954}
+  - component: {fileID: 5400355263238371102}
+  - component: {fileID: 8065949857554484253}
   m_Layer: 3
   m_Name: Star
   m_TagString: CelestialBody
@@ -37,7 +39,7 @@ Transform:
   m_GameObject: {fileID: 2675124551879334190}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -9.999998, y: 0, z: 15000}
   m_LocalScale: {x: 69.57, y: 69.57, z: 69.57}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -59,7 +61,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2675124551879334190}
-  m_Enabled: 0
+  m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -121,12 +123,12 @@ MonoBehaviour:
     x: 695700000
     y: 695700000
     z: 695700000
-  useRealScaleForRadius: 1
-  worldSpaceOnlyRenderers: []
-  minScreenPixelSize: 3
-  scaleFactor: 10000000
+  _useRealScaleForRadius: 1
+  _worldSpaceOnlyRenderers: []
+  _minScreenPixelSize: 3
+  _scaleFactor: 10000000
   index: -1
-  visible: 0
+  visible: 1
   trackedColliders: []
   trackedRenderers:
   - {fileID: 4653979682324458050}
@@ -151,15 +153,14 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 9185686016837872124}
   _networkObjectCache: {fileID: 9185686016837872124}
   scaledTransform: {fileID: 0}
-  originalLayer: 0
+  _originalLayer: 0
   generationSettings: {fileID: 11400000, guid: c034087e7fb231f459408539279ada2f, type: 2}
   generationSettingsFoldout: 1
   gravitySettings: {fileID: 11400000, guid: e28e7a50cc0a89e4e92d23f10787f282, type: 2}
   gravitySettingsFoldout: 0
-  orbitTarget: {fileID: 0}
-  tidallyLocked: 0
-  overrideRotationAxis: 0
-  initialized: 0
+  _orbitTarget: {fileID: 0}
+  _tidallyLocked: 0
+  _overrideRotationAxis: 0
   pauseUpdates: 0
 --- !u!54 &3226591562496017464
 Rigidbody:
@@ -200,13 +201,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e67c9a4f7bd32b64e98f85e426f57e36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  freezePositionX: 0
-  freezePositionY: 0
-  freezePositionZ: 0
-  freezeRotationX: 0
-  freezeRotationY: 0
-  freezeRotationZ: 0
-  overrideUnity: 0
+  _freezePositionX: 0
+  _freezePositionY: 0
+  _freezePositionZ: 0
+  _freezeRotationX: 0
+  _freezeRotationY: 0
+  _freezeRotationZ: 0
+  _overrideUnity: 0
   _mass: 0.0000001
   _isKinematic: 0
   _velocity:
@@ -217,8 +218,8 @@ MonoBehaviour:
     x: 0
     y: 0
     z: 0
-  affectedByGravity: 1
-  gravityAcceleration:
+  _affectedByGravity: 1
+  _gravityAcceleration:
     x: 0
     y: 0
     z: 0
@@ -235,9 +236,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd5fefe2d679db24fbde66472c8039b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  worldLight: {fileID: 4522684671643728546}
-  intensityMultiplier: 1
-  temperatureGradient:
+  _worldLight: {fileID: 4522684671643728546}
+  _intensityMultiplier: 1
+  _temperatureGradient:
     serializedVersion: 2
     key0: {r: 0.4113207, g: 0.03251547, b: 0, a: 1}
     key1: {r: 1, g: 0.08627451, b: 0.007843138, a: 1}
@@ -267,10 +268,10 @@ MonoBehaviour:
     m_ColorSpace: -1
     m_NumColorKeys: 6
     m_NumAlphaKeys: 2
-  gradientMinTemperature: 1000
-  gradientMaxTemperature: 20000
-  cellTemperatureOffset: -1000
-  relativisticEffects: 1
+  _gradientMinTemperature: 1000
+  _gradientMaxTemperature: 20000
+  _cellTemperatureOffset: -1000
+  _relativisticEffects: 1
   intensity: 0
   temperature: 0
 --- !u!114 &448297595236042583
@@ -292,7 +293,7 @@ MonoBehaviour:
   attachedRadar: {fileID: 0}
   alertWhenTargeting: 1
   stealthReduction: 0
-  emissionTrigger: {fileID: 0}
+  _emissionTrigger: {fileID: 0}
   radarIndex: -1
   passivelyDetected: 0
   activelyDetected: 0
@@ -313,11 +314,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2951f6ee8618a04381b9452b76413e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScaledCollider
-  center:
+  _center:
     x: 0
     y: 0
     z: 0
-  radius: -1
+  _radius: -1
   isTrigger: 0
   restitution: 0
   hGridCell:
@@ -366,7 +367,7 @@ MonoBehaviour:
   <AssetPathHash>k__BackingField: 2388947794978707455
   SceneId: 0
   SerializedTransformProperties:
-    Position: {x: 0, y: 0, z: 0}
+    Position: {x: -9.999998, y: 0, z: 15000}
     Rotation: {x: 0, y: 0, z: 0, w: 1}
     Scale: {x: 69.57, y: 69.57, z: 69.57}
     IsValid: 1
@@ -380,6 +381,7 @@ MonoBehaviour:
   - {fileID: 8241638172933148449}
   - {fileID: 448297595236042583}
   - {fileID: -7707620682968170954}
+  - {fileID: 5400355263238371102}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -390,7 +392,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584126216921651545
+  _initializedTimestamp: -8584114773327850806
 --- !u!114 &5037673740273060479
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -418,21 +420,47 @@ MonoBehaviour:
   _componentIndexCache: 2
   _addedNetworkObject: {fileID: 9185686016837872124}
   _networkObjectCache: {fileID: 9185686016837872124}
-  keepActiveWhenOffline: 1
-  clientAuthoritative: 0
-  sendRate: 1
-  interpolateTransform: 1
-  interpolateRigidbody: 0
-  interpolationSpeed: 1
-  positionChangeThreshold: 0.01
-  rotationChangeThreshold: 0.99
-  velocityChangeThreshold: 0.01
-  snapPositionThreshold: 50
-  snapRotationThreshold: 0.5
-  maxAccelerationPositive: {x: 10, y: 10, z: 100}
-  maxAccelerationNegative: {x: 10, y: 10, z: 10}
-  leniency: 1.5
-  logRejectedUpdates: 0
+  _clientAuthoritative: 0
+  _sendRate: 1
+  _interpolateTransform: 1
+  _interpolateRigidbody: 0
+  _interpolationSpeed: 1
+  _positionChangeThreshold: 0.01
+  _rotationChangeThreshold: 0.99
+  _velocityChangeThreshold: 0.01
+  _snapPositionThreshold: 50
+  _snapRotationThreshold: 0.5
+  _maxAccelerationPositive: {x: 10, y: 10, z: 100}
+  _maxAccelerationNegative: {x: 10, y: 10, z: 10}
+  _leniency: 1.5
+  _logRejectedUpdates: 0
+--- !u!114 &5400355263238371102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2675124551879334190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba997d9e0c01f39439a9d757b8d98b8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeepActiveWhenOffline
+  _componentIndexCache: 3
+  _addedNetworkObject: {fileID: 9185686016837872124}
+  _networkObjectCache: {fileID: 9185686016837872124}
+--- !u!114 &8065949857554484253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2675124551879334190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d33c01e5c2dbe04280423b475e07ddc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DisableFrustumCulling
 --- !u!1 &7089161551974816913
 GameObject:
   m_ObjectHideFlags: 0
@@ -704,17 +732,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0d3c99d2cd00754d92da293d4e887a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LensFlareOcclusion
-  spaceLight: {fileID: 1084746199370567776}
-  lightScaledTransform: {fileID: 8042605825554430832}
-  occlusionLayers:
+  _spaceLight: {fileID: 1084746199370567776}
+  _lightScaledTransform: {fileID: 8042605825554430832}
+  _occlusionLayers:
     serializedVersion: 2
     m_Bits: 9
-  numSamples: 32
-  samplesPerFrame: 4
-  bucketIntensity: 0
-  buckets: 4
-  intensitySpeed: 1
-  brightnessRange: {x: 1, y: 0}
-  scaleRange: {x: 2, y: 0}
-  distanceRange: {x: 1000000, y: 2e+11}
-  temperatureScale: 0.0005
+  _numSamples: 32
+  _samplesPerFrame: 4
+  _bucketIntensity: 0
+  _buckets: 4
+  _intensitySpeed: 1
+  _brightnessRange: {x: 3, y: 0}
+  _scaleRange: {x: 2.5, y: 0}
+  _distanceRange: {x: 8.2957e+9, y: 4e+11}
+  _temperatureScale: 0.0005

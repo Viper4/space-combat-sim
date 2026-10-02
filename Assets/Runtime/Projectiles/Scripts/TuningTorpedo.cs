@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using SpaceStuff;
 using System;
 
@@ -8,57 +9,88 @@ using System;
 public class TuningTorpedo : MonoBehaviour
 {
     public ScaledRigidbody scaledRigidbody;
-    private bool active;
-    private bool canThrust;
+    private bool _active;
+    private bool _canThrust;
 
     [Header("Torpedo")]
     public bool killOnDetonate;
-    [SerializeField] private CapsuleCollider _collider;
-    [SerializeField] private ScaledCollider[] scaledColliders;
-    [SerializeField] private ScaledCollider detonateTrigger;
-    [SerializeField] private float engineForce = 10000f;
-    [SerializeField] private float thrusterForce = 100f;
+[FormerlySerializedAs("collider")]
+    [SerializeField]
+    private CapsuleCollider _collider;
+[FormerlySerializedAs("scaledColliders")]
+    [SerializeField]
+    private ScaledCollider[] _scaledColliders;
+[FormerlySerializedAs("detonateTrigger")]
+    [SerializeField]
+    private ScaledCollider _detonateTrigger;
+[FormerlySerializedAs("engineForce")]
+    [SerializeField]
+    private float _engineForce = 10000f;
+[FormerlySerializedAs("thrusterForce")]
+    [SerializeField]
+    private float _thrusterForce = 100f;
 
     public float proportionalGain = 16.0f;
     public float integralGain = 0.0f;
     public float derivativeGain = 4.0f;
 
-    private PIDController xPID;
-    private PIDController yPID;
-    private PIDController zPID;
+    private PIDController _xPID;
+    private PIDController _yPID;
+    private PIDController _zPID;
 
-    [SerializeField] private GameObject rocketTrail;
 
-    [SerializeField, Tooltip("Collisions with a relative speed above this will detonate the torpedo.")] private float collideSpeedThreshold = 100f;
-    [SerializeField] private GameObject explosionPrefab;
+[FormerlySerializedAs("rocketTrail")]
+    [SerializeField]
+    private GameObject _rocketTrail;
+
+[FormerlySerializedAs("collideSpeedThreshold")]
+    [SerializeField]
+    [Tooltip("Collisions with a relative speed above this will detonate the torpedo.")]
+    private float _collideSpeedThreshold = 100f;
+[FormerlySerializedAs("explosionPrefab")]
+    [SerializeField]
+    private GameObject _explosionPrefab;
     
-    [SerializeField] private RadarTarget target;
+    
+[FormerlySerializedAs("target")]
+    [SerializeField]
+    private RadarTarget _target;
     public float navigationConstant = 4f;
-    [SerializeField] private float thrusterTorque;
-    private float engineAcceleration;
+[FormerlySerializedAs("thrusterTorque")]
+    [SerializeField]
+    private float _thrusterTorque;
+    private float _engineAcceleration;
 
     public Action<TuningTorpedo> OnDetonated;
 
-    [SerializeField] private float alignmentWeight = 1f;
-    [SerializeField] private float angularSpeedWeight = 0.1f;
-    [SerializeField] private float timeWeight = 1f;
-    [SerializeField] private float detonateReward = 100f;
+[FormerlySerializedAs("alignmentWeight")]
+    [SerializeField]
+    private float _alignmentWeight = 1f;
+[FormerlySerializedAs("angularSpeedWeight")]
+    [SerializeField]
+    private float _angularSpeedWeight = 0.1f;
+[FormerlySerializedAs("timeWeight")]
+    [SerializeField]
+    private float _timeWeight = 1f;
+[FormerlySerializedAs("detonateReward")]
+    [SerializeField]
+    private float _detonateReward = 100f;
     public float fitness;
-    private float startTime = -1f;
-    private int numDetonations = 0;
+    private float _startTime = -1f;
+    private int _numDetonations = 0;
 
     public Vector3 desiredForward;
 
     private void Awake()
     {
         scaledRigidbody = GetComponent<ScaledRigidbody>();
-        thrusterTorque = _collider.height * thrusterForce;
-        engineAcceleration = (float)(engineForce / scaledRigidbody.mass);
+        _thrusterTorque = _collider.height * _thrusterForce;
+        _engineAcceleration = (float)(_engineForce / scaledRigidbody.mass);
         if (!killOnDetonate)
         {
             StartCoroutine(RemoveCollider(scaledRigidbody.attachedRigidbody.inertiaTensor, scaledRigidbody.attachedRigidbody.inertiaTensorRotation, scaledRigidbody.attachedRigidbody.centerOfMass));
             Destroy(_collider);
-            foreach(ScaledCollider scaledCollider in scaledColliders)
+            foreach(ScaledCollider scaledCollider in _scaledColliders)
             {
                 Destroy(scaledCollider);
             }
@@ -69,9 +101,9 @@ public class TuningTorpedo : MonoBehaviour
             scaledRigidbody.OnScaledTriggerEnter += OnScaledTrigger;
         }
 
-        xPID = new PIDController(proportionalGain, integralGain, derivativeGain);
-        yPID = new PIDController(proportionalGain, integralGain, derivativeGain);
-        zPID = new PIDController(proportionalGain, integralGain, derivativeGain);
+        _xPID = new PIDController(proportionalGain, integralGain, derivativeGain);
+        _yPID = new PIDController(proportionalGain, integralGain, derivativeGain);
+        _zPID = new PIDController(proportionalGain, integralGain, derivativeGain);
     }
     
     private IEnumerator RemoveCollider(Vector3 tensor, Quaternion tensorRot, Vector3 com)
@@ -88,17 +120,22 @@ public class TuningTorpedo : MonoBehaviour
         scaledRigidbody.OnScaledTriggerEnter -= OnScaledTrigger;
     }
 
+    private void LateUpdate()
+    {
+        Debug.DrawRay(transform.position, desiredForward * 10f, Color.green);
+    }
+
     private void FixedUpdate()
     {
-        if (!active || target == null)
+        if (!_active || _target == null)
         {
             SetRocketTrailActive(false);
             return;
         }
 
-        Vector3d targetVelocity = target.scaledRigidbody.velocity;
+        Vector3d targetVelocity = _target.scaledRigidbody.velocity;
         Vector3d torpedoVelocity = scaledRigidbody.velocity;
-        Vector3d realTargetPosition = target.scaledRigidbody.scaledTransform.realPosition;
+        Vector3d realTargetPosition = _target.scaledRigidbody.scaledTransform.realPosition;
         Vector3d realTorpedoPosition = scaledRigidbody.scaledTransform.realPosition;
 
         Vector3d relativePosition = realTargetPosition - realTorpedoPosition;
@@ -112,17 +149,17 @@ public class TuningTorpedo : MonoBehaviour
         Vector3d rotationVector = Vector3d.Cross(relativePosition, relativeVelocity) / sqrDistance;
         Vector3d pnAcceleration = Vector3d.Cross(navigationConstant * relativeVelocity, rotationVector);
 
-        // How perpendicular is the torpedo's velocity to the target direction?
-        // 0 = heading straight at target, 1 = fully sideways (orbiting)
+        // How perpendicular is the torpedo's velocity to the _target direction?
+        // 0 = heading straight at _target, 1 = fully sideways (orbiting)
         Vector3d velocityDir = torpedoVelocity.normalized;
         double perpendicularFactor = 1.0 - Math.Abs(Vector3d.Dot(velocityDir, targetDir));
 
         // Blend a braking force into the acceleration, scaled by how sideways we are
-        Vector3d brakeAcceleration = -velocityDir * engineAcceleration * perpendicularFactor;
-        Vector3d desiredAcceleration = targetDir * engineAcceleration + pnAcceleration + brakeAcceleration;
+        Vector3d brakeAcceleration = -velocityDir * _engineAcceleration * perpendicularFactor;
+        Vector3d desiredAcceleration = targetDir * _engineAcceleration + pnAcceleration + brakeAcceleration;
 
         Vector3d desiredForce = desiredAcceleration * scaledRigidbody.mass;
-        if (canThrust)
+        if (_canThrust)
         {
             Vector3 localDesiredForce = transform.InverseTransformDirection(desiredForce.ToVector3());
         
@@ -133,18 +170,18 @@ public class TuningTorpedo : MonoBehaviour
             float xMagnitude = Mathf.Abs(localDesiredForce.x);
             if (xMagnitude > 0f)
             {
-                scale = Mathf.Min(scale, thrusterForce / xMagnitude);
+                scale = Mathf.Min(scale, _thrusterForce / xMagnitude);
             }
 
             // Y thruster
             float yMagnitude = Mathf.Abs(localDesiredForce.y);
             if (yMagnitude > 0f)
             {
-                scale = Mathf.Min(scale, thrusterForce / yMagnitude);
+                scale = Mathf.Min(scale, _thrusterForce / yMagnitude);
             }
 
             // Z engine/thruster
-            float zLimit = localDesiredForce.z >= 0f ? engineForce : thrusterForce;
+            float zLimit = localDesiredForce.z >= 0f ? _engineForce : _thrusterForce;
 
             float zMagnitude = Mathf.Abs(localDesiredForce.z);
             if (zMagnitude > 0f)
@@ -161,15 +198,15 @@ public class TuningTorpedo : MonoBehaviour
             if (localForce.z >= 0.0f)
             {
                 SetRocketTrailActive(true);
-                float trailScale = localForce.z / engineForce;
-                rocketTrail.transform.localScale = Vector3.one * trailScale;
-                fitness += trailScale * alignmentWeight;
+                float trailScale = localForce.z / _engineForce;
+                _rocketTrail.transform.localScale = Vector3.one * trailScale;
+                fitness += trailScale * _alignmentWeight;
             }
             else
             {
                 SetRocketTrailActive(false);
             }
-            fitness -= (float)scaledRigidbody.angularVelocity.sqrMagnitude * angularSpeedWeight;
+            fitness -= (float)scaledRigidbody.angularVelocity.sqrMagnitude * _angularSpeedWeight;
         }
         else
         {
@@ -180,18 +217,16 @@ public class TuningTorpedo : MonoBehaviour
         if (desiredForce.sqrMagnitude > 0.0001)
         {
             desiredForward = desiredForce.normalized.ToVector3();
-
-            Debug.DrawRay(transform.position, desiredForce.ToVector3(), Color.green);
             
             Vector3 worldRotationError = Vector3.Cross(transform.forward, desiredForward);
 
             Vector3 torque = new Vector3(
-                xPID.GetOutput(worldRotationError.x, scaledRigidbody.angularVelocity.x, Time.fixedDeltaTime),
-                yPID.GetOutput(worldRotationError.y, scaledRigidbody.angularVelocity.y, Time.fixedDeltaTime),
-                zPID.GetOutput(worldRotationError.z, scaledRigidbody.angularVelocity.z, Time.fixedDeltaTime)
+                _xPID.GetOutput(worldRotationError.x, scaledRigidbody.angularVelocity.x, Time.fixedDeltaTime),
+                _yPID.GetOutput(worldRotationError.y, scaledRigidbody.angularVelocity.y, Time.fixedDeltaTime),
+                _zPID.GetOutput(worldRotationError.z, scaledRigidbody.angularVelocity.z, Time.fixedDeltaTime)
             );
 
-            torque = Vector3.ClampMagnitude(torque, thrusterTorque);
+            torque = Vector3.ClampMagnitude(torque, _thrusterTorque);
 
             scaledRigidbody.AddTorque(torque, ForceMode.Force);
 
@@ -203,45 +238,45 @@ public class TuningTorpedo : MonoBehaviour
 
             // // PID controllers now operate on local rotational axes.
             // Vector3 localTorque = new Vector3(
-            //     xPID.GetOutput(localRotationError.x, Time.fixedDeltaTime),
-            //     yPID.GetOutput(localRotationError.y, Time.fixedDeltaTime),
+            //     _xPID.GetOutput(localRotationError.x, Time.fixedDeltaTime),
+            //     _yPID.GetOutput(localRotationError.y, Time.fixedDeltaTime),
             //     0f
             // );
 
             // // Convert the PID output into torque.
-            // localTorque *= thrusterTorque;
+            // localTorque *= _thrusterTorque;
 
             // // Limit the total available torque.
-            // localTorque = Vector3.ClampMagnitude(localTorque, thrusterTorque);
+            // localTorque = Vector3.ClampMagnitude(localTorque, _thrusterTorque);
 
             // // Apply torque in LOCAL SPACE.
             // scaledRigidbody.AddRelativeTorque(localTorque.ToVector3d(), ForceMode.Force);
         }
     }
 
-    private void SetRocketTrailActive(bool active)
+    private void SetRocketTrailActive(bool _active)
     {
-        if(rocketTrail.activeSelf != active)
+        if(_rocketTrail.activeSelf != _active)
         {
-            rocketTrail.SetActive(active);
+            _rocketTrail.SetActive(_active);
         }
     }
 
-    public void Activate(RadarTarget target, float delay)
+    public void Activate(RadarTarget _target, float delay)
     {
         fitness = 0f;
-        startTime = Time.time;
-        numDetonations = 0;
+        _startTime = Time.time;
+        _numDetonations = 0;
 
-        this.target = target;
+        this._target = _target;
         StartCoroutine(ActivateRoutine(delay));
     }
 
     private IEnumerator ActivateRoutine(float delay)
     {
-        active = true;
+        _active = true;
         yield return new WaitForSeconds(delay);
-        canThrust = true;
+        _canThrust = true;
         if (killOnDetonate)
         {
             _collider.enabled = true;
@@ -253,7 +288,7 @@ public class TuningTorpedo : MonoBehaviour
     {
         if (scaledRigidbody.scaledTransform.visible)
         {
-            ScaledTransform explosion = Instantiate(explosionPrefab, transform.position, transform.rotation).GetComponent<ScaledTransform>();
+            ScaledTransform explosion = Instantiate(_explosionPrefab, transform.position, transform.rotation).GetComponent<ScaledTransform>();
             if (explosion.TryGetComponent<ScaledRigidbody>(out var explosionRB))
             {
                 explosionRB.velocity = Vector3d.Lerp(hitVelocity, scaledRigidbody.velocity, scaledRigidbody.mass / (scaledRigidbody.mass + hitMass));
@@ -268,10 +303,10 @@ public class TuningTorpedo : MonoBehaviour
 
     public void Detonate(ScaledRigidbody collidedRB)
     {
-        if (!active)
+        if (!_active)
             return;
-        numDetonations++;
-        fitness += detonateReward * numDetonations - (Time.time - startTime) * timeWeight;
+        _numDetonations++;
+        fitness += _detonateReward * _numDetonations - (Time.time - _startTime) * _timeWeight;
         OnDetonated?.Invoke(this);
         Vector3d hitVelocity = collidedRB == null ? Vector3d.zero : collidedRB.velocity;
         Vector3d explosionPoint = scaledRigidbody.scaledTransform.realPosition;
@@ -281,8 +316,8 @@ public class TuningTorpedo : MonoBehaviour
 
         if (killOnDetonate)
         {
-            active = false;
-            canThrust = false;
+            _active = false;
+            _canThrust = false;
             gameObject.SetActive(false);
         }
     }
@@ -292,9 +327,9 @@ public class TuningTorpedo : MonoBehaviour
         Vector3d velocityA = collisionInfo.colliderA == null ? Vector3d.zero : collisionInfo.colliderA.scaledRigidbody.velocity;
         Vector3d velocityB = collisionInfo.colliderB == null ? Vector3d.zero : collisionInfo.colliderB.scaledRigidbody.velocity;
         Vector3d relativeVelocity = velocityA - velocityB;
-        bool isTarget = target != null && collisionInfo.colliderB.scaledRigidbody == target.scaledRigidbody;
+        bool isTarget = _target != null && collisionInfo.colliderB.scaledRigidbody == _target.scaledRigidbody;
 
-        if (isTarget || relativeVelocity.sqrMagnitude > collideSpeedThreshold * collideSpeedThreshold)
+        if (isTarget || relativeVelocity.sqrMagnitude > _collideSpeedThreshold * _collideSpeedThreshold)
         {
             // Debug.Log(GameLog.ObjectLog(this, $"Scaled collide detonate with {collisionInfo.colliderB.name}."));
             Detonate(collisionInfo.colliderB.scaledRigidbody);
@@ -303,9 +338,9 @@ public class TuningTorpedo : MonoBehaviour
 
     private void OnScaledTrigger(ScaledCollider source, ScaledCollider other)
     {
-        if (target == null || source.id != detonateTrigger.id)
+        if (_target == null || source.id != _detonateTrigger.id)
             return;
-        if (other.scaledRigidbody == target.scaledRigidbody || other.transform == target.transform)
+        if (other.scaledRigidbody == _target.scaledRigidbody || other.transform == _target.transform)
         {
             // Debug.Log(GameLog.ObjectLog(this, $"Scaled trigger detonate with {other.name}."));
             Detonate(other.scaledRigidbody);
@@ -327,7 +362,7 @@ public class TuningTorpedo : MonoBehaviour
             velocityB = otherDoubleRB.velocity;
         }
         Vector3d relativeVelocity = scaledRigidbody.velocity - velocityB;
-        if (relativeVelocity.sqrMagnitude > collideSpeedThreshold * collideSpeedThreshold)
+        if (relativeVelocity.sqrMagnitude > _collideSpeedThreshold * _collideSpeedThreshold)
         {
             // Debug.Log(GameLog.ObjectLog(this, $"Unity collide detonate with {collision.gameObject.name}."));
             Detonate(otherDoubleRB);
@@ -336,12 +371,12 @@ public class TuningTorpedo : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (target == null)
+        if (_target == null)
             return;
         if (scaledRigidbody.scaledTransform.inScaledSpace || other.isTrigger)
             return;
 
-        if (other.transform == target.transform || (other.transform.TryGetComponent<RadarTarget>(out var otherTarget) && otherTarget.GetID() == target.GetID()))
+        if (other.transform == _target.transform || (other.transform.TryGetComponent<RadarTarget>(out var otherTarget) && otherTarget.GetID() == _target.GetID()))
         {
             // Debug.Log(GameLog.ObjectLog(this, $"Unity trigger detonate with {other.name}."));
             Detonate(other.GetComponent<ScaledRigidbody>());
@@ -354,8 +389,8 @@ public class TuningTorpedo : MonoBehaviour
         integralGain = Mathf.Max(0f, integral);
         derivativeGain = Mathf.Max(0f, derivative);
 
-        xPID = new PIDController(proportionalGain, integralGain, derivativeGain);
-        yPID = new PIDController(proportionalGain, integralGain, derivativeGain);
-        zPID = new PIDController(proportionalGain, integralGain, derivativeGain);
+        _xPID = new PIDController(proportionalGain, integralGain, derivativeGain);
+        _yPID = new PIDController(proportionalGain, integralGain, derivativeGain);
+        _zPID = new PIDController(proportionalGain, integralGain, derivativeGain);
     }
 }

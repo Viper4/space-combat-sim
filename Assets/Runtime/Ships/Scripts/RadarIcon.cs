@@ -1,108 +1,117 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using TMPro;
 
 public class RadarIcon : MonoBehaviour
 {
-    [SerializeField] private LineRenderer lineRenderer;
-    [SerializeField] private float newLinePosThreshold;
+[FormerlySerializedAs("lineRenderer")]
+    [SerializeField]
+    private LineRenderer _lineRenderer;
+[FormerlySerializedAs("newLinePosThreshold")]
+    [SerializeField]
+    private float _newLinePosThreshold;
 
     public Transform model;
-    private MeshRenderer modelMeshRenderer;
-    [SerializeField] private TextMeshPro text3D;
+    private MeshRenderer _modelMeshRenderer;
+[FormerlySerializedAs("text3D")]
+    [SerializeField]
+    private TextMeshPro _text3D;
 
-    [SerializeField] private float killTime = 0.5f;
-    private float killTimer;
+[FormerlySerializedAs("killTime")]
+    [SerializeField]
+    private float _killTime = 0.5f;
+    private float _killTimer;
 
-    private Color baseColor;
+    private Color _baseColor;
 
-    private bool permanent = false;
+    private bool _permanent = false;
 
     private void LateUpdate()
     {
-        killTimer -= Time.deltaTime;
-        if (!permanent && killTimer <= 0)
+        _killTimer -= Time.deltaTime;
+        if (!_permanent && _killTimer <= 0)
         {
             Destroy(gameObject);
         }
-        text3D.transform.rotation = Quaternion.LookRotation(text3D.transform.position - Camera.main.transform.position, Camera.main.transform.up);
+        _text3D.transform.rotation = Quaternion.LookRotation(_text3D.transform.position - Camera.main.transform.position, Camera.main.transform.up);
     }
 
-    public void Init(Vector3 position, Quaternion rotation, Color baseColor, Color emission, string text, bool permanent)
+    public void Init(Vector3 position, Quaternion rotation, Color _baseColor, Color emission, string text, bool _permanent)
     {
-        this.permanent = permanent;
-        this.baseColor = baseColor;
-        modelMeshRenderer = model.GetComponent<MeshRenderer>();
-        Material clonedMaterial = Instantiate(modelMeshRenderer.sharedMaterial);
-        clonedMaterial.color = baseColor;
+        this._permanent = _permanent;
+        this._baseColor = _baseColor;
+        _modelMeshRenderer = model.GetComponent<MeshRenderer>();
+        Material clonedMaterial = Instantiate(_modelMeshRenderer.sharedMaterial);
+        clonedMaterial.color = _baseColor;
         clonedMaterial.SetColor("_EmissionColor", emission);
-        modelMeshRenderer.sharedMaterial = clonedMaterial;
-        if (lineRenderer != null)
+        _modelMeshRenderer.sharedMaterial = clonedMaterial;
+        if (_lineRenderer != null)
         {
-            lineRenderer.sharedMaterial = clonedMaterial;
+            _lineRenderer.sharedMaterial = clonedMaterial;
         }
 
-        killTimer = killTime;
-        lineRenderer.positionCount = 2;
+        _killTimer = _killTime;
+        _lineRenderer.positionCount = 2;
         UpdateIcon(position, rotation, text);
     }
 
     public void UpdateIcon(Vector3 position, Quaternion rotation, string text)
     {
-        killTimer = killTime;
+        _killTimer = _killTime;
 
         transform.position = position;
         model.rotation = rotation;
-        if (lineRenderer != null)
+        if (_lineRenderer != null)
         {
-            lineRenderer.SetPosition(0, new Vector3(0, -transform.localPosition.y, 0));
-            lineRenderer.SetPosition(1, Vector3.zero);
+            _lineRenderer.SetPosition(0, new Vector3(0, -transform.localPosition.y, 0));
+            _lineRenderer.SetPosition(1, Vector3.zero);
         }
 
-        if (text3D != null)
+        if (_text3D != null)
         {
-            text3D.text = text;
-            text3D.color = baseColor;
+            _text3D.text = text;
+            _text3D.color = _baseColor;
         }
     }
 
     public void UpdateIcon(Vector3 position, string text)
     {
-        killTimer = killTime;
+        _killTimer = _killTime;
 
         transform.position = position;
-        if (lineRenderer != null)
+        if (_lineRenderer != null)
         {
-            lineRenderer.SetPosition(0, new Vector3(0, -transform.localPosition.y, 0));
-            lineRenderer.SetPosition(1, Vector3.zero);
+            _lineRenderer.SetPosition(0, new Vector3(0, -transform.localPosition.y, 0));
+            _lineRenderer.SetPosition(1, Vector3.zero);
         }
 
-        if (text3D != null)
+        if (_text3D != null)
         {
-            text3D.text = text;
-            text3D.color = baseColor;
+            _text3D.text = text;
+            _text3D.color = _baseColor;
         }
     }
 
     public Color GetColor()
     {
-        return modelMeshRenderer.sharedMaterial.color;
+        return _modelMeshRenderer.sharedMaterial.color;
     }
 
     public Color GetEmission()
     {
-        return modelMeshRenderer.sharedMaterial.GetColor("_EmissionColor");
+        return _modelMeshRenderer.sharedMaterial.GetColor("_EmissionColor");
     }
 
     public void SetColor(Color mainColor, Color emissionColor)
     {
-        modelMeshRenderer.sharedMaterial.color = mainColor;
-        modelMeshRenderer.sharedMaterial.SetColor("_EmissionColor", emissionColor);
-        if (lineRenderer != null)
+        _modelMeshRenderer.sharedMaterial.color = mainColor;
+        _modelMeshRenderer.sharedMaterial.SetColor("_EmissionColor", emissionColor);
+        if (_lineRenderer != null)
         {
-            lineRenderer.sharedMaterial.color = mainColor;
-            lineRenderer.sharedMaterial.SetColor("_EmissionColor", emissionColor);
+            _lineRenderer.sharedMaterial.color = mainColor;
+            _lineRenderer.sharedMaterial.SetColor("_EmissionColor", emissionColor);
         }
     }
 }

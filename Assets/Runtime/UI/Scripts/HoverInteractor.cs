@@ -1,12 +1,17 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.InputSystem;
 
 public class HoverInteractor : MonoBehaviour
 {
-    [SerializeField] private LayerMask hoverLayerMask;
-    [SerializeField] private float maxDistance = 10f;
+[FormerlySerializedAs("hoverLayerMask")]
+    [SerializeField]
+    private LayerMask _hoverLayerMask;
+[FormerlySerializedAs("maxDistance")]
+    [SerializeField]
+    private float _maxDistance = 10f;
 
-    private HoverInteractable currentHovered;
+    private HoverInteractable _currentHovered;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -21,26 +26,26 @@ public class HoverInteractor : MonoBehaviour
         {
             Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
 
-            if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, hoverLayerMask, QueryTriggerInteraction.Ignore) 
+            if (Physics.Raycast(ray, out RaycastHit hit, _maxDistance, _hoverLayerMask, QueryTriggerInteraction.Ignore) 
                 && hit.collider.CompareTag("PointerInteractable") 
                 && hit.collider.TryGetComponent(out HoverInteractable interactable))
             {
-                if (currentHovered != interactable)
+                if (_currentHovered != interactable)
                 {
                     interactable.OnHoverEnter();
-                    if (currentHovered != null)
+                    if (_currentHovered != null)
                     {
-                        currentHovered.OnHoverExit();
+                        _currentHovered.OnHoverExit();
                     }
                 }
-                currentHovered = interactable;
+                _currentHovered = interactable;
             }
             else
             {
-                if (currentHovered != null)
+                if (_currentHovered != null)
                 {
-                    currentHovered.OnHoverExit();
-                    currentHovered = null;
+                    _currentHovered.OnHoverExit();
+                    _currentHovered = null;
                 }
             }
         }

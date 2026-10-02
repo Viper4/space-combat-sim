@@ -1,34 +1,64 @@
 using SpaceStuff;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.Rendering;
 
 [RequireComponent(typeof(LensFlareComponentSRP))]
 public class DynamicLensFlare : MonoBehaviour
 {
-    private LensFlareComponentSRP lensFlare;
+    private LensFlareComponentSRP _lensFlare;
 
-    [SerializeField] private SpaceLight spaceLight;
-    [SerializeField] private ScaledTransform lightScaledTransform;
-    [SerializeField] private LayerMask occlusionLayers;
-    [SerializeField, Tooltip("Total number of linecasts to average over.")] private int numSamples = 4;
-    [SerializeField, Tooltip("Linecasts per frame.")] private int samplesPerFrame = 1;
-    [SerializeField] private bool bucketIntensity = false;
-    [SerializeField, ConditionalHide("bucketIntensity"), Tooltip("Splits intensity into this many buckets to smooth out noise.")] private int buckets = 4;
-    [SerializeField] private float intensitySpeed = 1f;
-    [SerializeField] private Vector2 brightnessRange;
-    [SerializeField] private Vector2 scaleRange;
-    [SerializeField] private Vector2 distanceRange;
-    [SerializeField] private float temperatureScale;
 
-    private int[] samples;
-    private int sampleIndex = 0;
-    private int bucketSize;
+[FormerlySerializedAs("spaceLight")]
+    [SerializeField]
+    private SpaceLight _spaceLight;
+[FormerlySerializedAs("lightScaledTransform")]
+    [SerializeField]
+    private ScaledTransform _lightScaledTransform;
+[FormerlySerializedAs("occlusionLayers")]
+    [SerializeField]
+    private LayerMask _occlusionLayers;
+[FormerlySerializedAs("numSamples")]
+    [SerializeField]
+    [Tooltip("Total number of linecasts to average over.")]
+    private int _numSamples = 4;
+[FormerlySerializedAs("samplesPerFrame")]
+    [SerializeField]
+    [Tooltip("Linecasts per frame.")]
+    private int _samplesPerFrame = 1;
+[FormerlySerializedAs("bucketIntensity")]
+    [SerializeField]
+    private bool _bucketIntensity = false;
+[FormerlySerializedAs("buckets")]
+    [SerializeField]
+    [ConditionalHide("_bucketIntensity")]
+    [Tooltip("Splits intensity into this many _buckets to smooth out noise.")]
+    private int _buckets = 4;
+[FormerlySerializedAs("intensitySpeed")]
+    [SerializeField]
+    private float _intensitySpeed = 1f;
+[FormerlySerializedAs("brightnessRange")]
+    [SerializeField]
+    private Vector2 _brightnessRange;
+[FormerlySerializedAs("scaleRange")]
+    [SerializeField]
+    private Vector2 _scaleRange;
+[FormerlySerializedAs("distanceRange")]
+    [SerializeField]
+    private Vector2 _distanceRange;
+[FormerlySerializedAs("temperatureScale")]
+    [SerializeField]
+    private float _temperatureScale;
+
+    private int[] _samples;
+    private int _sampleIndex = 0;
+    private int _bucketSize;
 
     private void Start()
     {
-        lensFlare = GetComponent<LensFlareComponentSRP>();
-        samples = new int[numSamples];
-        bucketSize = numSamples / buckets;
+        _lensFlare = GetComponent<LensFlareComponentSRP>();
+        _samples = new int[_numSamples];
+        _bucketSize = _numSamples / _buckets;
     }
 
     private void FixedUpdate()
@@ -37,88 +67,88 @@ public class DynamicLensFlare : MonoBehaviour
             return;
             
         Vector3d realCamPosition = FloatingWorldOrigin.Instance.GetRealCameraPosition();
-        double sqrDistance = (lightScaledTransform.realPosition - realCamPosition).sqrMagnitude;
-        if (!lightScaledTransform.visible || sqrDistance > distanceRange.y * distanceRange.y || sqrDistance < distanceRange.x * distanceRange.x)
+        double sqrDistance = (_lightScaledTransform.realPosition - realCamPosition).sqrMagnitude;
+        if (!_lightScaledTransform.visible || sqrDistance > _distanceRange.y * _distanceRange.y || sqrDistance < _distanceRange.x * _distanceRange.x)
         {
             // Too close or too far so disable lens flare
-            lensFlare.enabled = false;
-            lensFlare.intensity = 0f;
+            _lensFlare.enabled = false;
+            _lensFlare.intensity = 0f;
             return;
         }
 
-        for (int i = 0; i < samplesPerFrame; i++)
+        for (int i = 0; i < _samplesPerFrame; i++)
         {
-            Vector3 randomEdge = lightScaledTransform.transform.position + lightScaledTransform.transform.localScale.x * 0.5f * Random.onUnitSphere;
+            Vector3 randomEdge = _lightScaledTransform.transform.position + _lightScaledTransform.transform.localScale.x * 0.5f * Random.onUnitSphere;
             Vector3 direction = randomEdge - Camera.main.transform.position;
             Ray ray = new Ray(Camera.main.transform.position, direction);
-            if (Physics.Raycast(ray, out RaycastHit hit, lightScaledTransform.scaledSpaceThreshold * 2f, occlusionLayers, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(ray, out RaycastHit hit, _lightScaledTransform.scaledSpaceThreshold * 2f, _occlusionLayers, QueryTriggerInteraction.Ignore))
             {
-                if (hit.collider.gameObject.layer == lightScaledTransform.scaledSpaceLayer)
+                if (hit.collider.gameObject.layer == _lightScaledTransform.scaledSpaceLayer)
                 {
                     double otherSqrDistance = (hit.transform.GetComponent<ScaledTransform>().realPosition - realCamPosition).sqrMagnitude;
                     if (otherSqrDistance < sqrDistance) // Object should be in front of this light relative to camera
                     {
-                        samples[sampleIndex] = 1;
+                        _samples[_sampleIndex] = 1;
                         Debug.DrawLine(ray.origin, hit.point, Color.red, Time.fixedDeltaTime);
 
                     }
                     else
                     {
-                        samples[sampleIndex] = 0;
+                        _samples[_sampleIndex] = 0;
                         Debug.DrawLine(ray.origin, hit.point, Color.green, Time.fixedDeltaTime);
                     }
                 }
                 else
                 {
-                    samples[sampleIndex] = 1;
+                    _samples[_sampleIndex] = 1;
                     Debug.DrawLine(ray.origin, hit.point, Color.red, Time.fixedDeltaTime);
                 }
             }
             else
             {
-                samples[sampleIndex] = 0;
+                _samples[_sampleIndex] = 0;
                 Debug.DrawRay(ray.origin, ray.direction * 9999f, Color.green, Time.fixedDeltaTime);
             }
-            sampleIndex = (sampleIndex + 1) % numSamples;
+            _sampleIndex = (_sampleIndex + 1) % _numSamples;
         }
 
         int numOccluded = 0;
-        for (int i = 0; i < numSamples; i++)
+        for (int i = 0; i < _numSamples; i++)
         {
-            numOccluded += samples[i];
+            numOccluded += _samples[i];
         }
 
-        if (numOccluded >= numSamples)
+        if (numOccluded >= _numSamples)
         {
-            lensFlare.enabled = false;
-            lensFlare.intensity = 0f;
+            _lensFlare.enabled = false;
+            _lensFlare.intensity = 0f;
         }
         else
         {
             float fraction;
-            if (bucketIntensity)
+            if (_bucketIntensity)
             {
                 int bucket = 0;
-                for (int i = 1; i < buckets; i++)
+                for (int i = 1; i < _buckets; i++)
                 {
-                    if (numOccluded < (i + 1) * bucketSize)
+                    if (numOccluded < (i + 1) * _bucketSize)
                     {
                         bucket = i;
                         break;
                     }
                 }
-                fraction = 1f - ((float)bucket / (buckets - 1));
+                fraction = 1f - ((float)bucket / (_buckets - 1));
             }
             else
             {
-                fraction = 1f - (float)numOccluded / numSamples;
+                fraction = 1f - (float)numOccluded / _numSamples;
             }
 
-            lensFlare.enabled = true;
-            float t = (float)((sqrDistance - distanceRange.x * distanceRange.x) / (distanceRange.y * distanceRange.y - distanceRange.x * distanceRange.x));
-            float targetIntensity = Mathf.Lerp(brightnessRange.x, brightnessRange.y, t) * spaceLight.temperature * temperatureScale * fraction;
-            lensFlare.intensity = Mathf.Lerp(lensFlare.intensity, targetIntensity, Time.fixedDeltaTime * intensitySpeed);
-            lensFlare.scale = Mathf.Lerp(scaleRange.x, scaleRange.y, t);
+            _lensFlare.enabled = true;
+            float t = (float)((sqrDistance - _distanceRange.x * _distanceRange.x) / (_distanceRange.y * _distanceRange.y - _distanceRange.x * _distanceRange.x));
+            float targetIntensity = Mathf.Lerp(_brightnessRange.x, _brightnessRange.y, t) * _spaceLight.temperature * _temperatureScale * fraction;
+            _lensFlare.intensity = Mathf.Lerp(_lensFlare.intensity, targetIntensity, Time.fixedDeltaTime * _intensitySpeed);
+            _lensFlare.scale = Mathf.Lerp(_scaleRange.x, _scaleRange.y, t);
         }
     }
 }

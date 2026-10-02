@@ -1,56 +1,65 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(AudioSource))]
 public class AudioManipulation : MonoBehaviour
 {
-    [SerializeField] private bool setPitchOnAwake = true;
-    [SerializeField] private bool setVolumeOnAwake = true;
-    [SerializeField] private float[] pitchRange = new float[] { 1, 1 };
-    [SerializeField] private float[] volumeRange = new float[] { 1, 1 };
-    private AudioSource audioSource;
+[FormerlySerializedAs("setPitchOnAwake")]
+    [SerializeField]
+    private bool _setPitchOnAwake = true;
+[FormerlySerializedAs("setVolumeOnAwake")]
+    [SerializeField]
+    private bool _setVolumeOnAwake = true;
+[FormerlySerializedAs("pitchRange")]
+    [SerializeField]
+    private float[] _pitchRange = new float[] { 1, 1 };
+[FormerlySerializedAs("volumeRange")]
+    [SerializeField]
+    private float[] _volumeRange = new float[] { 1, 1 };
+    private AudioSource _audioSource;
 
     private void Awake()
     {
-        audioSource = GetComponent<AudioSource>();
-        if (setPitchOnAwake)
-            audioSource.pitch = Random.Range(pitchRange[0], pitchRange[1]);
-        if (setVolumeOnAwake)
-            audioSource.volume = Random.Range(volumeRange[0], volumeRange[1]);
+        _audioSource = GetComponent<AudioSource>();
+        if (_setPitchOnAwake)
+            _audioSource.pitch = Random.Range(_pitchRange[0], _pitchRange[1]);
+        if (_setVolumeOnAwake)
+            _audioSource.volume = Random.Range(_volumeRange[0], _volumeRange[1]);
     }
 
     public void ChangePitch()
     {
-        audioSource.pitch = Random.Range(pitchRange[0], pitchRange[1]);
+        _audioSource.pitch = Random.Range(_pitchRange[0], _pitchRange[1]);
     }
 
     public void ChangeVolume()
     {
-        audioSource.volume = Random.Range(volumeRange[0], volumeRange[1]);
+        _audioSource.volume = Random.Range(_volumeRange[0], _volumeRange[1]);
     }
 
     public void ResetPlay(bool change)
     {
-        if (audioSource.isPlaying)
-            audioSource.Stop();
+        if (_audioSource.isPlaying)
+            _audioSource.Stop();
         if (change)
         {
             ChangePitch();
             ChangeVolume();
         }
-        audioSource.Play();
+        _audioSource.Play();
     }
 
     public void TryPlay(bool change)
     {
-        if (audioSource.isPlaying)
+        if (_audioSource.isPlaying)
             return;
         if (change)
         {
             ChangePitch();
             ChangeVolume();
         }
-        audioSource.Play();
+        _audioSource.Play();
     }
 }

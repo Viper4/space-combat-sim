@@ -4,6 +4,7 @@ using FishNet.Object;
 using FishNet.Transporting;
 using SpaceStuff;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(ScaledTransform))]
 public class NetworkScaledObject : NetworkBehaviour
@@ -48,68 +49,81 @@ public class NetworkScaledObject : NetworkBehaviour
         }
     }
 
-    [SerializeField]
-    private bool keepActiveWhenOffline;
-
     [Tooltip("If true, the Owner simulates locally and reports state to the server for validation. If false, the server is the sole simulator and just broadcasts its state.")]
+[FormerlySerializedAs("clientAuthoritative")]
     [SerializeField]
-    private bool clientAuthoritative = false;
+    private bool _clientAuthoritative = false;
 
     [Tooltip("How many times per second to send state updates.")]
+[FormerlySerializedAs("sendRate")]
     [SerializeField]
-    private float sendRate = 20f;
+    private float _sendRate = 20f;
 
+[FormerlySerializedAs("interpolateTransform")]
     [SerializeField]
-    private bool interpolateTransform;
+    private bool _interpolateTransform;
 
+[FormerlySerializedAs("interpolateRigidbody")]
     [SerializeField]
-    private bool interpolateRigidbody;
+    private bool _interpolateRigidbody;
 
+[FormerlySerializedAs("interpolationSpeed")]
     [SerializeField]
-    private float interpolationSpeed = 1f;
+    private float _interpolationSpeed = 1f;
 
     [Header("Bandwidth reduction")]
     [Tooltip("Skip sending a tick's update if position hasn't changed by at least this much (real-space units) since the last send.")]
+[FormerlySerializedAs("positionChangeThreshold")]
     [SerializeField]
-    private float positionChangeThreshold = 0.01f;
+    private float _positionChangeThreshold = 0.01f;
 
     [Tooltip("Skip sending a tick's update if the dot product between rotation and last send's rotation is less than this.")]
-    [SerializeField, Range(0f, 1f)]
-    private float rotationChangeThreshold = 0.99f; // Quaternion.dot of 1 = 0 degrees, 0 = 180 degrees, -1 = 360 degrees
+[FormerlySerializedAs("rotationChangeThreshold")]
+    [SerializeField]
+    [Range(0f, 1f)]
+    private float _rotationChangeThreshold = 0.99f; // Quaternion.dot of 1 = 0 degrees, 0 = 180 degrees, -1 = 360 degrees
 
     [Tooltip("Skip sending a tick's update if velocity/angular velocity haven't changed by at least this much since the last send.")]
+[FormerlySerializedAs("velocityChangeThreshold")]
     [SerializeField]
-    private float velocityChangeThreshold = 0.01f;
+    private float _velocityChangeThreshold = 0.01f;
 
     [Header("Snap correction")]
     [Tooltip("If the receiver's current real-space position is farther than this from a newly received target, teleport straight to it instead of interpolating. Set to 0 or less to always interpolate (no snapping).")]
+[FormerlySerializedAs("snapPositionThreshold")]
     [SerializeField]
-    private double snapPositionThreshold = 50.0;
+    private double _snapPositionThreshold = 50.0;
  
     [Tooltip("If the dot product between the receiver's current rotation and a newly received target is less than this, snap straight to it instead of interpolating.")]
-    [SerializeField, Range(0f, 1f)]
-    private float snapRotationThreshold = 0.5f;
+[FormerlySerializedAs("snapRotationThreshold")]
+    [SerializeField]
+    [Range(0f, 1f)]
+    private float _snapRotationThreshold = 0.5f;
 
-    [ConditionalHide("clientAuthoritative")]
+    [ConditionalHide("_clientAuthoritative")]
     [Header("Client-authoritative validation")]
     [Tooltip("Max acceleration (units/sec^2) allowed on each LOCAL axis in the positive direction.")]
+[FormerlySerializedAs("maxAccelerationPositive")]
     [SerializeField]
-    private Vector3 maxAccelerationPositive = new(10.0f, 10.0f, 100.0f);
+    private Vector3 _maxAccelerationPositive = new(10.0f, 10.0f, 100.0f);
 
-    [ConditionalHide("clientAuthoritative")]
+    [ConditionalHide("_clientAuthoritative")]
     [Tooltip("Max acceleration (units/sec^2) allowed on each LOCAL axis in the negative direction.")]
+[FormerlySerializedAs("maxAccelerationNegative")]
     [SerializeField]
-    private Vector3 maxAccelerationNegative = new(10.0f, 10.0f, 10.0f);
+    private Vector3 _maxAccelerationNegative = new(10.0f, 10.0f, 10.0f);
 
-    [ConditionalHide("clientAuthoritative")]
-    [Tooltip("Extra multiplier on max possible acceleration/distance, to give leniency for lag/jitter.")]
+    [ConditionalHide("_clientAuthoritative")]
+    [Tooltip("Extra multiplier on max possible acceleration/distance, to give _leniency for lag/jitter.")]
+[FormerlySerializedAs("leniency")]
     [SerializeField]
-    private float leniency = 1.5f;
+    private float _leniency = 1.5f;
 
-    [ConditionalHide("clientAuthoritative")]
+    [ConditionalHide("_clientAuthoritative")]
     [Tooltip("Log details when a client-authoritative report is rejected. Leave off in normal play - this runs at send rate and allocates strings.")]
+[FormerlySerializedAs("logRejectedUpdates")]
     [SerializeField]
-    private bool logRejectedUpdates = false;
+    private bool _logRejectedUpdates = false;
 
     /// <summary>
     /// Lets the object's controller (e.g. Ship swapping cruise/combat mode) change how much
@@ -118,40 +132,35 @@ public class NetworkScaledObject : NetworkBehaviour
     /// </summary>
     public void SetMaxAcceleration(Vector3 positive, Vector3 negative)
     {
-        maxAccelerationPositive = positive;
-        maxAccelerationNegative = negative;
+        _maxAccelerationPositive = positive;
+        _maxAccelerationNegative = negative;
     }
 
-    private ScaledTransform scaledTransform;
-    private ScaledRigidbody scaledRigidbody; // optional - null if this object has no physics
-    private uint ticksPerSend = 1;
+    private ScaledTransform _scaledTransform;
+    private ScaledRigidbody _scaledRigidbody; // optional - null if this object has no physics
+    private uint _ticksPerSend = 1;
 
     /// <summary>The client/server's last accepted/simulated state. This is what corrections are sent from.</summary>
-    private StateSnapshot targetState;
-    private bool receivedInitState;
+    private StateSnapshot _targetState;
+    private bool _receivedInitState;
 
     /// <summary>Last state actually sent over the network (used for the dirty check, distinct
-    /// from targetState which also tracks locally-simulated state on the sender).</summary>
-    private StateSnapshot lastSentState;
-    private bool hasSentState;
+    /// from _targetState which also tracks locally-simulated state on the sender).</summary>
+    private StateSnapshot _lastSentState;
+    private bool _hasSentState;
 
-    private bool IsSender => (clientAuthoritative && IsOwner) || (!clientAuthoritative && IsServerInitialized);
+    private bool _isSender => (_clientAuthoritative && IsOwner) || (!_clientAuthoritative && IsServerInitialized);
 
     private void Awake()
     {
-        scaledTransform = GetComponent<ScaledTransform>();
-        scaledRigidbody = GetComponent<ScaledRigidbody>(); // may be null, that's fine
-        if (InstanceFinder.IsOffline && keepActiveWhenOffline && NetworkObject.GetIsNetworked())
-        {
-            Debug.Log(GameLog.ObjectLog(this, $"Setting IsNetworked to false to keep GameObject active for Offline mode."));
-            NetworkObject.SetIsNetworked(false);
-        }
+        _scaledTransform = GetComponent<ScaledTransform>();
+        _scaledRigidbody = GetComponent<ScaledRigidbody>(); // may be null, that's fine
     }
 
     public override void OnStartNetwork()
     {
         base.OnStartNetwork();
-        ticksPerSend = (uint)Mathf.Max(1, Mathf.RoundToInt(TimeManager.TickRate / sendRate));
+        _ticksPerSend = (uint)Mathf.Max(1, Mathf.RoundToInt(TimeManager.TickRate / _sendRate));
         TimeManager.OnTick += OnTick;
     }
 
@@ -163,7 +172,7 @@ public class NetworkScaledObject : NetworkBehaviour
 
     public override void OnStartServer()
     {
-        targetState = StateSnapshot.Capture(scaledTransform, scaledRigidbody, TimeManager.LocalTick);
+        _targetState = StateSnapshot.Capture(_scaledTransform, _scaledRigidbody, TimeManager.LocalTick);
     }
 
     public override void OnSpawnServer(NetworkConnection connection)
@@ -172,45 +181,46 @@ public class NetworkScaledObject : NetworkBehaviour
         if (connection.IsHost)
             return;
         // Late joiner: give them the current state immediately instead of waiting for the next tick.
-        TargetForceState(connection, targetState);
+        TargetForceState(connection, _targetState);
     }
 
     private void FixedUpdate()
     {
-        if (IsOffline || IsSender)
+        if (IsOffline || _isSender)
             return;
-        float t = Time.fixedDeltaTime * interpolationSpeed;
-        if (interpolateTransform)
+        float t = Time.fixedDeltaTime * _interpolationSpeed;
+        if (_interpolateTransform)
         {
-            scaledTransform.realPosition = Vector3d.Lerp(scaledTransform.realPosition, targetState.RealPosition, t);
-            scaledTransform.transform.localRotation = Quaternion.Slerp(scaledTransform.transform.localRotation, targetState.Rotation, t);
-            scaledTransform.realScale = Vector3d.Lerp(scaledTransform.realScale, targetState.RealScale, t);
+            Vector3d.MoveTowards(_scaledTransform.realPosition, _targetState.RealPosition, t);
+            _scaledTransform.realPosition = Vector3d.MoveTowards(_scaledTransform.realPosition, _targetState.RealPosition, t);
+            _scaledTransform.transform.localRotation = Quaternion.RotateTowards(_scaledTransform.transform.localRotation, _targetState.Rotation, t);
+            _scaledTransform.realScale = Vector3d.MoveTowards(_scaledTransform.realScale, _targetState.RealScale, t);
         }
 
-        if (interpolateRigidbody && scaledRigidbody != null)
+        if (_interpolateRigidbody && _scaledRigidbody != null)
         {
-            scaledRigidbody.velocity = Vector3d.Lerp(scaledRigidbody.velocity, targetState.Velocity.ToVector3d(), t);
-            scaledRigidbody.angularVelocity = Vector3.Lerp(scaledRigidbody.angularVelocity, targetState.AngularVelocity, t);
+            _scaledRigidbody.velocity = Vector3d.MoveTowards(_scaledRigidbody.velocity, _targetState.Velocity.ToVector3d(), t);
+            _scaledRigidbody.angularVelocity = Vector3.MoveTowards(_scaledRigidbody.angularVelocity, _targetState.AngularVelocity, t);
         }
     }
 
     private void OnTick()
     {
-        if (!IsSender)
+        if (!_isSender)
             return;
-        if (TimeManager.LocalTick % ticksPerSend != 0)
+        if (TimeManager.LocalTick % _ticksPerSend != 0)
             return;
 
-        var snapshot = StateSnapshot.Capture(scaledTransform, scaledRigidbody, TimeManager.LocalTick);
-        targetState = snapshot;
+        var snapshot = StateSnapshot.Capture(_scaledTransform, _scaledRigidbody, TimeManager.LocalTick);
+        _targetState = snapshot;
 
         if (!ShouldSend(snapshot))
             return;
 
-        lastSentState = snapshot;
-        hasSentState = true;
+        _lastSentState = snapshot;
+        _hasSentState = true;
 
-        if (clientAuthoritative)
+        if (_clientAuthoritative)
         {
             // Owner simulates locally and reports up. Server never sends here on its own
             // initiative - it only responds when it receives a report (see ServerReceiveState).
@@ -233,16 +243,16 @@ public class NetworkScaledObject : NetworkBehaviour
     /// meaningfully changed since the last send.</summary>
     private bool ShouldSend(StateSnapshot current)
     {
-        if (!hasSentState)
+        if (!_hasSentState)
             return true;
 
-        if ((current.RealPosition - lastSentState.RealPosition).ToVector3().sqrMagnitude > positionChangeThreshold * positionChangeThreshold)
+        if ((current.RealPosition - _lastSentState.RealPosition).ToVector3().sqrMagnitude > _positionChangeThreshold * _positionChangeThreshold)
             return true;
-        if (Mathf.Abs(Quaternion.Dot(current.Rotation, lastSentState.Rotation)) < rotationChangeThreshold)
+        if (Mathf.Abs(Quaternion.Dot(current.Rotation, _lastSentState.Rotation)) < _rotationChangeThreshold)
             return true;
-        if ((current.Velocity - lastSentState.Velocity).sqrMagnitude > velocityChangeThreshold * velocityChangeThreshold)
+        if ((current.Velocity - _lastSentState.Velocity).sqrMagnitude > _velocityChangeThreshold * _velocityChangeThreshold)
             return true;
-        if ((current.AngularVelocity - lastSentState.AngularVelocity).sqrMagnitude > velocityChangeThreshold * velocityChangeThreshold)
+        if ((current.AngularVelocity - _lastSentState.AngularVelocity).sqrMagnitude > _velocityChangeThreshold * _velocityChangeThreshold)
             return true;
 
         return false;
@@ -253,34 +263,34 @@ public class NetworkScaledObject : NetworkBehaviour
     [ServerRpc]
     private void ServerReceiveState(StateSnapshot reported, Channel channel = Channel.Unreliable)
     {
-        if (reported.Tick <= targetState.Tick)
+        if (reported.Tick <= _targetState.Tick)
             return; // stale, duplicate, or out-of-order report arriving late - discard it
 
-        float dt = (reported.Tick - targetState.Tick) * (float)TimeManager.TickDelta;
+        float dt = (reported.Tick - _targetState.Tick) * (float)TimeManager.TickDelta;
 
-        if (!receivedInitState || IsPlausible(targetState, reported, dt))
+        if (!_receivedInitState || IsPlausible(_targetState, reported, dt))
         {
-            receivedInitState = true;
+            _receivedInitState = true;
             // Accept: adopt the owner's reported state as the server's own, then tell everyone else.
-            targetState = reported;
-            if (!interpolateTransform)
-                reported.ApplyTo(scaledTransform);
-            if (!interpolateRigidbody && scaledRigidbody != null)
-                reported.ApplyTo(scaledRigidbody);
-            ObserversReceiveState(targetState, Channel.Unreliable);
+            _targetState = reported;
+            if (!_interpolateTransform)
+                reported.ApplyTo(_scaledTransform);
+            if (!_interpolateRigidbody && _scaledRigidbody != null)
+                reported.ApplyTo(_scaledRigidbody);
+            ObserversReceiveState(_targetState, Channel.Unreliable);
         }
         else
         {
             // Reject: ignore the report entirely, correct the owner back to server truth, and
             // make sure everyone else also has the correct (server) state.
-            TargetForceState(Owner, targetState);
-            ObserversReceiveState(targetState);
+            TargetForceState(Owner, _targetState);
+            ObserversReceiveState(_targetState);
         }
     }
 
     private bool IsPlausible(StateSnapshot previous, StateSnapshot reported, float timeSinceLastUpdate)
     {
-        if (reported.Velocity.sqrMagnitude > ScaledSpacePhysics.speedOfLight * ScaledSpacePhysics.speedOfLight)
+        if (reported.Velocity.sqrMagnitude > ScaledSpacePhysics.SpeedOfLight * ScaledSpacePhysics.SpeedOfLight)
             return false;
         if (!IsAccelerationPlausible(previous, reported, timeSinceLastUpdate))
             return false;
@@ -293,14 +303,14 @@ public class NetworkScaledObject : NetworkBehaviour
     private bool IsAccelerationPlausible(StateSnapshot previous, StateSnapshot reported, float timeSinceLastUpdate)
     {
         Vector3 worldVelocityDelta = reported.Velocity - previous.Velocity;
-        worldVelocityDelta -= scaledRigidbody.GetGravity().ToVector3() * timeSinceLastUpdate; // Remove velocity change due to gravity to only consider the acceleration the owner tried applying
+        worldVelocityDelta -= _scaledRigidbody.GetGravity().ToVector3() * timeSinceLastUpdate; // Remove velocity change due to gravity to only consider the acceleration the owner tried applying
         Vector3 localVelocityDelta = WorldToLocal(worldVelocityDelta, previous.Rotation);
 
-        bool plausible = IsWithinAxisLimit(localVelocityDelta.x, maxAccelerationPositive.x, maxAccelerationNegative.x, timeSinceLastUpdate)
-            && IsWithinAxisLimit(localVelocityDelta.y, maxAccelerationPositive.y, maxAccelerationNegative.y, timeSinceLastUpdate)
-            && IsWithinAxisLimit(localVelocityDelta.z, maxAccelerationPositive.z, maxAccelerationNegative.z, timeSinceLastUpdate);
-        if (!plausible && logRejectedUpdates)
-            Debug.Log(GameLog.ObjectLog(this, $"Velocity delta not plausible: {worldVelocityDelta} | maxs: {maxAccelerationPositive} {maxAccelerationNegative}"));
+        bool plausible = IsWithinAxisLimit(localVelocityDelta.x, _maxAccelerationPositive.x, _maxAccelerationNegative.x, timeSinceLastUpdate)
+            && IsWithinAxisLimit(localVelocityDelta.y, _maxAccelerationPositive.y, _maxAccelerationNegative.y, timeSinceLastUpdate)
+            && IsWithinAxisLimit(localVelocityDelta.z, _maxAccelerationPositive.z, _maxAccelerationNegative.z, timeSinceLastUpdate);
+        if (!plausible && _logRejectedUpdates)
+            Debug.Log(GameLog.ObjectLog(this, $"Velocity delta not plausible: {worldVelocityDelta} | maxs: {_maxAccelerationPositive} {_maxAccelerationNegative}"));
 
         return plausible;
     }
@@ -308,26 +318,26 @@ public class NetworkScaledObject : NetworkBehaviour
     private bool IsWithinAxisLimit(float velocityDelta, double maxPositiveAccel, double maxNegativeAccel, float timeSinceLastUpdate)
     {
         if (velocityDelta >= 0)
-            return velocityDelta <= maxPositiveAccel * timeSinceLastUpdate * leniency;
+            return velocityDelta <= maxPositiveAccel * timeSinceLastUpdate * _leniency;
         else
-            return -velocityDelta <= maxNegativeAccel * timeSinceLastUpdate * leniency;
+            return -velocityDelta <= maxNegativeAccel * timeSinceLastUpdate * _leniency;
     }
 
     private bool IsPositionDeltaPlausible(StateSnapshot previous, StateSnapshot reported, float timeSinceLastUpdate)
     {
         Vector3 localVelocity = WorldToLocal(previous.Velocity, previous.Rotation);
 
-        float maxDeltaX = GetMaxPositionDelta(localVelocity.x, maxAccelerationPositive.x, maxAccelerationNegative.x, timeSinceLastUpdate);
-        float maxDeltaY = GetMaxPositionDelta(localVelocity.y, maxAccelerationPositive.y, maxAccelerationNegative.y, timeSinceLastUpdate);
-        float maxDeltaZ = GetMaxPositionDelta(localVelocity.z, maxAccelerationPositive.z, maxAccelerationNegative.z, timeSinceLastUpdate);
+        float maxDeltaX = GetMaxPositionDelta(localVelocity.x, _maxAccelerationPositive.x, _maxAccelerationNegative.x, timeSinceLastUpdate);
+        float maxDeltaY = GetMaxPositionDelta(localVelocity.y, _maxAccelerationPositive.y, _maxAccelerationNegative.y, timeSinceLastUpdate);
+        float maxDeltaZ = GetMaxPositionDelta(localVelocity.z, _maxAccelerationPositive.z, _maxAccelerationNegative.z, timeSinceLastUpdate);
 
-        Vector3d gravityDelta = 0.5f * timeSinceLastUpdate * timeSinceLastUpdate * scaledRigidbody.GetGravity();
+        Vector3d gravityDelta = 0.5f * timeSinceLastUpdate * timeSinceLastUpdate * _scaledRigidbody.GetGravity();
         Vector3d localPositionDelta = WorldToLocal(reported.RealPosition - previous.RealPosition - gravityDelta, previous.Rotation);
         // Allow position deltas where the object accelerated with max acceleration in any direction between the previous state and reported state
         bool plausible = System.Math.Abs(localPositionDelta.x) <= maxDeltaX
             && System.Math.Abs(localPositionDelta.y) <= maxDeltaY
             && System.Math.Abs(localPositionDelta.z) <= maxDeltaZ;
-        if (!plausible && logRejectedUpdates)
+        if (!plausible && _logRejectedUpdates)
             Debug.Log(GameLog.ObjectLog(this, $"Position delta not plausible: {localPositionDelta} | maxs: {maxDeltaX} {maxDeltaY} {maxDeltaZ}"));
 
         return plausible;
@@ -338,7 +348,7 @@ public class NetworkScaledObject : NetworkBehaviour
         float positiveDelta = localVelocity * time + 0.5f * maxPositiveAcceleration * time * time;
         float negativeDelta = localVelocity * time - 0.5f * maxNegativeAcceleration * time * time;
 
-        return Mathf.Max(Mathf.Abs(positiveDelta), Mathf.Abs(negativeDelta)) * leniency;
+        return Mathf.Max(Mathf.Abs(positiveDelta), Mathf.Abs(negativeDelta)) * _leniency;
     }
 
     /// <summary>Projects a world-space Vector3 onto a rotation's local axes (same idea as
@@ -376,39 +386,39 @@ public class NetworkScaledObject : NetworkBehaviour
     [ObserversRpc]
     private void ObserversReceiveState(StateSnapshot state, Channel channel = Channel.Unreliable)
     {
-        if (IsSender)
+        if (_isSender)
             return;
-        if (state.Tick <= targetState.Tick)
+        if (state.Tick <= _targetState.Tick)
             return; // discard out-of-order/duplicate/old data - only the most recent state matters
  
         bool snap = ShouldSnap(state);
-        targetState = state;
+        _targetState = state;
  
-        if (!interpolateTransform || snap)
-            targetState.ApplyTo(scaledTransform);
-        if (!interpolateRigidbody && scaledRigidbody != null)
-            targetState.ApplyTo(scaledRigidbody);
+        if (!_interpolateTransform || snap)
+            _targetState.ApplyTo(_scaledTransform);
+        if (!_interpolateRigidbody && _scaledRigidbody != null)
+            _targetState.ApplyTo(_scaledRigidbody);
 
     }
 
     /// <summary>Whether the gap between our current visual position/rotation and a newly
     /// received target is large enough that we should teleport instead of interpolating.
-    /// Only meaningful when interpolateTransform is on - otherwise state is always applied
+    /// Only meaningful when _interpolateTransform is on - otherwise state is always applied
     /// directly anyway.</summary>
     private bool ShouldSnap(StateSnapshot incoming)
     {
-        if (!interpolateTransform)
+        if (!_interpolateTransform)
             return false;
  
-        if (snapPositionThreshold > 0.0)
+        if (_snapPositionThreshold > 0.0)
         {
-            if ((scaledTransform.realPosition - incoming.RealPosition).sqrMagnitude > snapPositionThreshold * snapPositionThreshold)
+            if ((_scaledTransform.realPosition - incoming.RealPosition).sqrMagnitude > _snapPositionThreshold * _snapPositionThreshold)
                 return true;
         }
  
-        if (snapRotationThreshold > 0f)
+        if (_snapRotationThreshold > 0f)
         {
-            if (Mathf.Abs(Quaternion.Dot(scaledTransform.transform.localRotation, incoming.Rotation)) < snapRotationThreshold)
+            if (Mathf.Abs(Quaternion.Dot(_scaledTransform.transform.localRotation, incoming.Rotation)) < _snapRotationThreshold)
                 return true;
         }
  
@@ -419,9 +429,9 @@ public class NetworkScaledObject : NetworkBehaviour
     [TargetRpc(ValidateTarget = false)]
     private void TargetForceState(NetworkConnection connection, StateSnapshot state)
     {
-        targetState = state;
-        targetState.ApplyTo(scaledTransform);
-        if (scaledRigidbody != null)
-            targetState.ApplyTo(scaledRigidbody);
+        _targetState = state;
+        _targetState.ApplyTo(_scaledTransform);
+        if (_scaledRigidbody != null)
+            _targetState.ApplyTo(_scaledRigidbody);
     }
 }

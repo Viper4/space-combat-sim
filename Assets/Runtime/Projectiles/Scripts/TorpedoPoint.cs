@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using SpaceStuff;
 using FishNet;
 using FishNet.Object;
@@ -11,51 +12,64 @@ using FishNet.Object;
 /// </summary>
 public class TorpedoPoint : MonoBehaviour
 {
-    private MeshRenderer staticMesh;
+    private MeshRenderer _staticMesh;
 
-    [SerializeField] private ScaledTransform parent;
-    [SerializeField] private ScaledRigidbody parentRB;
-    [SerializeField] private Collider[] parentColliders;
-    [SerializeField] private GameObject torpedoPrefab;
-    [SerializeField] private Vector3d launchVelocity;
-    [SerializeField] private float activateDelay;
+
+[FormerlySerializedAs("parent")]
+    [SerializeField]
+    private ScaledTransform _parent;
+[FormerlySerializedAs("parentRB")]
+    [SerializeField]
+    private ScaledRigidbody _parentRB;
+[FormerlySerializedAs("parentColliders")]
+    [SerializeField]
+    private Collider[] _parentColliders;
+[FormerlySerializedAs("torpedoPrefab")]
+    [SerializeField]
+    private GameObject _torpedoPrefab;
+[FormerlySerializedAs("launchVelocity")]
+    [SerializeField]
+    private Vector3d _launchVelocity;
+[FormerlySerializedAs("activateDelay")]
+    [SerializeField]
+    private float _activateDelay;
 
     public bool hasTorpedo = true;
 
     void Start()
     {
-        staticMesh = GetComponent<MeshRenderer>();
+        _staticMesh = GetComponent<MeshRenderer>();
     }
 
     public void ReloadTorpedo()
     {
         hasTorpedo = true;
-        staticMesh.enabled = true;
+        _staticMesh.enabled = true;
     }
 
     public Torpedo LaunchTorpedo(Vector3d initialVelocity, Vector3 initialAngularVelocity, RadarTarget target, int index, string team)
     {
         hasTorpedo = false;
-        staticMesh.enabled = false;
-        GameObject torpedoGO = Instantiate(torpedoPrefab);
+        _staticMesh.enabled = false;
+        GameObject torpedoGO = Instantiate(_torpedoPrefab);
         torpedoGO.transform.rotation = transform.rotation;
         Torpedo torpedo = torpedoGO.GetComponent<Torpedo>();
-        torpedo.GetComponent<ScaledTransform>().realPosition = parent.TransformRenderPoint(transform.position);
+        torpedo.GetComponent<ScaledTransform>().realPosition = _parent.TransformRenderPoint(transform.position);
 
         ScaledRigidbody torpedoRB = torpedo.GetComponent<ScaledRigidbody>();
-        double globalX = transform.right.x * launchVelocity.x + transform.up.x * launchVelocity.y + transform.forward.x * launchVelocity.z;
-        double globalY = transform.right.y * launchVelocity.x + transform.up.y * launchVelocity.y + transform.forward.y * launchVelocity.z;
-        double globalZ = transform.right.z * launchVelocity.x + transform.up.z * launchVelocity.y + transform.forward.z * launchVelocity.z;
+        double globalX = transform.right.x * _launchVelocity.x + transform.up.x * _launchVelocity.y + transform.forward.x * _launchVelocity.z;
+        double globalY = transform.right.y * _launchVelocity.x + transform.up.y * _launchVelocity.y + transform.forward.y * _launchVelocity.z;
+        double globalZ = transform.right.z * _launchVelocity.x + transform.up.z * _launchVelocity.y + transform.forward.z * _launchVelocity.z;
         torpedoRB.velocity = initialVelocity + new Vector3d(globalX, globalY, globalZ);
         torpedoRB.angularVelocity = initialAngularVelocity;
 
         RadarTarget torpedoTarget = torpedo.GetComponent<RadarTarget>();
-        torpedo.name = torpedoPrefab.name + " " + (index + 1);
+        torpedo.name = _torpedoPrefab.name + " " + (index + 1);
         torpedoTarget.team = team;
         if (InstanceFinder.ServerManager != null && !InstanceFinder.IsOffline)
             InstanceFinder.ServerManager.Spawn(torpedoGO.GetComponent<NetworkObject>()); // ScaledRigidbodySync handles the ScaledRB for us
 
-        torpedo.Activate(target, activateDelay, parentRB, parentColliders);
+        torpedo.Activate(target, _activateDelay, _parentRB, _parentColliders);
         return torpedo;
     }
 }

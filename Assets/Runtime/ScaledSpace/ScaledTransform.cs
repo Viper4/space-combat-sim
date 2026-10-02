@@ -1,14 +1,18 @@
 using SpaceStuff;
 using UnityEngine;
+using UnityEngine.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Collections;
 
 public class ScaledTransform : MonoBehaviour
 {
-    private ScaledRigidbody scaledRigidbody;
+    [Header("World Transform")]
+    private ScaledRigidbody _scaledRigidbody;
 
-    [SerializeField] private Vector3d _realPosition; // Actual world position
+[FormerlySerializedAs("realPosition")]
+    [SerializeField]
+    private Vector3d _realPosition; // Actual world position
     public Vector3d realPosition
     {
         get
@@ -31,7 +35,9 @@ public class ScaledTransform : MonoBehaviour
             }
         }
     }
-    [SerializeField] private Vector3d _realScale = Vector3d.one; // Actual world scale
+[FormerlySerializedAs("realScale")]
+    [SerializeField]
+    private Vector3d _realScale = Vector3d.one; // Actual world scale
     public Vector3d realScale
     {
         get
@@ -40,22 +46,37 @@ public class ScaledTransform : MonoBehaviour
         }
         set
         {
-            if (_realScale != value && scaledRigidbody != null)
-                ScaledSpacePhysics.Instance.UpdateGridSize(scaledRigidbody);
+            if (_realScale != value && _scaledRigidbody != null)
+                ScaledSpacePhysics.Instance.UpdateGridSize(_scaledRigidbody);
             _realScale = value;
         }
     }
-    [SerializeField] private bool useRealScaleForRadius = false;
-    [SerializeField] private Renderer[] worldSpaceOnlyRenderers;
-    [SerializeField, Tooltip("Tracked colliders/renderers are disabled at screen sizes below this")] private float minScreenPixelSize = 3f;
-    [SerializeField] private double scaleFactor = 1.0;
+    [Header("Visual Scaling")]
+[FormerlySerializedAs("useRealScaleForRadius")]
+    [SerializeField]
+    private bool _useRealScaleForRadius = false;
+[FormerlySerializedAs("worldSpaceOnlyRenderers")]
+    [SerializeField]
+    private Renderer[] _worldSpaceOnlyRenderers;
+[FormerlySerializedAs("minScreenPixelSize")]
+    [SerializeField]
+    [Tooltip("Tracked colliders/renderers are disabled at screen sizes below this")]
+    private float _minScreenPixelSize = 3f;
+[FormerlySerializedAs("scaleFactor")]
+    [SerializeField]
+    private double _scaleFactor = 1.0;
 
-    [HideInInspector] public int index = -1;
-    [HideInInspector] public bool visible = true;
-    [HideInInspector] public Collider[] trackedColliders;
-    [HideInInspector] public Renderer[] trackedRenderers;
-    private int[] originalColliderLayers;
-    private int[] originalRendererLayers;
+    [Header("Scaled-Space Settings")]
+    [HideInInspector]
+    public int index = -1;
+    [HideInInspector]
+    public bool visible = true;
+    [HideInInspector]
+    public Collider[] trackedColliders;
+    [HideInInspector]
+    public Renderer[] trackedRenderers;
+    private int[] _originalColliderLayers;
+    private int[] _originalRendererLayers;
 
     public int scaledSpaceLayer = 3;
     public bool inScaledSpace = false;
@@ -67,10 +88,10 @@ public class ScaledTransform : MonoBehaviour
 
     private void Awake()
     {
-        TryGetComponent(out scaledRigidbody);
+        TryGetComponent(out _scaledRigidbody);
 
         ResetVisualComponents();
-        
+
         // Make sure everything is setup properly for whichever space
         if (inScaledSpace)
         {
@@ -82,7 +103,6 @@ public class ScaledTransform : MonoBehaviour
             inScaledSpace = true;
             SwitchToWorldSpace();
         }
-
         SetTrackedComponentsActive(visible);
         UpdateRealRadius();
     }
@@ -145,29 +165,29 @@ public class ScaledTransform : MonoBehaviour
     public void ResetVisualComponents(int originalLayer = -1)
     {
         GetVisualComponents();
-        originalColliderLayers = new int[trackedColliders.Length];
-        originalRendererLayers = new int[trackedRenderers.Length];
+        _originalColliderLayers = new int[trackedColliders.Length];
+        _originalRendererLayers = new int[trackedRenderers.Length];
 
         if (originalLayer < 0)
         {
             for (int i = 0; i < trackedColliders.Length; i++)
             {
-                originalColliderLayers[i] = trackedColliders[i].gameObject.layer;
+                _originalColliderLayers[i] = trackedColliders[i].gameObject.layer;
             }
             for (int i = 0; i < trackedRenderers.Length; i++)
             {
-                originalRendererLayers[i] = trackedRenderers[i].gameObject.layer;
+                _originalRendererLayers[i] = trackedRenderers[i].gameObject.layer;
             }
         }
         else
         {
             for (int i = 0; i < trackedColliders.Length; i++)
             {
-                originalColliderLayers[i] = originalLayer;
+                _originalColliderLayers[i] = originalLayer;
             }
             for (int i = 0; i < trackedRenderers.Length; i++)
             {
-                originalRendererLayers[i] = originalLayer;
+                _originalRendererLayers[i] = originalLayer;
             }
         }
     }
@@ -245,10 +265,10 @@ public class ScaledTransform : MonoBehaviour
             if (sqrDistance > scaledSpaceThreshold * scaledSpaceThreshold)
                 SwitchToScaledSpace();
             else
-                UpdateInWorldSpace(originPosition, scaledRigidbody != null && scaledRigidbody.active);
+                UpdateInWorldSpace(originPosition, _scaledRigidbody != null && _scaledRigidbody.active);
         }
 
-        if (useRealScaleForRadius)
+        if (_useRealScaleForRadius)
         {
             realRadius = Math.Max(Math.Max(_realScale.x, _realScale.y), _realScale.z) * 0.5; // Good enough estimate
         }
@@ -257,7 +277,7 @@ public class ScaledTransform : MonoBehaviour
     private void CheckVisibility(double sqrDistance)
     {
         double sqrPixelSize = SpaceMath.CalculateSquarePixelSize(sqrDistance, realRadius);
-        if (sqrPixelSize < minScreenPixelSize * minScreenPixelSize)
+        if (sqrPixelSize < _minScreenPixelSize * _minScreenPixelSize)
         {
             if (visible)
                 SetTrackedComponentsActive(false);
@@ -286,8 +306,8 @@ public class ScaledTransform : MonoBehaviour
         CheckVisibility(offset.sqrMagnitude);
         if (visible)
         {
-            transform.position = (renderCamPos + offset / scaleFactor).ToVector3();
-            transform.localScale = (_realScale / scaleFactor).ToVector3();
+            transform.position = (renderCamPos + offset / _scaleFactor).ToVector3();
+            transform.localScale = (_realScale / _scaleFactor).ToVector3();
         }
     }
 
@@ -296,7 +316,7 @@ public class ScaledTransform : MonoBehaviour
         transform.localScale = _realScale.ToVector3();
         if (updateRenderPosition)
         {
-            // Should run if Editor changes realPosition (scaledRigidbody == null) or ScaledRigidbody changes realPosition with velocity
+            // Should run if Editor changes realPosition (_scaledRigidbody == null) or ScaledRigidbody changes realPosition with velocity
             transform.position = (_realPosition - originPosition).ToVector3();
         }
         else
@@ -312,8 +332,8 @@ public class ScaledTransform : MonoBehaviour
         if (FloatingWorldOrigin.Instance == null || Camera.main == null || FloatingWorldOrigin.Instance.scaledTransform == this || !gameObject.activeSelf || inScaledSpace)
             return;
         inScaledSpace = true;
-        if (scaledRigidbody != null)
-            scaledRigidbody.active = true;
+        if (_scaledRigidbody != null)
+            _scaledRigidbody.active = true;
 
         Vector3d renderCamPos = Camera.main.transform.position.ToVector3d();
         Vector3d realCamPos = FloatingWorldOrigin.Instance.scaledTransform.realPosition + renderCamPos;
@@ -331,8 +351,8 @@ public class ScaledTransform : MonoBehaviour
         if (!visible)
             SetTrackedComponentsActive(true);
         inScaledSpace = false;
-        if (scaledRigidbody != null)
-            scaledRigidbody.active = false;
+        if (_scaledRigidbody != null)
+            _scaledRigidbody.active = false;
         transform.position = (_realPosition - FloatingWorldOrigin.Instance.scaledTransform.realPosition).ToVector3();
         transform.localScale = _realScale.ToVector3();
         UpdateVisualComponents();
@@ -354,7 +374,7 @@ public class ScaledTransform : MonoBehaviour
                     continue;
                 trackedRenderers[i].gameObject.layer = scaledSpaceLayer;
             }
-            foreach(Renderer renderer in worldSpaceOnlyRenderers)
+            foreach(Renderer renderer in _worldSpaceOnlyRenderers)
             {
                 renderer.enabled = false;
             }
@@ -365,15 +385,15 @@ public class ScaledTransform : MonoBehaviour
             {
                 if (trackedColliders[i] == null)
                     continue;
-                trackedColliders[i].gameObject.layer = originalColliderLayers[i];
+                trackedColliders[i].gameObject.layer = _originalColliderLayers[i];
             }
             for (int i = 0; i < trackedRenderers.Length; i++)
             {
                 if (trackedRenderers[i] == null)
                     continue;
-                trackedRenderers[i].gameObject.layer = originalRendererLayers[i];
+                trackedRenderers[i].gameObject.layer = _originalRendererLayers[i];
             }
-            foreach (Renderer renderer in worldSpaceOnlyRenderers)
+            foreach (Renderer renderer in _worldSpaceOnlyRenderers)
             {
                 renderer.enabled = true;
             }
@@ -383,7 +403,7 @@ public class ScaledTransform : MonoBehaviour
     public void UpdateRealRadius()
     {
         // Update realRadius
-        if (trackedRenderers.Length > 0 && !useRealScaleForRadius)
+        if (trackedRenderers.Length > 0 && !_useRealScaleForRadius)
         {
             bool boundsSet = false;
             Bounds combinedBounds = new Bounds();
@@ -406,8 +426,8 @@ public class ScaledTransform : MonoBehaviour
             if (boundsSet)
             {
                 realRadius = Mathf.Max(combinedBounds.extents.x, combinedBounds.extents.y, combinedBounds.extents.z);
-                if (inScaledSpace && scaleFactor > 0.0)
-                    realRadius *= scaleFactor;
+                if (inScaledSpace && _scaleFactor > 0.0)
+                    realRadius *= _scaleFactor;
             }
         }
         else
@@ -435,7 +455,7 @@ public class ScaledTransform : MonoBehaviour
     {
         Vector3d offset = (renderPoint - transform.position).ToVector3d();
         if (inScaledSpace)
-            offset *= scaleFactor;
+            offset *= _scaleFactor;
         return _realPosition + offset;
     }
 
@@ -448,18 +468,18 @@ public class ScaledTransform : MonoBehaviour
     {
         Vector3d offset = realPoint - _realPosition;
         if (inScaledSpace)
-            offset /= scaleFactor;
+            offset /= _scaleFactor;
         return transform.position + offset.ToVector3();
     }
 
     public double GetScaleFactor()
     {
-        return scaleFactor;
+        return _scaleFactor;
     }
 
-    public void SetScaleFactor(double scaleFactor)
+    public void SetScaleFactor(double _scaleFactor)
     {
-        this.scaleFactor = scaleFactor;
-        OnChangeScaleFactor?.Invoke(scaleFactor);
+        this._scaleFactor = _scaleFactor;
+        OnChangeScaleFactor?.Invoke(_scaleFactor);
     }
 }
