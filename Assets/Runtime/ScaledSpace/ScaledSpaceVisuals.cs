@@ -20,26 +20,20 @@ public class ScaledSpaceVisuals : MonoBehaviour
     private bool _updating = false;
 
     [Header("Scale Factor")]
-[FormerlySerializedAs("dynamicScaleFactor")]
     [SerializeField]
     private bool _dynamicScaleFactor;
-[FormerlySerializedAs("minRenderDistance")]
     [SerializeField]
     [ConditionalHide("_dynamicScaleFactor")]
     [Tooltip("Minimum distance from camera in render space (transform).")]
     private double _minRenderDistance = 0.1;
-[FormerlySerializedAs("maxRenderDistance")]
     [SerializeField]
     [ConditionalHide("_dynamicScaleFactor")]
     [Tooltip("Maximum distance from camera in render space (transform).")]
     private double _maxRenderDistance = 1500.0;
-[FormerlySerializedAs("pollTime")]
     [SerializeField]
     private float _pollTime;
-[FormerlySerializedAs("nonlinearRemap")]
     [SerializeField]
     private bool _nonlinearRemap = true;
-[FormerlySerializedAs("power")]
     [SerializeField]
     [ConditionalHide("_nonlinearRemap")]
     [Tooltip("k=1 logarithmic remapping, k>1 spreads nearby objects and bunches far ones, k<1 spreads far objects and bunches nearby ones")]
@@ -94,6 +88,7 @@ public class ScaledSpaceVisuals : MonoBehaviour
         _scaledTransforms[index] = last;
         last.index = index;
         _scaledTransforms.RemoveAt(lastIndex);
+        scaledTransform.index = -1;
     }
 
     private IEnumerator UpdateScaleFactorsRoutine()

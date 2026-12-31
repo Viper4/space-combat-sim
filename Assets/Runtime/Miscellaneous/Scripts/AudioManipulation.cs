@@ -6,16 +6,12 @@ using UnityEngine.Serialization;
 [RequireComponent(typeof(AudioSource))]
 public class AudioManipulation : MonoBehaviour
 {
-[FormerlySerializedAs("setPitchOnAwake")]
     [SerializeField]
     private bool _setPitchOnAwake = true;
-[FormerlySerializedAs("setVolumeOnAwake")]
     [SerializeField]
     private bool _setVolumeOnAwake = true;
-[FormerlySerializedAs("pitchRange")]
     [SerializeField]
     private float[] _pitchRange = new float[] { 1, 1 };
-[FormerlySerializedAs("volumeRange")]
     [SerializeField]
     private float[] _volumeRange = new float[] { 1, 1 };
     private AudioSource _audioSource;

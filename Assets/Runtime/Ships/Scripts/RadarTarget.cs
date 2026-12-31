@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Serialization;
 using SpaceStuff;
 using FishNet.Object;
@@ -19,7 +19,6 @@ public class RadarTarget : NetworkBehaviour
     [Range(0f, 1f)]
     [Tooltip("Percentage of this target's effective radar radius that is reduced by.")]
     public float stealthReduction = 0f;
-[FormerlySerializedAs("emissionTrigger")]
     [SerializeField]
     [Tooltip("Target pings radars for passive listening with this trigger.")]
     private ScaledCollider _emissionTrigger;
@@ -147,7 +146,7 @@ public class RadarTarget : NetworkBehaviour
 
     public double GetEmissionTriggerRadius()
     {
-        if (!_emissionTrigger.enabled)
+        if (_emissionTrigger == null || !_emissionTrigger.enabled)
             return -1.0;
         return _emissionTrigger.GetRadius();
     }

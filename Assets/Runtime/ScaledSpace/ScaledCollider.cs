@@ -11,11 +11,9 @@ public class ScaledCollider : MonoBehaviour
     public uint id {get; private set;}
     public ScaledRigidbody scaledRigidbody {get; private set;}
 
-[FormerlySerializedAs("center")]
     [SerializeField]
     [Tooltip("Local offset from realPosition. RealCenter = realPosition+_center*realScale")]
     private Vector3d _center;
-[FormerlySerializedAs("radius")]
     [SerializeField]
     [Tooltip("Radius of simulated sphere collider in scaled space physics. Use -1 to calculate as Max(scale.x, scale.y, scale.z)")]
     private double _radius = -1f;
@@ -58,7 +56,8 @@ public class ScaledCollider : MonoBehaviour
 
     private void OnDestroy()
     {
-        ScaledSpacePhysics.Instance.UnregisterCollider(this);
+        if (ScaledSpacePhysics.Instance != null)
+            ScaledSpacePhysics.Instance.UnregisterCollider(this);
     }
 
     private void OnDrawGizmosSelected()
@@ -85,10 +84,12 @@ public class ScaledCollider : MonoBehaviour
 
     public void SetRadius(double _radius)
     {
-        if (_radius < 0.0)
-            this._radius = -1.0;
-        this._radius = _radius;
-        ScaledSpacePhysics.Instance.UpdateGridSize(scaledRigidbody);
+        if (!double.IsFinite(_radius) || _radius == 0.0)
+            return;
+
+        this._radius = _radius < 0.0 ? -1.0 : _radius;
+        if (ScaledSpacePhysics.Instance != null)
+            ScaledSpacePhysics.Instance.UpdateGridSize(scaledRigidbody);
     }
 
     public double GetRadius()
@@ -98,7 +99,7 @@ public class ScaledCollider : MonoBehaviour
             ScaledTransform scaledTransform = scaledRigidbody.scaledTransform;
             if (scaledTransform == null)
                 scaledTransform = scaledRigidbody.GetComponent<ScaledTransform>();
-            return scaledTransform.realRadius;
+            return scaledTransform.PhysicsRadius;
         }
         return _radius;
     }

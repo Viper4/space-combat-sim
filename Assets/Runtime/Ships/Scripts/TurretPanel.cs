@@ -8,16 +8,12 @@ using UnityEngine.Events;
 
 public class TurretPanel : MonoBehaviour
 {
-[FormerlySerializedAs("activeColor")]
     [SerializeField]
     private Color _activeColor = Color.green;
-[FormerlySerializedAs("inactiveColor")]
     [SerializeField]
     private Color _inactiveColor = Color.yellow;
-[FormerlySerializedAs("destroyedColor")]
     [SerializeField]
     private Color _destroyedColor = Color.red;
-[FormerlySerializedAs("image")]
     [SerializeField]
     private Image _image;
 

@@ -1,6 +1,4 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Serialization;
 using SpaceStuff;
 using FishNet;
@@ -15,42 +13,37 @@ public class TorpedoPoint : MonoBehaviour
     private MeshRenderer _staticMesh;
 
 
-[FormerlySerializedAs("parent")]
     [SerializeField]
     private ScaledTransform _parent;
-[FormerlySerializedAs("parentRB")]
     [SerializeField]
     private ScaledRigidbody _parentRB;
-[FormerlySerializedAs("parentColliders")]
     [SerializeField]
     private Collider[] _parentColliders;
-[FormerlySerializedAs("torpedoPrefab")]
     [SerializeField]
     private GameObject _torpedoPrefab;
-[FormerlySerializedAs("launchVelocity")]
     [SerializeField]
     private Vector3d _launchVelocity;
-[FormerlySerializedAs("activateDelay")]
     [SerializeField]
     private float _activateDelay;
 
     public bool hasTorpedo = true;
 
-    void Start()
+    private void Awake()
     {
         _staticMesh = GetComponent<MeshRenderer>();
     }
 
-    public void ReloadTorpedo()
+    internal void SetLoaded(bool value)
     {
-        hasTorpedo = true;
-        _staticMesh.enabled = true;
+        hasTorpedo = value;
+        _staticMesh.enabled = value;
     }
 
     public Torpedo LaunchTorpedo(Vector3d initialVelocity, Vector3 initialAngularVelocity, RadarTarget target, int index, string team)
     {
-        hasTorpedo = false;
-        _staticMesh.enabled = false;
+        if (!hasTorpedo || !StatSystem.HasCombatAuthority)
+            return null;
+
         GameObject torpedoGO = Instantiate(_torpedoPrefab);
         torpedoGO.transform.rotation = transform.rotation;
         Torpedo torpedo = torpedoGO.GetComponent<Torpedo>();
@@ -70,6 +63,7 @@ public class TorpedoPoint : MonoBehaviour
             InstanceFinder.ServerManager.Spawn(torpedoGO.GetComponent<NetworkObject>()); // ScaledRigidbodySync handles the ScaledRB for us
 
         torpedo.Activate(target, _activateDelay, _parentRB, _parentColliders);
+        SetLoaded(false);
         return torpedo;
     }
 }

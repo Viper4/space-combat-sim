@@ -141,6 +141,7 @@ Material:
     - _ReceiveShadows: 1
     - _RedStd: 40
     - _Rotation: 0
+    - _ScreenSpaceReflectionsContributeTransparent: 1
     - _SearchlightPower: 1
     - _Smoothness: 0.5
     - _SmoothnessTextureChannel: 0
@@ -151,13 +152,14 @@ Material:
     - _Surface: 0
     - _VioletStd: 20
     - _WorkflowMode: 1
+    - _WritesColor: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _ObserverVelocity: {r: -85.8159, g: 14.024083, b: 88.860985, a: 0}
+    - _ObserverVelocity: {r: -32.054234, g: 3.0138538, b: 70.24972, a: 0}
     - _RelativeVelocity: {r: 0, g: 0, b: -52.6, a: 0}
     - _RotationAxis: {r: 0, g: 1, b: 0, a: 0}
     - _SourceVelocity: {r: 0, g: 0, b: 0, a: 0}
@@ -176,4 +178,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
-  version: 10
+  version: 11

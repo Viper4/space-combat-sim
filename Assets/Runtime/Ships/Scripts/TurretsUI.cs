@@ -4,19 +4,14 @@ using System.Collections;
 
 public class TurretsUI : MonoBehaviour
 {
-[FormerlySerializedAs("turretSystem")]
     [SerializeField]
     private TurretSystem _turretSystem;
-[FormerlySerializedAs("shipModel")]
     [SerializeField]
     private Transform _shipModel;
-[FormerlySerializedAs("panelUI")]
     [SerializeField]
     private GameObject _panelUI;
-[FormerlySerializedAs("panelParent")]
     [SerializeField]
     private Transform _panelParent;
-[FormerlySerializedAs("panelPrefab")]
     [SerializeField]
     private TurretPanel _panelPrefab;
 

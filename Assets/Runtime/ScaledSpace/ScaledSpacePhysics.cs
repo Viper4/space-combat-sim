@@ -25,25 +25,24 @@ public class ScaledSpacePhysics : MonoBehaviour
     public HGrid hGrid;
 
     [Header("Spatial Grid")]
-[FormerlySerializedAs("maxGridLevels")]
     [SerializeField]
-    private int _maxGridLevels;
-[FormerlySerializedAs("baseGridCellSize")]
+    private int _maxGridLevels = 16;
     [SerializeField]
-    private double _baseGridCellSize;
-[FormerlySerializedAs("cellScalingFactor")]
+    private double _baseGridCellSize = 1.0;
     [SerializeField]
-    private int _cellScalingFactor;
+    private int _cellScalingFactor = 16;
     [Header("Collision State")]
     private Dictionary<uint, int> _colliderIndexMap = new Dictionary<uint, int>();
     private List<ScaledCollider> _scaledColliders = new List<ScaledCollider>();
     private HashSet<Pair> _previousCollisions = new HashSet<Pair>();
+    private readonly HashSet<ScaledTransform> _transforms = new HashSet<ScaledTransform>();
+
+    internal Vector3d FrameStart { get; private set; }
+    internal long ContactStep { get; private set; }
 
     [Header("Diagnostics")]
-[FormerlySerializedAs("logCollisions")]
     [SerializeField]
     private bool _logCollisions = false;
-[FormerlySerializedAs("logTimings")]
     [SerializeField]
     private bool _logTimings = false;
 
@@ -56,6 +55,22 @@ public class ScaledSpacePhysics : MonoBehaviour
         }
         Instance = this;
         hGrid = new HGrid(_maxGridLevels, _baseGridCellSize, _cellScalingFactor);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    internal void RegisterTransform(ScaledTransform scaledTransform)
+    {
+        _transforms.Add(scaledTransform);
+    }
+
+    internal void UnregisterTransform(ScaledTransform scaledTransform)
+    {
+        _transforms.Remove(scaledTransform);
     }
 
     public void RegisterCollider(ScaledCollider collider)
@@ -120,8 +135,38 @@ public class ScaledSpacePhysics : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (FloatingWorldOrigin.Instance == null || Camera.main == null)
+        float deltaTime = Time.fixedDeltaTime;
+        if (!float.IsFinite(deltaTime) || deltaTime <= 0f)
             return;
+
+        // Read the completed PhysX step before changing which collision path owns the next one.
+        foreach (ScaledTransform scaledTransform in _transforms)
+            scaledTransform.CapturePhysicsPose();
+
+        foreach (ScaledCollider collider in _scaledColliders)
+        {
+            if (collider != null && collider.isActiveAndEnabled && collider.scaledRigidbody != null)
+                hGrid.UpdatePosition(collider);
+        }
+
+        ResolveCompletedStep(deltaTime);
+        // Scaled callbacks above and the preceding PhysX callbacks share one contact step.
+        ContactStep++;
+
+        FloatingWorldOrigin origin = FloatingWorldOrigin.Instance;
+        FrameStart = origin == null ? Vector3d.zero : origin.scaledTransform.realPosition;
+        foreach (ScaledTransform scaledTransform in _transforms)
+            scaledTransform.SelectPhysicsFrame(origin);
+
+        foreach (ScaledCollider collider in _scaledColliders)
+        {
+            if (collider != null && collider.isActiveAndEnabled && collider.scaledRigidbody != null)
+                collider.prevCenterPos = collider.GetRealCenter();
+        }
+    }
+
+    private void ResolveCompletedStep(float deltaTime)
+    {
         HashSet<Pair> currentCollisions = new HashSet<Pair>();
 
         // Run logic per ScaledRigidbody
@@ -136,20 +181,20 @@ public class ScaledSpacePhysics : MonoBehaviour
         stopwatch.Start();
         foreach (ScaledCollider collider in _scaledColliders)
         {
-            if (collider == null || !collider.enabled || collider.scaledRigidbody == null)
+            if (collider == null || !collider.isActiveAndEnabled || collider.scaledRigidbody == null)
                 continue;
             stopwatch1.Reset();
             stopwatch1.Start();
             foreach (ScaledCollider candidate in hGrid.GetCandidates(collider))
             {
-                if (candidate == null || !candidate.enabled || candidate.scaledRigidbody == null)
+                if (candidate == null || !candidate.isActiveAndEnabled || candidate.scaledRigidbody == null)
                     continue;
                 Pair collisionKey = collider.id < candidate.id ? new Pair(collider.id, candidate.id) : new Pair(candidate.id, collider.id);
                 if (currentCollisions.Contains(collisionKey))
                     continue;
-                // Neither are overriding Unity and are both in world space
-                bool deferToUnity = !collider.overrideUnity && !candidate.overrideUnity &&
-                !collider.scaledRigidbody.scaledTransform.inScaledSpace && !candidate.scaledRigidbody.scaledTransform.inScaledSpace;
+                bool deferToUnity = !collider.overrideUnity && !candidate.overrideUnity
+                    && collider.scaledRigidbody.scaledTransform.HasLocalCollisionGeometry
+                    && candidate.scaledRigidbody.scaledTransform.HasLocalCollisionGeometry;
                 if (deferToUnity)
                 {
                     // Check if either can skip over the other in one fixed update
@@ -157,8 +202,7 @@ public class ScaledSpacePhysics : MonoBehaviour
                     double colliderRadius = collider.GetRadius();
                     double candidateRadius = candidate.GetRadius();
                     double combinedRadius = colliderRadius + candidateRadius;
-                    // double combinedRadius = collider.GetRadius() + candidate.GetRadius();
-                    double sqrTravelDistance = relativeVelocity.sqrMagnitude * Time.fixedDeltaTime * Time.fixedDeltaTime;
+                    double sqrTravelDistance = relativeVelocity.sqrMagnitude * deltaTime * deltaTime;
                     deferToUnity &= sqrTravelDistance <= 4.0 * combinedRadius * combinedRadius;
                 }
                 

@@ -21,9 +21,6 @@ public class FloatingWorldOrigin : NetworkBehaviour
             if (Instance == null)
             {
                 Instance = this;
-                scaledTransform.inScaledSpace = false;
-                scaledRigidbody.active = true;
-                transform.position = Vector3.zero;
             }
             else
             {
@@ -39,11 +36,9 @@ public class FloatingWorldOrigin : NetworkBehaviour
         if (IsOwner)
         {
             Instance = this;
-            // Things could have set this object's realPosition to something before Instance was set, so set its position to zero and force world space
-            transform.position = Vector3.zero;
-            scaledTransform.inScaledSpace = false;
-            scaledRigidbody.active = true;
-            ScaledSpaceVisuals.Instance.UpdateScaleFactors();
+            scaledTransform.SelectPhysicsFrame(this);
+            if (ScaledSpaceVisuals.Instance != null)
+                ScaledSpaceVisuals.Instance.UpdateScaleFactors();
         }
         else
         {
@@ -51,8 +46,22 @@ public class FloatingWorldOrigin : NetworkBehaviour
         }
     }
 
+    public override void OnStopClient()
+    {
+        if (Instance == this)
+            Instance = null;
+        base.OnStopClient();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
     public Vector3d GetRealCameraPosition()
     {
-        return scaledTransform.realPosition + Camera.main.transform.position.ToVector3d();        
+        Camera camera = Camera.main;
+        return scaledTransform.realPosition + (camera == null ? Vector3d.zero : camera.transform.position.ToVector3d());
     }
 }

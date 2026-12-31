@@ -7,18 +7,14 @@ using UnityEngine.Serialization;
 public class NetworkObjectDestroyer : NetworkBehaviour
 {
     [Header("Non-Owner")]
-[FormerlySerializedAs("nonOwnerGOsToDestroy")]
     [SerializeField]
     private GameObject[] _nonOwnerGOsToDestroy;
-[FormerlySerializedAs("nonOwnerBehaviorsToDestroy")]
     [SerializeField]
     private Behaviour[] _nonOwnerBehaviorsToDestroy;
 
     [Header("Non-Server")]
-[FormerlySerializedAs("nonServerGOsToDestroy")]
     [SerializeField]
     private GameObject[] _nonServerGOsToDestroy;
-[FormerlySerializedAs("nonServerBehaviorsToDestroy")]
     [SerializeField]
     private Behaviour[] _nonServerBehaviorsToDestroy;
 

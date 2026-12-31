@@ -10,42 +10,33 @@ using UnityEngine.Serialization;
 /// </summary>
 public class InertialEffects : MonoBehaviour
 {
-[FormerlySerializedAs("cameraControl")]
     [SerializeField]
     private CameraControl _cameraControl;
-[FormerlySerializedAs("alertSystem")]
     [SerializeField]
     private AlertSystem _alertSystem;
 
     [Header("Shake")]
-[FormerlySerializedAs("shakeThreshold")]
     [SerializeField]
     [Tooltip("Linear acceleration (m/s²) below which no shake is applied")]
     private float _shakeThreshold  = 39.2f;   // ~4 G
     private float _invSqrShakeThreshold;
-[FormerlySerializedAs("shakeFactor")]
     [SerializeField]
     [Tooltip("Shake displacement (m) per m/s² above the threshold")]
     private float _shakeFactor     = 0.005f;
 
     [Header("Push (Linear)")]
-[FormerlySerializedAs("pushFactor")]
     [SerializeField]
     [Tooltip("Camera displacement (m) per m/s² of linear acceleration")]
     private float _pushFactor    = 0.02f;
-[FormerlySerializedAs("maxPushOffset")]
     [SerializeField]
     private float _maxPushOffset = 2f;
-[FormerlySerializedAs("pushLerpSpeed")]
     [SerializeField]
     private float _pushLerpSpeed = 4f;
 
     [Header("Tilt (Angular)")]
-[FormerlySerializedAs("tiltFactor")]
     [SerializeField]
     [Tooltip("Camera tilt (degrees) per rad/s² of angular acceleration")]
     private float _tiltFactor    = 5f;
-[FormerlySerializedAs("tiltLerpSpeed")]
     [SerializeField]
     private float _tiltLerpSpeed = 4f;
 
@@ -56,19 +47,15 @@ public class InertialEffects : MonoBehaviour
     private Vector3 _tiltEulerOffset;
 
     [Header("Fade Effects")]
-[FormerlySerializedAs("minimumPositiveGForces")]
     [SerializeField]
     [Tooltip("Minimum G force to start updating fade timer for these axes in the positive direction.")]
     private Vector3 _minimumPositiveGForces;
-[FormerlySerializedAs("minimumNegativeGForces")]
     [SerializeField]
     [Tooltip("Minimum G force to start updating fade timer for these axes in the negative direction.")]
     private Vector3 _minimumNegativeGForces;
-[FormerlySerializedAs("fadeSpeedSlopes")]
     [SerializeField]
     [Tooltip("Slopes of the functions to calculate _fadeTimer increment speed based on gForce for each axis.")]
     private Vector3 _fadeSpeedSlopes;
-[FormerlySerializedAs("recoverSpeed")]
     [SerializeField]
     [Tooltip("How fast the fade effects (blackout/redout) go back to normal.")]
     private float _recoverSpeed = 0.05f;

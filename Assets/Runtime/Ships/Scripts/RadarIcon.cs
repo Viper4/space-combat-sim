@@ -6,20 +6,16 @@ using TMPro;
 
 public class RadarIcon : MonoBehaviour
 {
-[FormerlySerializedAs("lineRenderer")]
     [SerializeField]
     private LineRenderer _lineRenderer;
-[FormerlySerializedAs("newLinePosThreshold")]
     [SerializeField]
     private float _newLinePosThreshold;
 
     public Transform model;
     private MeshRenderer _modelMeshRenderer;
-[FormerlySerializedAs("text3D")]
     [SerializeField]
     private TextMeshPro _text3D;
 
-[FormerlySerializedAs("killTime")]
     [SerializeField]
     private float _killTime = 0.5f;
     private float _killTimer;

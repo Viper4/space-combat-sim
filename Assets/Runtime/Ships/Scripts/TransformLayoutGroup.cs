@@ -17,7 +17,6 @@ public class TransformLayoutGroup : MonoBehaviour
         BottomRight
     }
 
-[FormerlySerializedAs("startPoint")]
     [SerializeField]
     private StartPoint _startPoint = StartPoint.Center;
 
@@ -28,15 +27,12 @@ public class TransformLayoutGroup : MonoBehaviour
         Z
     }
 
-[FormerlySerializedAs("layoutAxis")]
     [SerializeField]
     private LayoutAxis _layoutAxis = LayoutAxis.X;
-[FormerlySerializedAs("spacing")]
     [SerializeField]
     private float _spacing = 0.5f;
 
 
-[FormerlySerializedAs("label")]
     [SerializeField]
     private Transform _label;
 

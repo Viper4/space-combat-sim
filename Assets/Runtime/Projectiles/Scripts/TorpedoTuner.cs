@@ -9,19 +9,15 @@ public class TuningTorpedoTuner : MonoBehaviour
 {
     [Header("Scene References")]
 
-[FormerlySerializedAs("torpedoPrefab")]
     [SerializeField]
     private GameObject _torpedoPrefab;
 
-[FormerlySerializedAs("target")]
     [SerializeField]
     private RadarTarget _target;
 
-[FormerlySerializedAs("spectateIndex")]
     [SerializeField]
     private int _spectateIndex = 0;
 
-[FormerlySerializedAs("spectateDesiredMarker")]
     [SerializeField]
     private Transform _spectateDesiredMarker;
 
@@ -30,148 +26,116 @@ public class TuningTorpedoTuner : MonoBehaviour
 
     [Header("TuningTorpedo Spawn Area")]
 
-[FormerlySerializedAs("minDistance")]
     [SerializeField]
     private float _minDistance;
 
-[FormerlySerializedAs("maxDistance")]
     [SerializeField]
     private float _maxDistance;
 
     [Header("Target Scenario")]
 
-[FormerlySerializedAs("targetMaxSpeed")]
     [SerializeField]
     private float _targetMaxSpeed = 50f;
 
-[FormerlySerializedAs("targetMaxAcceleration")]
     [SerializeField]
     private float _targetMaxAcceleration = 5f;
 
     [Header("TuningTorpedo Initial State")]
 
-[FormerlySerializedAs("torpedoMaxSpeed")]
     [SerializeField]
     private float _torpedoMaxSpeed = 50f;
 
-[FormerlySerializedAs("torpedoMaxAngularSpeed")]
     [SerializeField]
     private float _torpedoMaxAngularSpeed = 25f;
 
-[FormerlySerializedAs("useInitialGenome")]
     [SerializeField]
     private bool _useInitialGenome = false;
 
-[FormerlySerializedAs("initialP")]
     [SerializeField]
     [ConditionalHide("_useInitialGenome")]
     private float _initialP = -1f;
 
-[FormerlySerializedAs("initialI")]
     [SerializeField]
     [ConditionalHide("_useInitialGenome")]
     private float _initialI = -1f;
 
-[FormerlySerializedAs("initialD")]
     [SerializeField]
     [ConditionalHide("_useInitialGenome")]
     private float _initialD = -1f;
 
-[FormerlySerializedAs("initialNC")]
     [SerializeField]
     [ConditionalHide("_useInitialGenome")]
     private float _initialNC = -1f;
 
     [Header("Genetic Algorithm")]
 
-[FormerlySerializedAs("populationSize")]
     [SerializeField]
     private int _populationSize = 50;
 
-[FormerlySerializedAs("maxGenerations")]
     [SerializeField]
     private int _maxGenerations = 100;
 
-[FormerlySerializedAs("eliteCount")]
     [SerializeField]
     private int _eliteCount = 2;
 
-[FormerlySerializedAs("tournamentSize")]
     [SerializeField]
     private int _tournamentSize = 3;
 
-[FormerlySerializedAs("mutationChance")]
     [SerializeField]
     [Range(0f, 1f)]
     private float _mutationChance = 0.25f;
 
-[FormerlySerializedAs("pMutationStrength")]
     [SerializeField]
     private float _pMutationStrength = 1f;
-[FormerlySerializedAs("iMutationStrength")]
     [SerializeField]
     private float _iMutationStrength = 1f;
-[FormerlySerializedAs("dMutationStrength")]
     [SerializeField]
     private float _dMutationStrength = 1f;
-[FormerlySerializedAs("nCMutationStrength")]
     [SerializeField]
     private float _nCMutationStrength = 1f;
 
     [Header("Simulation")]
 
-[FormerlySerializedAs("maxTime")]
     [SerializeField]
     private float _maxTime = 120f;
 
-[FormerlySerializedAs("timeScale")]
     [SerializeField]
     private float _timeScale = 2f;
 
     [Header("PID Search Bounds")]
 
-[FormerlySerializedAs("proportionalRange")]
     [SerializeField]
     private Vector2 _proportionalRange = new(0f, 100f);
 
-[FormerlySerializedAs("integralRange")]
     [SerializeField]
     private Vector2 _integralRange = new(0f, 1f);
 
-[FormerlySerializedAs("derivativeRange")]
     [SerializeField]
     private Vector2 _derivativeRange = new(0f, 50f);
 
-[FormerlySerializedAs("navigationConstantRange")]
     [SerializeField]
     private Vector2 _navigationConstantRange = new(0.5f, 10f);
 
     [Header("Best Result")]
 
-[FormerlySerializedAs("bestP")]
     [SerializeField]
     private float _bestP;
 
-[FormerlySerializedAs("bestI")]
     [SerializeField]
     private float _bestI;
 
-[FormerlySerializedAs("bestD")]
     [SerializeField]
     private float _bestD;
 
-[FormerlySerializedAs("bestNavConstant")]
     [SerializeField]
     private float _bestNavConstant;
 
-[FormerlySerializedAs("bestFitness")]
     [SerializeField]
     private float _bestFitness = float.MinValue;
 
     private TuningTorpedo[] _torpedoes;
 
     private int _generation;
-[FormerlySerializedAs("numAlive")]
     [SerializeField]
     private int _numAlive;
     private float _generationStartTime;

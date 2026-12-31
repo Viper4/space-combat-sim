@@ -4,27 +4,20 @@ using UnityEngine.InputSystem;
 
 public class HoverInteractor : MonoBehaviour
 {
-[FormerlySerializedAs("hoverLayerMask")]
     [SerializeField]
     private LayerMask _hoverLayerMask;
-[FormerlySerializedAs("maxDistance")]
     [SerializeField]
     private float _maxDistance = 10f;
 
     private HoverInteractable _currentHovered;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void FixedUpdate()
     {
-        
-    }
-
-    // Update is called once per frame
-    void FixedUpdate()
-    {
-        if (Cursor.lockState != CursorLockMode.Locked)
+        Camera camera = Camera.main;
+        Mouse mouse = Mouse.current;
+        if (Cursor.lockState != CursorLockMode.Locked && camera != null && mouse != null)
         {
-            Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+            Ray ray = camera.ScreenPointToRay(mouse.position.ReadValue());
 
             if (Physics.Raycast(ray, out RaycastHit hit, _maxDistance, _hoverLayerMask, QueryTriggerInteraction.Ignore) 
                 && hit.collider.CompareTag("PointerInteractable") 

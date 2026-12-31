@@ -1,7 +1,3 @@
-%YAML 1.1
-%TAG !u! tag:unity3d.com,2011:
---- !u!655991488 &1
-MultiplayerManager:
-  m_ObjectHideFlags: 0
-  m_EnableMultiplayerRoles: 0
-  m_StrippingTypes: {}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b1bd740a5686523cabe9c0681e037b33908bd1765491b95a3c6af0f68f7d2fbc
+size 174

@@ -7,78 +7,57 @@ using System;
 
 public class RadarUI : MonoBehaviour
 {
-[FormerlySerializedAs("radar")]
     [SerializeField]
     private Radar _radar;
-[FormerlySerializedAs("ship")]
     [SerializeField]
     private Ship _ship;
 
 
-[FormerlySerializedAs("iconRadii")]
     [SerializeField]
     private float[] _iconRadii;
-[FormerlySerializedAs("iconParent")]
     [SerializeField]
     private GameObject _iconParent;
-[FormerlySerializedAs("passiveEmissionIndicator")]
     [SerializeField]
     private GameObject _passiveEmissionIndicator;
-[FormerlySerializedAs("activeRadarIndicator")]
     [SerializeField]
     private GameObject _activeRadarIndicator;
-[FormerlySerializedAs("hologramScale")]
     [SerializeField]
     private Vector3 _hologramScale;
 
 
-[FormerlySerializedAs("shipIcon")]
     [SerializeField]
     private GameObject _shipIcon;
-[FormerlySerializedAs("friendlyShipColor")]
     [SerializeField]
     private Color _friendlyShipColor;
-[FormerlySerializedAs("friendlyShipEmission")]
     [SerializeField]
     private Color _friendlyShipEmission;
-[FormerlySerializedAs("hostileShipColor")]
     [SerializeField]
     private Color _hostileShipColor;
-[FormerlySerializedAs("hostileShipEmission")]
     [SerializeField]
     private Color _hostileShipEmission;
 
 
-[FormerlySerializedAs("pointIcon")]
     [SerializeField]
     private GameObject _pointIcon;
 
 
-[FormerlySerializedAs("friendlyProjectileColor")]
     [SerializeField]
     private Color _friendlyProjectileColor;
-[FormerlySerializedAs("friendlyProjectileEmission")]
     [SerializeField]
     private Color _friendlyProjectileEmission;
-[FormerlySerializedAs("hostileProjectileColor")]
     [SerializeField]
     private Color _hostileProjectileColor;
-[FormerlySerializedAs("hostileProjectileEmission")]
     [SerializeField]
     private Color _hostileProjectileEmission;
 
 
-[FormerlySerializedAs("realScaleIcon")]
     [SerializeField]
     private GameObject _realScaleIcon;
-[FormerlySerializedAs("celestialBodyColor")]
     [SerializeField]
     private Color _celestialBodyColor;
-[FormerlySerializedAs("celestialBodyEmission")]
     [SerializeField]
     private Color _celestialBodyEmission;
 
-[FormerlySerializedAs("activeAnimationSpeed")]
     [SerializeField]
     private float _activeAnimationSpeed = 0.5f;
 

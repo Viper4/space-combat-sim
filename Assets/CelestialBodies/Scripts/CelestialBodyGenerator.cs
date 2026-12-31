@@ -27,7 +27,6 @@ public class CelestialBodyGenerator : MonoBehaviour
     private ShapeSettings _shapeSettings;
     public ColorSettings originalColorSettings;
     private ColorSettings _colorSettings;
-[FormerlySerializedAs("cloneSettings")]
     [SerializeField]
     private bool _cloneSettings;
 
@@ -40,17 +39,14 @@ public class CelestialBodyGenerator : MonoBehaviour
     private ShapeGenerator _shapeGenerator;
     private ColorGenerator _colorGenerator;
 
-[FormerlySerializedAs("rootLOD")]
     [SerializeField]
     [Range(1, 32)]
     private int _rootLOD = 1;
     private TerrainChunk[] _rootChunks;
 
 
-[FormerlySerializedAs("randomSeed")]
     [SerializeField]
     private bool _randomSeed;
-[FormerlySerializedAs("seedRange")]
     [SerializeField]
     private Vector2 _seedRange = new Vector2(-999, 999);
 

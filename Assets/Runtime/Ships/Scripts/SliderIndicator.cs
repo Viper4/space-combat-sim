@@ -7,11 +7,9 @@ using System.Linq;
 
 public class SliderIndicator : MonoBehaviour
 {
-[FormerlySerializedAs("sliders")]
     [SerializeField]
     private List<Slider> _sliders = new List<Slider>();
     private List<Image> _fillImages = new List<Image>();
-[FormerlySerializedAs("texts")]
     [SerializeField]
     private List<TextMeshProUGUI> _texts = new List<TextMeshProUGUI>();
     
@@ -22,14 +20,11 @@ public class SliderIndicator : MonoBehaviour
         Decimal,
         Division
     }
-[FormerlySerializedAs("textType")]
     [SerializeField]
     private TextType _textType = TextType.Raw;
-[FormerlySerializedAs("textFormat")]
     [SerializeField]
     private string _textFormat = "F2";
 
-[FormerlySerializedAs("progressGradient")]
     [SerializeField]
     private Gradient _progressGradient;
 

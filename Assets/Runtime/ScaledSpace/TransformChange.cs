@@ -11,10 +11,8 @@ public class TransformChange : MonoBehaviour
     public event TransformChangeEvent OnRotationChange;
 
 
-[FormerlySerializedAs("trackPosition")]
     [SerializeField]
     private bool _trackPosition;
-[FormerlySerializedAs("trackRotation")]
     [SerializeField]
     private bool _trackRotation;
 

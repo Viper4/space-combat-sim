@@ -3,37 +3,27 @@ using UnityEngine.Serialization;
 
 public class PreviewRendering : MonoBehaviour
 {
-[FormerlySerializedAs("start")]
     [SerializeField]
     private Transform _start;
-[FormerlySerializedAs("end")]
     [SerializeField]
     private Transform _end;
-[FormerlySerializedAs("transformLerpSpeed")]
     [SerializeField]
     private float _transformLerpSpeed = 1f;
-[FormerlySerializedAs("lerpTransforms")]
     [SerializeField]
     private bool _lerpTransforms = true;
 
-[FormerlySerializedAs("speedOfLight")]
     [SerializeField]
     private float _speedOfLight = 1f;
-[FormerlySerializedAs("startSpeed")]
     [SerializeField]
     private float _startSpeed = -1f;
-[FormerlySerializedAs("endSpeed")]
     [SerializeField]
     private float _endSpeed = 1f;
-[FormerlySerializedAs("velocityLerpSpeed")]
     [SerializeField]
     private float _velocityLerpSpeed = 0.5f;
-[FormerlySerializedAs("changeSkyboxMaterial")]
     [SerializeField]
     private bool _changeSkyboxMaterial;
 
     [Tooltip("Seconds spent easing position direction when the velocity sign flips.")]
-[FormerlySerializedAs("directionTransitionTime")]
     [SerializeField]
     private float _directionTransitionTime = 1f;
 

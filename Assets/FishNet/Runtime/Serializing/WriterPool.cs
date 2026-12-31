@@ -88,7 +88,13 @@ namespace FishNet.Serializing
             Stack<PooledWriter> stack;
             PooledWriter result;
             // There is already one pooled.
+            //Emptied stacks are kept so StoreLength can reuse them.
             if (_lengthPool.TryGetValue(index, out stack) && stack.TryPop(out result))
+            {
+                result.Clear(networkManager);
+            }
+            // There is a larger writer pooled.
+            else if (TryPopLengthWriterAbove(index, out result))
             {
                 result.Clear(networkManager);
             }
@@ -105,6 +111,43 @@ namespace FishNet.Serializing
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Tries to pop the closest writer from a bucket above minimum index.
+        /// </summary>
+        private static bool TryPopLengthWriterAbove(int minimumIndex, out PooledWriter writer)
+        {
+            int foundIndex = int.MaxValue;
+            Stack<PooledWriter> foundStack = null;
+
+            foreach (KeyValuePair<int, Stack<PooledWriter>> entry in _lengthPool)
+            {
+                if (entry.Key <= minimumIndex)
+                    continue;
+                if (entry.Value.Count == 0)
+                    continue;
+                if (entry.Key < foundIndex)
+                {
+                    foundIndex = entry.Key;
+                    foundStack = entry.Value;
+                }
+            }
+
+            if (foundStack == null)
+            {
+                writer = null;
+                return false;
+            }
+
+            bool popped = foundStack.TryPop(out writer);
+            if (!popped)
+            {
+                writer = null;
+                return false;
+            }
+
+            return true;
         }
 
         /// <summary>

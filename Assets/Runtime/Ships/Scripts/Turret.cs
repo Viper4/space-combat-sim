@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -6,6 +6,7 @@ using SpaceStuff;
 using System;
 using Random = UnityEngine.Random;
 using FishNet.Object;
+using FishNet.Object.Synchronizing;
 using FishNet.Connection;
 using FishNet.Transporting;
 
@@ -15,10 +16,10 @@ public class Turret : NetworkBehaviour
     [Header("Parts")]
     public StatSystem statSystem;
     public TurretSystem turretSystem;
-[FormerlySerializedAs("ship")]
+
     [SerializeField]
     private Ship _ship;
-[FormerlySerializedAs("origin")]
+
     [SerializeField]
     private Transform _origin;
     public Transform platform;
@@ -31,39 +32,37 @@ public class Turret : NetworkBehaviour
     protected LayerMask ignoreLayers;
     private float _currentYaw;
     private float _currentPitch;
-[FormerlySerializedAs("minAngles")]
     [SerializeField]
     private Vector3 _minAngles;
-[FormerlySerializedAs("maxAngles")]
+
     [SerializeField]
     private Vector3 _maxAngles;
-[FormerlySerializedAs("rotateSpeed")]
+
     [SerializeField]
     private float _rotateSpeed = 180f;
 
     [Header("Shooting")]
-[FormerlySerializedAs("maxAmmo")]
+
     [SerializeField]
     private int _maxAmmo;
     private int _ammo;
-    private int _lastAmmo; // _ammo during the last sync
-[FormerlySerializedAs("maxShootDelta")]
+    private readonly SyncVar<int> _replicatedAmmo = new(-1);
+    private readonly SyncVar<float> _replicatedHealth = new(-1f);
+
     [SerializeField]
     private float _maxShootDelta = 0.05f;
     [Tooltip("One bullet per _fireRate seconds.")]
-[FormerlySerializedAs("fireRate")]
+
     [SerializeField]
     private float _fireRate = 0.15f;
     private float _fireTimer;
     [Tooltip("How often to sync _ammo count with owner in Hz.")]
-[FormerlySerializedAs("ammoSyncRate")]
+
     [SerializeField]
     private float _ammoSyncRate = 2f;
-    private float _invSyncRate;
-    private float _syncTimer;
     [SerializeField]
     protected GameObject projectilePrefab;
-[FormerlySerializedAs("shootParticles")]
+
     [SerializeField]
     private GameObject _shootParticles;
     [SerializeField]
@@ -73,16 +72,16 @@ public class Turret : NetworkBehaviour
     protected int tracerInterval = 3;
     protected int tracerCounter = 0;
 
-[FormerlySerializedAs("casingPoint")]
+
     [SerializeField]
     private Transform _casingPoint;
-[FormerlySerializedAs("casingRandomness")]
+
     [SerializeField]
     private float _casingRandomness = 0.1f;
-[FormerlySerializedAs("casingPrefab")]
+
     [SerializeField]
     private GameObject _casingPrefab;
-[FormerlySerializedAs("casingSpeed")]
+
     [SerializeField]
     private float _casingSpeed = 5;
 
@@ -94,12 +93,12 @@ public class Turret : NetworkBehaviour
     public int turnIndex;
 
     [Header("Targeting")]
-[FormerlySerializedAs("accelerationHeuristic")]
+
     [SerializeField]
     [Range(0, 1)]
     [Tooltip("0=only use velocity to estimate target arrival time, 1=acceleration dominant estimate of arrival time")]
     private float _accelerationHeuristic = 0.5f;
-[FormerlySerializedAs("explosiveTag")]
+
     [SerializeField]
     private string _explosiveTag;
 
@@ -113,28 +112,28 @@ public class Turret : NetworkBehaviour
     public GameObject UIModel;
 
     [Header("Destruction")]
-[FormerlySerializedAs("damagedThreshold")]
+
     [SerializeField]
     [Tooltip("Percent of health lost before enabling damaged particles.")]
     private float _damagedThreshold = 0.5f;
-[FormerlySerializedAs("damagedParticles")]
+
     [SerializeField]
     private ParticleSystem _damagedParticles;
-[FormerlySerializedAs("aliveGameObject")]
+
     [SerializeField]
     private GameObject _aliveGameObject;
-[FormerlySerializedAs("destroyedGameObject")]
+
     [SerializeField]
     private GameObject _destroyedGameObject;
 
     private List<Collider> _ignoreColliders = new List<Collider>();
 
-[FormerlySerializedAs("test")]
+
     [SerializeField]
     private bool _logError;
     private Queue<KeyValuePair<float, Vector3d>> predictions = new Queue<KeyValuePair<float, Vector3d>>();
 
-[FormerlySerializedAs("overrideShoot")]
+
     [SerializeField]
     private bool _overrideShoot = false;
 
@@ -154,8 +153,9 @@ public class Turret : NetworkBehaviour
             turretSystem.StartTargetSearch += ResetTargetSearch;
             turretSystem.CheckTarget += CheckTarget;
         }
-        SetCurrentAmmo(_maxAmmo);
-        _invSyncRate = 1f / _ammoSyncRate;
+        _ammo = _maxAmmo;
+        if (float.IsFinite(_ammoSyncRate) && _ammoSyncRate > 0f)
+            _replicatedAmmo.UpdateSendRate(1f / _ammoSyncRate);
     }
 
     private void OnDestroy()
@@ -166,13 +166,56 @@ public class Turret : NetworkBehaviour
         turretSystem.CheckTarget -= CheckTarget;
     }
 
+    public override void OnStartServer()
+    {
+        base.OnStartServer();
+        _replicatedAmmo.Value = _ammo;
+        PublishHealth(statSystem.health);
+        statSystem.HealthChanged += PublishHealth;
+    }
+
+    public override void OnStopServer()
+    {
+        statSystem.HealthChanged -= PublishHealth;
+        WantsToShoot = false;
+        base.OnStopServer();
+    }
+
+    private void PublishHealth(float value) => _replicatedHealth.Value = value;
+
+    private void ReplicateHealth(float previous, float value, bool asServer)
+    {
+        if (!asServer && !IsServerInitialized)
+            statSystem.ApplyReplicatedHealth(value);
+    }
+
+    private void ReplicateAmmo(int previous, int value, bool asServer)
+    {
+        if (!asServer && !IsServerInitialized && value >= 0)
+        {
+            _ammo = value;
+            OnAmmoChanged?.Invoke(_ammo);
+        }
+    }
+
     public override void OnStartClient()
     {
         base.OnStartClient();
+        _replicatedAmmo.OnChange += ReplicateAmmo;
+        _replicatedHealth.OnChange += ReplicateHealth;
+        ReplicateAmmo(-1, _replicatedAmmo.Value, false);
+        ReplicateHealth(-1f, _replicatedHealth.Value, false);
         if (!IsOwner)
             return;
         turretSystem.StartTargetSearch += ResetTargetSearch;
         turretSystem.CheckTarget += CheckTarget;
+    }
+
+    public override void OnStopClient()
+    {
+        _replicatedAmmo.OnChange -= ReplicateAmmo;
+        _replicatedHealth.OnChange -= ReplicateHealth;
+        base.OnStopClient();
     }
 
     private void Update()
@@ -288,50 +331,22 @@ public class Turret : NetworkBehaviour
                     SetShootDesire(false);
                 }
             }
-            TryFire();
         }
-        else if (IsServerInitialized)
-        {
-            // Server
+
+        if (IsOffline || IsServerInitialized)
             TryFire();
-            if (_syncTimer > _invSyncRate)
-            {
-                _syncTimer = 0f;
-                if (_lastAmmo != _ammo)
-                {
-                    SetAmmoCountTargetRpc(Owner, _ammo);
-                    _lastAmmo = _ammo;
-                }
-            }
-            _syncTimer += Time.fixedDeltaTime;
-        }
-        else
-        {
-            // Observer
-            TryFire();
-        }
     }
 
     [ServerRpc]
-    private void ServerReceiveTarget(int objectId, Channel channel = Channel.Unreliable)
+    private void ServerReceiveTarget(int objectId, NetworkConnection sender = null)
     {
-        if (objectId == -1)
-        {
-            CurrentTarget = null;
-            ObserversReceiveTarget(-1);
+        if (sender == null || !sender.IsActive || sender.ClientId != OwnerId)
             return;
-        }
-        if (!ClientManager.Objects.Spawned.TryGetValue(objectId, out var networkObject))
-        {
-            Debug.LogError(GameLog.NetworkObjectNotFound(this, "ServerReceiveTarget", objectId));
+
+        RadarTarget target = null;
+        if (objectId != -1 && (!_ship.isStarted || (_ship.radarTarget.attachedRadar == null || !_ship.radarTarget.attachedRadar.TryResolveWeaponTarget(objectId, out target))))
             return;
-        }
-        if (!networkObject.TryGetComponent<RadarTarget>(out var radarTarget))
-        {
-            Debug.LogError(GameLog.ComponentNotFound(this, "ServerReceiveTarget", networkObject, "RadarTarget"));
-            return;
-        }
-        CurrentTarget = radarTarget;
+        CurrentTarget = target;
         ObserversReceiveTarget(objectId);
     }
 
@@ -365,7 +380,7 @@ public class Turret : NetworkBehaviour
             {
                 ServerReceiveTarget(-1);
             }
-            else
+            else if (radarTarget.NetworkObject != null)
             {
                 ServerReceiveTarget(radarTarget.NetworkObject.ObjectId);
             }
@@ -374,23 +389,23 @@ public class Turret : NetworkBehaviour
 
     private void TryFire()
     {
-        if (WantsToShoot && CanShoot() && turretSystem.RequestToShoot(turnIndex))
-        {
-            if (IsOffline || IsServerInitialized)
-            {
-                FireRealBullet();
-            }
-            else
-            {
-                FireVisualBullet();
-            }
-            _fireTimer = 0f;
-        }
+        if (!WantsToShoot)
+            return;
+
+        GetRaycastHit(out _);
+        if (!CanShoot() || !turretSystem.RequestToShoot(turnIndex))
+            return;
+
+        SetCurrentAmmo(_ammo - 1);
+        FireBullet(false);
+        if (IsServerInitialized)
+            FireBulletObserversRpc();
+        _fireTimer = 0f;
     }
 
     public bool CanShoot()
     {
-        return _active && !_obstructed && _ammo > 0 && _fireTimer > _fireRate;
+        return _active && _ship.isStarted && statSystem.health > 0f && !_obstructed && _ammo > 0 && _fireTimer > _fireRate;
     }
 
     private void ResetTargetSearch()
@@ -482,21 +497,12 @@ public class Turret : NetworkBehaviour
     }
 
     [ServerRpc]
-    private void SetShootServerRpc(bool shoot)
+    private void SetShootServerRpc(bool shoot, NetworkConnection sender = null)
     {
-        WantsToShoot = shoot;
-        if (WantsToShoot)
-        {
-            // Need to update _obstructed bool on server
-            GetRaycastHit(out _);
-        }
-    }
+        if (sender == null || !sender.IsActive || sender.ClientId != OwnerId)
+            return;
 
-    [TargetRpc]
-    private void SetAmmoCountTargetRpc(NetworkConnection conn, int ammo)
-    {
-        _ammo = ammo;
-        OnAmmoChanged?.Invoke(_ammo);
+        WantsToShoot = shoot && _active && _ship.isStarted && statSystem.health > 0f;
     }
 
     public void SetShootDesire(bool shoot)
@@ -508,129 +514,66 @@ public class Turret : NetworkBehaviour
         WantsToShoot = shoot;
         if (WantsToShoot)
             GetRaycastHit(out _); // Update _obstructed
-        if (IsOwner)
+        if (IsOwner && !IsServerInitialized)
             SetShootServerRpc(shoot);
         OnWantsToShootChanged?.Invoke();
     }
 
-    /// <summary>
-    /// Shoot a bullet purely for visual effect. This is for non-server clients to maintain server authority for physics.
-    /// </summary>
-    private void FireVisualBullet()
+    [ObserversRpc(ExcludeServer = true)]
+    private void FireBulletObserversRpc()
     {
-        Vector3d realBulletPoint = _ship.scaledRigidbody.scaledTransform.TransformRenderPoint(firePoint.position);
-        // Retarded hack needed to prevent ScaledTransform from running Awake() and overriding transform.position with a zero Vector realPosition
-        firePoint.gameObject.SetActive(false);
-        ScaledRigidbody projectileRB = Instantiate(projectilePrefab, firePoint.position, firePoint.rotation, firePoint).GetComponent<ScaledRigidbody>();
-        ScaledTransform projectileScaledTransform = projectileRB.GetComponent<ScaledTransform>();
-        projectileScaledTransform.realPosition = realBulletPoint;
-        
-        firePoint.gameObject.SetActive(true);
-        projectileRB.transform.SetParent(null);
-        // These methods need ScaledRigidbody to be initialized, so we call Awake() by setting it _active before calling these
-        projectileRB.velocity = _ship.scaledRigidbody.velocity + (firePoint.forward * projectileSpeed).ToVector3d();
-        projectileRB.DestroyScaledColliders(); // Server takes authority over simulating physics
-
-        Collider projectileCollider = projectileRB.GetComponent<Collider>();
-        foreach(Collider collider in _ignoreColliders)
-        {
-            Physics.IgnoreCollision(projectileCollider, collider, true);
-        }
-        
-        if (projectileRB.TryGetComponent<TrailRenderer>(out var trailRenderer))
-        {
-            if (tracerInterval == -1 || tracerCounter < tracerInterval)
-            {
-                trailRenderer.enabled = false;
-                tracerCounter++;
-            }
-            else
-            {
-                trailRenderer.enabled = true;
-                tracerCounter = 0;
-            }
-        }
-
-        if (_ship.scaledRigidbody.scaledTransform.visible && _shootParticles != null)
-        {
-            Instantiate(_shootParticles, firePoint.position, firePoint.rotation, transform).GetComponent<ScaledRigidbody>();
-        }
-
-        if (_casingPoint != null && _casingPrefab != null)
-        {
-            Vector3d realCasingPoint = _ship.scaledRigidbody.scaledTransform.TransformRenderPoint(_casingPoint.position);
-            ScaledRigidbody casingRigidbody = Instantiate(_casingPrefab, _casingPoint.position, _casingPoint.rotation).GetComponent<ScaledRigidbody>();
-            casingRigidbody.scaledTransform.realPosition = realCasingPoint;
-            casingRigidbody.angularVelocity = Random.insideUnitSphere * _casingRandomness;
-            casingRigidbody.velocity = _ship.scaledRigidbody.velocity + ((_casingPoint.up + Random.insideUnitSphere * _casingRandomness) * _casingSpeed).ToVector3d();
-        }
+        FireBullet(true);
     }
 
-    private void FireRealBullet()
+    private void FireBullet(bool visualOnly)
     {
-        _ammo--;
         Vector3d realBulletPoint = _ship.scaledRigidbody.scaledTransform.TransformRenderPoint(firePoint.position);
-        // Retarded hack needed to prevent ScaledTransform from running Awake() and overriding transform.position with a zero Vector realPosition
         firePoint.gameObject.SetActive(false);
-        ScaledRigidbody projectileRB = Instantiate(projectilePrefab, firePoint.position, firePoint.rotation, firePoint).GetComponent<ScaledRigidbody>();
-        ScaledTransform projectileScaledTransform = projectileRB.GetComponent<ScaledTransform>();
-        projectileScaledTransform.realPosition = realBulletPoint;
+        ScaledRigidbody projectile = Instantiate(projectilePrefab, firePoint.position, firePoint.rotation, firePoint).GetComponent<ScaledRigidbody>();
+        projectile.GetComponent<ScaledTransform>().realPosition = realBulletPoint;
 
         firePoint.gameObject.SetActive(true);
-        projectileRB.transform.SetParent(null);
-        // These methods need ScaledRigidbody to be initialized, so we call Awake() by setting it _active before calling these
-        projectileRB.velocity = _ship.scaledRigidbody.velocity + (firePoint.forward * projectileSpeed).ToVector3d();
-        projectileRB.IgnoreScaledRigidbody(_ship.scaledRigidbody, true);
+        projectile.transform.SetParent(null);
+        projectile.velocity = _ship.scaledRigidbody.velocity + (firePoint.forward * projectileSpeed).ToVector3d();
 
-        Collider projectileCollider = projectileRB.GetComponent<Collider>();
-        foreach(Collider collider in _ignoreColliders)
+        if (visualOnly)
         {
-            Physics.IgnoreCollision(projectileCollider, collider, true);
+            projectile.GetComponent<Bullet>().MakeVisualOnly();
+        }
+        else
+        {
+            projectile.IgnoreScaledRigidbody(_ship.scaledRigidbody, true);
+            Collider projectileCollider = projectile.GetComponent<Collider>();
+            foreach (Collider collider in _ignoreColliders)
+            {
+                if (collider != null)
+                    Physics.IgnoreCollision(projectileCollider, collider, true);
+            }
         }
 
-        if (projectileRB.TryGetComponent<TrailRenderer>(out var trailRenderer))
+        if (projectile.TryGetComponent(out TrailRenderer trailRenderer))
         {
-            if (tracerCounter >= tracerInterval)
-            {
-                trailRenderer.enabled = true;
-                tracerCounter = 0;
-            }
-            else
-            {
-                trailRenderer.enabled = false;
-                tracerCounter++;
-            }
+            trailRenderer.enabled = tracerInterval >= 0 && tracerCounter >= tracerInterval;
+            tracerCounter = trailRenderer.enabled ? 0 : tracerCounter + 1;
         }
 
         if (_ship.scaledRigidbody.scaledTransform.visible && _shootParticles != null)
-        {
-            Instantiate(_shootParticles, firePoint.position, firePoint.rotation, transform).GetComponent<ScaledRigidbody>();
-        }
+            Instantiate(_shootParticles, firePoint.position, firePoint.rotation, transform);
 
         if (_casingPoint != null && _casingPrefab != null)
         {
             Vector3d realCasingPoint = _ship.scaledRigidbody.scaledTransform.TransformRenderPoint(_casingPoint.position);
-            ScaledRigidbody casingRigidbody = Instantiate(_casingPrefab, _casingPoint.position, _casingPoint.rotation).GetComponent<ScaledRigidbody>();
-            casingRigidbody.scaledTransform.realPosition = realCasingPoint;
-            casingRigidbody.angularVelocity = Random.insideUnitSphere * _casingRandomness;
-            casingRigidbody.velocity = _ship.scaledRigidbody.velocity + ((_casingPoint.up + Random.insideUnitSphere * _casingRandomness) * _casingSpeed).ToVector3d();
-        }
-
-        if (_isOwnerOrOffline)
-        {
-            OnAmmoChanged?.Invoke(_ammo);
-        }
-        else if (IsServerInitialized)
-        {
-            // Synchronize _ammo count with owner
-            SetAmmoCountTargetRpc(Owner, _ammo);
+            ScaledRigidbody casing = Instantiate(_casingPrefab, _casingPoint.position, _casingPoint.rotation).GetComponent<ScaledRigidbody>();
+            casing.scaledTransform.realPosition = realCasingPoint;
+            casing.angularVelocity = Random.insideUnitSphere * _casingRandomness;
+            casing.velocity = _ship.scaledRigidbody.velocity + ((_casingPoint.up + Random.insideUnitSphere * _casingRandomness) * _casingSpeed).ToVector3d();
         }
     }
 
     public bool GetRaycastHit(out RaycastHit hit)
     {
         bool gotHit = Physics.Raycast(_origin.position, _origin.forward, out hit, Mathf.Infinity, ~ignoreLayers, QueryTriggerInteraction.Ignore);
-        _obstructed = gotHit && hit.transform == _ship.transform;
+        _obstructed = gotHit && hit.transform.GetComponentInParent<Ship>() == _ship;
         return gotHit;
     }
 
@@ -650,6 +593,8 @@ public class Turret : NetworkBehaviour
 
     public void Repair(float healAmount)
     {
+        if (!StatSystem.HasCombatAuthority || !float.IsFinite(healAmount) || healAmount <= 0f)
+            return;
         statSystem.Heal(healAmount);
         _aliveGameObject.SetActive(true);
         _destroyedGameObject.SetActive(false);
@@ -668,7 +613,15 @@ public class Turret : NetworkBehaviour
 
     public void SetCurrentAmmo(int value)
     {
-        _ammo = Mathf.Clamp(value, 0, _maxAmmo);
+        if (!StatSystem.HasCombatAuthority)
+            return;
+        int ammo = Mathf.Clamp(value, 0, _maxAmmo);
+        if (ammo == _ammo)
+            return;
+        _ammo = ammo;
+        if (IsServerInitialized)
+            _replicatedAmmo.Value = _ammo;
+        OnAmmoChanged?.Invoke(_ammo);
     }
 
     public int GetMaxAmmo()
@@ -677,9 +630,13 @@ public class Turret : NetworkBehaviour
     }
 
     [ServerRpc]
-    private void ServerReceiveActive(bool active)
+    private void ServerReceiveActive(bool active, NetworkConnection sender = null)
     {
+        if (sender == null || !sender.IsActive || sender.ClientId != OwnerId)
+            return;
         _active = active;
+        if (!active)
+            WantsToShoot = false;
         ObserversReceiveActive(active);
     }
 

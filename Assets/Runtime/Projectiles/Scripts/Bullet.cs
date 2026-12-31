@@ -1,23 +1,17 @@
-using System.Collections;
-using System.Collections.Generic;
-using SpaceStuff;
+﻿using SpaceStuff;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-/// <summary>
-/// No need for NetworkBehaviour since we only sychronize the instantiation and let each client visually simulate the bullet.
-/// Actual physics and effects of the bullet is handled by server only to determine hits/detonations/etc.
-/// </summary>
 [RequireComponent(typeof(ScaledRigidbody))]
 public class Bullet : MonoBehaviour
 {
     private ScaledRigidbody _scaledRigidbody;
+    private bool _visualOnly;
+    private bool _impacted;
 
-[FormerlySerializedAs("damageAmount")]
     [SerializeField]
     [Tooltip("Additional damage to apply besides already calculated collision damage.")]
     private float _damageAmount = 10;
-[FormerlySerializedAs("destroyDelay")]
     [SerializeField]
     private float _destroyDelay = 5;
 
@@ -36,52 +30,39 @@ public class Bullet : MonoBehaviour
         _scaledRigidbody.OnScaledCollisionEnter -= OnScaledCollide;
     }
 
+    internal void MakeVisualOnly()
+    {
+        _visualOnly = true;
+        _scaledRigidbody.EnableScaledColliders(false);
+        _scaledRigidbody.DestroyScaledColliders();
+        _scaledRigidbody.attachedRigidbody.detectCollisions = false;
+    }
+
     private void OnScaledCollide(ScaledSpacePhysics.CollisionInfo collisionInfo)
     {
-        switch(collisionInfo.transformB.tag)
-        {
-            case "Ship":
-                Ship ship = collisionInfo.transformB.GetComponent<Ship>();
-                ship.statSystem.Damage(_damageAmount);
-                break;
-            case "Torpedo":
-                collisionInfo.transformB.GetComponent<Torpedo>().Detonate(null);
-                break;
-            case "Shields":
-                collisionInfo.transformB.GetComponent<Shields>().Damage(_damageAmount, collisionInfo.contactPoint.ToVector3());
-                break;
-            default:
-                if (collisionInfo.transformB.TryGetComponent<StatSystem>(out var statSystem))
-                {
-                    statSystem.Damage(_damageAmount);
-                }
-                break;
-        }
-        Destroy(gameObject);
+        ResolveImpact(collisionInfo.transformB, collisionInfo.contactPoint);
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        Vector3 contactPoint = collision.GetContact(0).point;
-        switch(collision.transform.tag)
-        {
-            case "Ship":
-                Ship ship = collision.transform.GetComponent<Ship>();
-                ship.statSystem.Damage(_damageAmount);
-                break;
-            case "Torpedo":
-                collision.transform.GetComponent<Torpedo>().Detonate(null);
-                break;
-            case "Shields":
-                collision.transform.GetComponent<Shields>().Damage(_damageAmount, contactPoint);
-                break;
-            default:
-                if (collision.transform.TryGetComponent<StatSystem>(out var statSystem))
-                {
-                    statSystem.Damage(_damageAmount);
-                }
-                break;
-        }
+        if (collision.contactCount == 0 || _visualOnly)
+            return;
+
+        Vector3d realPoint = _scaledRigidbody.scaledTransform.TransformRenderPoint(collision.GetContact(0).point);
+        ResolveImpact(collision.collider.transform, realPoint);
+    }
+
+    private void ResolveImpact(Transform target, Vector3d realPoint)
+    {
+        if (_impacted || _visualOnly || !StatSystem.HasCombatAuthority || target == null)
+            return;
+
+        _impacted = true;
+        Torpedo torpedo = target.GetComponentInParent<Torpedo>();
+        if (torpedo != null)
+            torpedo.Detonate(null);
+        else
+            Ship.ApplyImpact(target, _damageAmount, realPoint, false);
         Destroy(gameObject);
     }
 }

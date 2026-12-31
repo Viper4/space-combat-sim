@@ -1,108 +1,93 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Net;
+using System.Net.Sockets;
 using System.Text;
-using System.Threading;
-using FishNet;
-using FishNet.Connection;
-using FishNet.Managing.Server;
+using System.Threading.Tasks;
+using FishNet.Managing;
+using FishNet.Managing.Scened;
 using FishNet.Object;
 using FishNet.Transporting;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.Networking;
+using UnityEngine.Serialization;
 using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
 public class LobbyManager : MonoBehaviour
 {
-    public static LobbyManager Instance { get; private set; }
-
-    // -- Inspector --------------------------------------------------------------
+    private const string MenuScene = "StartScene";
+    private const string GameScene = "MainScene";
+    private const float AddressLookupTimeout = 5f;
+    private const int InviteLookupTimeout = 5;
 
     [Header("Main Server")]
-[FormerlySerializedAs("mainServerAddress")]
+    [FormerlySerializedAs("mainServerAddress")]
     [SerializeField]
-    private string _mainServerAddress = "This shit dont exist yet ☺";
-[FormerlySerializedAs("mainServerPort")]
+    private string _mainServerAddress;
+    [FormerlySerializedAs("mainServerPort")]
     [SerializeField]
-    private ushort _mainServerPort    = 7770;
+    private ushort _mainServerPort = 7770;
 
     [Header("Private Lobby")]
-[FormerlySerializedAs("privateServerPort")]
+    [FormerlySerializedAs("privateServerPort")]
     [SerializeField]
     private ushort _privateServerPort = 7771;
-
-    [Header("Connection Diagnostics")]
-    [Tooltip("Match this to Tugboat's ClientConnectTimeout / 1000. Default Tugboat value is 5.")]
-[FormerlySerializedAs("connectionTimeoutSeconds")]
-    [SerializeField]
-    private float _connectionTimeoutSeconds = 5f;
-    [Tooltip("If LocalConnectionState reaches Started but drops again within this window, "
-           + "we report 'server full' rather than a generic disconnect.")]
-[FormerlySerializedAs("kickWindowSeconds")]
-    [SerializeField]
-    private float _kickWindowSeconds = 2f;
-
-
-[FormerlySerializedAs("playerInfoRelayPrefab")]
+    [FormerlySerializedAs("playerInfoRelayPrefab")]
     [SerializeField]
     private NetworkObject _playerInfoRelayPrefab;
 
-    // -- State ------------------------------------------------------------------
+    [Header("Connection Diagnostics")]
+    [Tooltip("Timeout in seconds for client connection and authentication.")]
+    [FormerlySerializedAs("connectionTimeoutSeconds")]
+    [SerializeField]
+    private float _connectionTimeoutSeconds = 5f;
+    [FormerlySerializedAs("kickWindowSeconds")]
+    [SerializeField]
+    private float _kickWindowSeconds = 2f;
 
     public enum LobbyState
     {
         Disconnected,
-        Connecting,  // DNS check or connection attempt in progress
-        Hosting,     // This machine is running a listen-server + local client
-        Connected    // Fully connected to a remote server
+        Connecting,
+        Hosting,
+        Connected,
+        Disconnecting,
+        Offline
     }
 
-    public LobbyState State  { get; private set; } = LobbyState.Disconnected;
-    public bool       IsHosting => _isHosting;
+    private enum ConnectTarget
+    {
+        MainServer,
+        PrivateLobby,
+        LocalHost
+    }
 
-    // -- Events -----------------------------------------------------------------
+    public static LobbyManager Instance { get; private set; }
+    public LobbyState State { get; private set; } = LobbyState.Disconnected;
+    public bool IsHosting => State == LobbyState.Hosting;
+    public string InviteCode { get; private set; }
+    public bool IsInviteLookupPending { get; private set; }
 
-    /// <summary>Fired whenever State changes.</summary>
     public event Action<LobbyState> OnStateChanged;
-
-    /// <summary>
-    /// Fired on any unintentional connection failure or drop.
-    /// The string is a human-readable, display-ready message.
-    /// </summary>
     public event Action<string> OnConnectionFailed;
-
-    /// <summary>
-    /// Fired on the hosting client after HostPrivateLobby() once the public IP
-    /// is resolved.  The string is a base-64 invite code.
-    /// </summary>
     public event Action<string> OnInviteCodeReady;
-
-    /// <summary>
-    /// Fired on the hosting client whenever a remote player joins or leaves.
-    /// arg1 = current player count (includes the host).
-    /// arg2 = max players (0 = unlimited).
-    /// </summary>
     public event Action<int, int> OnPlayerCountChanged;
 
-    // -- Private ----------------------------------------------------------------
-
-    private bool _isHosting;
-    private int  _maxPlayers = 16; // 0 = unlimited
-
-    // Connection diagnostics — set on every attempt, read in ClassifyAndFireFailure()
-    private enum ConnectTarget { MainServer, PrivateLobby }
-    private ConnectTarget _connectTarget;
-    private string  _lastAttemptedAddress;
-    private ushort  _lastAttemptedPort;
-    private float   _connectionStartTime;  // Time.time when StartConnection() was called
-    private bool    _everReachedStarted;   // true once LocalConnectionState.Started fires
-    private float   _connectedStartTime;   // Time.time when Started first fired
-    private bool    _disconnectingIntentionally; // Set by Disconnect() to suppress error messages
-
+    private NetworkManager _networkManager;
+    private Transport Transport => _networkManager.TransportManager.Transport;
+    private NetworkObject _hostRelay;
+    private UnityWebRequest _inviteRequest;
+    private int _sessionVersion;
+    private int _maxPlayers;
     private string _localUsername;
+    private bool _gameStartRequested;
 
-    // -- Lifecycle --------------------------------------------------------------
+    private ConnectTarget _connectTarget;
+    private string _lastAttemptedAddress;
+    private ushort _lastAttemptedPort;
+    private float _connectionStartTime;
+    private bool _transportConnected;
+    private float _connectedStartTime;
 
     private void Awake()
     {
@@ -111,95 +96,108 @@ public class LobbyManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
         Instance = this;
+        _networkManager = GetComponentInParent<NetworkManager>();
         if (transform.parent == null)
             DontDestroyOnLoad(gameObject);
     }
 
     private void OnEnable()
     {
-        InstanceFinder.ClientManager.OnClientConnectionState += HandleClientState;
-        InstanceFinder.ServerManager.OnServerConnectionState += HandleServerState;
+        if (Instance != this || _networkManager == null)
+            return;
+
+        _networkManager.ClientManager.OnClientConnectionState += HandleClientState;
+        _networkManager.ClientManager.OnAuthenticated += HandleClientAuthenticated;
+        _networkManager.ServerManager.OnServerConnectionState += HandleServerState;
+        PlayerRegistry.Changed += UpdatePlayerCount;
     }
 
     private void OnDisable()
     {
-        if (InstanceFinder.ClientManager != null)
+        if (Instance != this)
+            return;
+
+        CancelAsyncWork();
+        StopAllCoroutines();
+        if (_networkManager != null && _networkManager.TransportManager != null)
         {
-            InstanceFinder.ClientManager.OnClientConnectionState -= HandleClientState;
-            InstanceFinder.ClientManager.OnRemoteConnectionState -= HandleRemoteConnectionClient;
+            _networkManager.ClientManager.OnClientConnectionState -= HandleClientState;
+            _networkManager.ClientManager.OnAuthenticated -= HandleClientAuthenticated;
+            _networkManager.ServerManager.OnServerConnectionState -= HandleServerState;
+
+            if (State != LobbyState.Disconnected)
+                StopSessionTransport();
         }
-        if (InstanceFinder.ServerManager != null)
-        {
-            InstanceFinder.ServerManager.OnServerConnectionState -= HandleServerState;
-            InstanceFinder.ServerManager.OnRemoteConnectionState -= HandleRemoteConnectionServer;
-        }
+
+        PlayerRegistry.Changed -= UpdatePlayerCount;
+        _gameStartRequested = false;
+        State = LobbyState.Disconnected;
     }
 
-    // -- Public API -------------------------------------------------------------
-
-    public void InvokeConnectionFail(string reason)
+    private void OnDestroy()
     {
-        OnConnectionFailed?.Invoke(reason);
-    }
-
-    public void UpdatePlayerCount()
-    {
-        OnPlayerCountChanged?.Invoke(InstanceFinder.ClientManager.Clients.Count, _maxPlayers);
+        if (Instance == this)
+            Instance = null;
     }
 
     public void LoadSingleplayer()
     {
-        SceneLoader.Instance.BeginOfflineLoad("MainScene");
+        if (!CanBeginSession())
+            return;
+
+        SetState(LobbyState.Offline);
+        if (State == LobbyState.Offline && !SceneLoader.Instance.TryBeginOfflineLoad(GameScene))
+            EndSession("Could not load the game scene.");
     }
 
-    /// <summary>Connect to the always-on main server.</summary>
     public void ConnectToMainServer()
     {
-        if (State != LobbyState.Disconnected)
-            return;
-        SetState(LobbyState.Connecting);
-        StartCoroutine(ValidateAndConnect(_mainServerAddress, _mainServerPort, ConnectTarget.MainServer));
+        BeginJoin(_mainServerAddress, _mainServerPort, ConnectTarget.MainServer);
     }
 
-    /// <summary>
-    /// Start a private listen-server lobby on this machine.
-    /// Fires OnInviteCodeReady once the public IP is resolved.
-    /// </summary>
-    /// <param name="maxPlayers">
-    /// Maximum concurrent players including the host.  0 = unlimited.
-    /// </param>
     public void HostPrivateLobby(int maxPlayers = 0)
     {
-        if (State != LobbyState.Disconnected)
+        if (!CanBeginSession())
             return;
 
-        _isHosting              = true;
-        _maxPlayers             = Mathf.Max(0, maxPlayers);
-        _everReachedStarted     = false;
-        _disconnectingIntentionally = false;
-
-        // Server starts first, then the local client connects to loopback.
-        SetPort(_privateServerPort);
-        if (!InstanceFinder.ServerManager.StartConnection())
+        if (_privateServerPort == 0)
         {
-            Fail("Server failed to start. This usually occurs when the specified port is unavailable.");
+            InvokeConnectionFail("Invalid port number. Port must be between 1 and 65535.");
             return;
         }
-        InstanceFinder.ServerManager.OnRemoteConnectionState += HandleRemoteConnectionServer;
 
-        SetTransport("localhost", _privateServerPort);
-        _connectionStartTime = Time.time;
-        if (!InstanceFinder.ClientManager.StartConnection())
+        if (_playerInfoRelayPrefab == null)
         {
-            Fail("Client failed to start. This usually occurs when the specified port is unavailable.");
-            InstanceFinder.ServerManager.OnRemoteConnectionState -= HandleRemoteConnectionServer;
+            InvokeConnectionFail("Hosting is unavailable because the player relay is missing.");
             return;
         }
-        InstanceFinder.ClientManager.OnRemoteConnectionState += HandleRemoteConnectionClient;
 
-        SetState(LobbyState.Hosting);
-        StartCoroutine(FetchPublicIPAndFireCode(_privateServerPort));
+        _maxPlayers = Mathf.Max(0, maxPlayers);
+        int version = BeginConnectionAttempt(ConnectTarget.LocalHost, "localhost", _privateServerPort);
+        StartCoroutine(StartHosting(version, _privateServerPort));
+    }
+
+    public void StartHostedGame()
+    {
+        if (!IsHosting || _gameStartRequested || !_networkManager.IsServerStarted ||
+            SceneLoader.Instance.IsLoading || UnitySceneManager.GetActiveScene().name != MenuScene)
+        {
+            return;
+        }
+
+        if (!Application.CanStreamedLevelBeLoaded(GameScene))
+        {
+            InvokeConnectionFail("Could not load the game scene.");
+            return;
+        }
+
+        _gameStartRequested = true;
+        _networkManager.SceneManager.LoadGlobalScenes(new SceneLoadData(GameScene)
+        {
+            ReplaceScenes = ReplaceOption.All
+        });
     }
 
     public void SetPrivateLobbyPort(ushort port)
@@ -214,398 +212,447 @@ public class LobbyManager : MonoBehaviour
 
     public void SetMaxPlayersAsHost(int maxPlayers)
     {
-        SetMaxPlayers(maxPlayers);
-        PlayerInfoRelay.Instance.SendMaxPlayersObserversRpc(maxPlayers);
+        if (!IsHosting)
+            return;
+
+        _maxPlayers = Mathf.Max(0, maxPlayers);
+        PlayerInfoRelay.Instance?.SetCapacity(_maxPlayers);
     }
 
-    public void SetMaxPlayers(int maxPlayers)
+    public void UpdatePlayerCount()
     {
-        _maxPlayers = Mathf.Max(0, maxPlayers);
-        UpdatePlayerCount();
+        PlayerInfoRelay relay = PlayerInfoRelay.Instance;
+        OnPlayerCountChanged?.Invoke(PlayerRegistry.Players.Count, relay != null ? relay.Capacity : 0);
     }
-    
+
     public string GetLocalUsername()
     {
         return _localUsername;
-    }
-
-    public void UpdatePlayerUsername()
-    {
-        PlayerInfo currentInfo = PlayerInfo.Default(InstanceFinder.ClientManager.Connection.ClientId);
-        PlayerRegistry.TryGetPlayer(currentInfo.ClientId, out currentInfo);
-        currentInfo.Username = _localUsername;
-        if (PlayerInfoRelay.Instance != null && !PlayerInfoRelay.Instance.IsServerInitialized)
-            PlayerInfoRelay.Instance.SendPlayerInfoServerRpc(currentInfo, InstanceFinder.ClientManager.Connection);
-        // Submitting ServerRPC will update PlayerInfo for all clients including this one, but to avoid lag should update locally too
-        PlayerRegistry.SetPlayer(currentInfo);
     }
 
     public void SetPlayerUsername(string username)
     {
         _localUsername = username;
         PlayerInfoRelay relay = PlayerInfoRelay.Instance;
-        
-        if (!InstanceFinder.IsClientStarted)
-        {
-            Debug.LogWarning(GameLog.ObjectLog(this, "Cannot submit username because client is not started."));
-            return;
-        }
-        if (!relay.IsSpawned)
-        {
-            Debug.LogWarning(GameLog.ObjectLog(this, "Cannot submit username because PlayerInfoRelay is not spawned."));
-            return;
-        }
-        if (!relay.IsClientInitialized)
-        {
-            Debug.LogWarning(GameLog.ObjectLog(this, "Cannot submit username because PlayerInfoRelay is not client initialized."));
-            return;
-        }
-        UpdatePlayerUsername();
+        if (relay != null && relay.IsClientInitialized)
+            relay.SubmitUsername(username);
     }
 
-    /// <summary>Join using a base-64 invite code from HostPrivateLobby.</summary>
     public void JoinByInviteCode(string code)
     {
-        if (!TryDecodeInviteCode(code, out string ip, out ushort port))
+        if (!CanBeginSession())
+            return;
+
+        if (!TryDecodeInviteCode(code, out string address, out ushort port))
         {
-            InvokeConnectionFail("Invalid invite code — double-check and try again.");
+            InvokeConnectionFail("Invalid invite code. Double-check and try again.");
             return;
         }
-        JoinByAddress(ip, port);
+
+        BeginJoin(address, port, ConnectTarget.PrivateLobby);
     }
 
-    /// <summary>Join a server at an explicit IP and port.</summary>
-    public void JoinByAddress(string ip, ushort port)
+    public void JoinByAddress(string address, ushort port)
     {
-        if (State != LobbyState.Disconnected) return;
-        SetState(LobbyState.Connecting);
-        StartCoroutine(ValidateAndConnect(ip, port, ConnectTarget.PrivateLobby));
+        BeginJoin(address, port, ConnectTarget.PrivateLobby);
     }
 
-    /// <summary>
-    /// Disconnect the client; also stops the server if this machine is hosting.
-    /// Suppresses OnConnectionFailed — this is an intentional action.
-    /// </summary>
     public void IntentionallyDisconnect()
     {
-        _disconnectingIntentionally = true;
-        Disconnect();
+        EndSession();
     }
 
-    // -- Invite Code ------------------------------------------------------------
-
-    /// <summary>
-    /// Encodes an IP:port pair as a trimmed base-64 string.
-    /// "192.168.1.5:7771" → "MTkyLjE2OC4xLjU6Nzc3MQ"
-    /// </summary>
     public static string GenerateInviteCode(string ip, ushort port)
     {
         byte[] raw = Encoding.UTF8.GetBytes($"{ip}:{port}");
         return Convert.ToBase64String(raw).TrimEnd('=');
     }
 
-    /// <summary>Decodes a code produced by GenerateInviteCode.  Returns false if malformed.</summary>
     public static bool TryDecodeInviteCode(string code, out string ip, out ushort port)
     {
-        ip   = null;
+        ip = null;
         port = 0;
+        code = code?.Trim();
+        if (string.IsNullOrEmpty(code) || code.Length > 512)
+            return false;
+
+        string decoded;
         try
         {
-            string padded  = code.PadRight(code.Length + (4 - code.Length % 4) % 4, '=');
-            string decoded = Encoding.UTF8.GetString(Convert.FromBase64String(padded));
-            int    colon   = decoded.LastIndexOf(':');
-            if (colon < 0) return false;
-            ip   = decoded.Substring(0, colon);
-            port = ushort.Parse(decoded.Substring(colon + 1));
-            return true;
+            string padded = code.PadRight(code.Length + (4 - code.Length % 4) % 4, '=');
+            decoded = Encoding.UTF8.GetString(Convert.FromBase64String(padded));
         }
-        catch { return false; }
+        catch (FormatException)
+        {
+            return false;
+        }
+
+        int colon = decoded.LastIndexOf(':');
+        if (colon <= 0 || !ushort.TryParse(decoded.Substring(colon + 1), out ushort decodedPort) || decodedPort == 0)
+            return false;
+
+        string address = decoded.Substring(0, colon);
+        if (!IsValidAddress(address))
+            return false;
+
+        ip = address;
+        port = decodedPort;
+        return true;
     }
 
-    // -- Connection Validation --------------------------------------------------
-
-    /// <summary>
-    /// Validates the address/port before calling StartConnection, and sets up
-    /// all diagnostic fields so ClassifyAndFireFailure can produce a precise message.
-    /// </summary>
-    private IEnumerator ValidateAndConnect(string address, ushort port, ConnectTarget target)
+    private bool CanBeginSession()
     {
-        _connectTarget               = target;
-        _lastAttemptedAddress        = address;
-        _lastAttemptedPort           = port;
-        _everReachedStarted          = false;
-        _disconnectingIntentionally  = false;
+        return isActiveAndEnabled && State == LobbyState.Disconnected && _networkManager != null &&
+            SceneLoader.Instance != null && !SceneLoader.Instance.IsLoading &&
+            Transport.GetConnectionState(false) == LocalConnectionState.Stopped &&
+            Transport.GetConnectionState(true) == LocalConnectionState.Stopped;
+    }
 
-        // -- 1. Port sanity check -----------------------------------------------
-        if (port == 0)
+    private void BeginJoin(string address, ushort port, ConnectTarget target)
+    {
+        if (!CanBeginSession())
+            return;
+
+        address = address?.Trim();
+        if (port == 0 || !IsValidAddress(address))
         {
-            Fail("Invalid port number. Port must be between 1 and 65535.");
+            InvokeConnectionFail(target == ConnectTarget.MainServer
+                ? "The main server address or port is not configured."
+                : "Enter a valid server address and a port between 1 and 65535.");
+            return;
+        }
+
+        _maxPlayers = 0;
+        int version = BeginConnectionAttempt(target, address, port);
+        StartCoroutine(ConnectToAddress(version, address, port));
+    }
+
+    private int BeginConnectionAttempt(ConnectTarget target, string address, ushort port)
+    {
+        int version = ++_sessionVersion;
+        _connectTarget = target;
+        _lastAttemptedAddress = address;
+        _lastAttemptedPort = port;
+        _connectionStartTime = Time.realtimeSinceStartup;
+        _transportConnected = false;
+        SetState(LobbyState.Connecting);
+        return version;
+    }
+
+    private bool IsCurrentAttempt(int version)
+    {
+        return version == _sessionVersion && State == LobbyState.Connecting;
+    }
+
+    private IEnumerator StartHosting(int version, ushort port)
+    {
+        if (!IsCurrentAttempt(version))
+            yield break;
+
+        if (!_networkManager.ServerManager.StartConnection(port))
+        {
+            EndSession("Could not start the host server. Check that the port is available.");
             yield break;
         }
 
-        // -- 2. DNS resolution (skipped for raw IPs) ----------------------------
-        if (!IPAddress.TryParse(address, out _))
+        float deadline = Time.realtimeSinceStartup + _connectionTimeoutSeconds;
+        while (IsCurrentAttempt(version) && !_networkManager.IsServerStarted && Time.realtimeSinceStartup < deadline)
+            yield return null;
+
+        if (!IsCurrentAttempt(version))
+            yield break;
+
+        if (!_networkManager.IsServerStarted)
         {
-            bool? resolved = null; // null = pending, true = success, false = failure
+            EndSession("The host server did not finish starting.");
+            yield break;
+        }
 
-            ThreadPool.QueueUserWorkItem(_ =>
-            {
-                try   { Dns.GetHostAddresses(address); resolved = true;  }
-                catch { resolved = false; }
-            });
+        yield return StartClientAndWait(version, "localhost", port);
+    }
 
-            // Yield until the thread finishes or 5 s passes.
-            float waited = 0f;
-            while (resolved == null && waited < 5f)
-            {
-                waited += Time.deltaTime;
+    private IEnumerator ConnectToAddress(int version, string address, ushort port)
+    {
+        if (!IsCurrentAttempt(version))
+            yield break;
+
+        if (!IPAddress.TryParse(address, out IPAddress resolvedAddress))
+        {
+            Task<IPAddress> resolution = Task.Run(() => ResolveAddress(address));
+            float deadline = Time.realtimeSinceStartup + AddressLookupTimeout;
+            while (IsCurrentAttempt(version) && !resolution.IsCompleted && Time.realtimeSinceStartup < deadline)
                 yield return null;
-            }
 
-            if (resolved != true)
+            if (!IsCurrentAttempt(version))
+                yield break;
+
+            resolvedAddress = resolution.IsCompletedSuccessfully ? resolution.Result : null;
+            if (resolvedAddress == null)
             {
-                string dnsMsg = target == ConnectTarget.MainServer
-                    ? $"Could not resolve the main server address \"{address}\". Check your internet connection."
-                    : $"Unknown host — \"{address}\" could not be found. Check the address for typos.";
-                Fail(dnsMsg);
+                EndSession(_connectTarget == ConnectTarget.MainServer
+                    ? "Could not resolve the main server address."
+                    : $"Could not resolve the server address \"{address}\".");
                 yield break;
             }
         }
 
-        // -- 3. All checks passed — start the connection ------------------------
-        _connectionStartTime = Time.time;
-        SetTransport(address, port);
-        if (!InstanceFinder.ClientManager.StartConnection())
+        yield return StartClientAndWait(version, resolvedAddress.ToString(), port);
+    }
+
+    private static bool IsValidAddress(string address)
+    {
+        return !string.IsNullOrEmpty(address) &&
+            (IPAddress.TryParse(address, out _) || Uri.CheckHostName(address) == UriHostNameType.Dns);
+    }
+
+    private static IPAddress ResolveAddress(string address)
+    {
+        try
         {
-            Fail("Client failed to start. This usually occurs when the specified port is unavailable.");
+            IPAddress[] addresses = Dns.GetHostAddresses(address);
+            IPAddress ipv4 = Array.Find(addresses, ip => ip.AddressFamily == AddressFamily.InterNetwork);
+            return ipv4 ?? Array.Find(addresses, ip => ip.AddressFamily == AddressFamily.InterNetworkV6);
+        }
+        catch (SocketException)
+        {
+            return null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    private IEnumerator StartClientAndWait(int version, string address, ushort port)
+    {
+        if (!IsCurrentAttempt(version))
+            yield break;
+
+        _connectionStartTime = Time.realtimeSinceStartup;
+        if (!_networkManager.ClientManager.StartConnection(address, port))
+        {
+            EndSession("Could not start the client connection.");
             yield break;
         }
-        InstanceFinder.ClientManager.OnRemoteConnectionState += HandleRemoteConnectionClient;
+
+        while (IsCurrentAttempt(version) && Time.realtimeSinceStartup - _connectionStartTime < _connectionTimeoutSeconds)
+            yield return null;
+
+        if (IsCurrentAttempt(version))
+            EndSession(GetConnectFailure());
     }
-
-    private void Disconnect()
-    {
-        StopAllCoroutines(); // Cancel any in-progress ValidateAndConnect
-        if (InstanceFinder.IsClientStarted)
-        {
-            InstanceFinder.ClientManager.OnRemoteConnectionState -= HandleRemoteConnectionClient;
-            InstanceFinder.ClientManager.StopConnection();
-        }
-
-        if (_isHosting && InstanceFinder.IsServerStarted)
-        {
-            if (PlayerInfoRelay.Instance != null)
-            {
-                InstanceFinder.ServerManager.Despawn(PlayerInfoRelay.Instance);
-            }
-            InstanceFinder.ServerManager.OnRemoteConnectionState -= HandleRemoteConnectionServer;
-            InstanceFinder.ServerManager.StopConnection(sendDisconnectMessage: true);
-        }
-
-        SetState(LobbyState.Disconnected);
-
-        if (UnitySceneManager.GetActiveScene().buildIndex != 0)
-            SceneLoader.Instance.BeginOfflineLoad("StartScene");
-    }
-
-    /// <summary>
-    /// Called when a connection attempt ends in Stopped without being intentional.
-    /// Uses the elapsed time and _everReachedStarted to pick the most accurate message.
-    /// </summary>
-    private void ClassifyAndFireFailure()
-    {
-        float elapsed = Time.time - _connectionStartTime;
-        bool  isMain  = _connectTarget == ConnectTarget.MainServer;
-        string at     = isMain ? "the main server" : $"{_lastAttemptedAddress}:{_lastAttemptedPort}";
-        string msg;
-
-        if (_everReachedStarted && Time.time - _connectedStartTime < _kickWindowSeconds)
-        {
-            // Connected briefly then kicked — server enforced max players
-            // (or some other pre-game rejection).
-            msg = isMain
-                ? "The main server is full or rejected the connection."
-                : $"Server at {at} is full or rejected the connection.";
-        }
-        else if (elapsed >= _connectionTimeoutSeconds - 0.5f)
-        {
-            // Waited the full timeout with no response — offline, wrong port, or NAT.
-            msg = isMain
-                ? "Main server timed out. The server may be down or overloaded — try again later."
-                : $"Connection to {at} timed out. "
-                + $"Confirm the server is running and that port {_lastAttemptedPort} is open (UDP).";
-        }
-        else
-        {
-            // Failed before the full timeout — unreachable at the OS/network level.
-            msg = isMain
-                ? "Could not reach the main server. Check your internet connection."
-                : $"Host at {at} is unreachable. Check the address and that the server is online.";
-        }
-
-        InvokeConnectionFail(msg);
-    }
-
-    /// <summary>Sets state to Disconnected and fires OnConnectionFailed with a pre-built message.</summary>
-    private void Fail(string message)
-    {
-        SetState(LobbyState.Disconnected);
-        InvokeConnectionFail(message);
-        Debug.Log(GameLog.ObjectLog(this, $"Connection failed: {message}"));
-    }
-
-    // -- Max Players ------------------------------------------------------------
-    
-    /// <summary>
-    /// Server-side: runs only on the hosting machine.
-    /// Enforces the max-player cap and fires OnPlayerCountChanged for the host UI.
-    /// </summary>
-    private void HandleRemoteConnectionServer(NetworkConnection conn, RemoteConnectionStateArgs args)
-    {
-        if (args.ConnectionState == RemoteConnectionState.Started)
-        {
-            // ServerManager.Clients already includes the newly connected client here.
-            if (_maxPlayers > 0 && InstanceFinder.ServerManager.Clients.Count > _maxPlayers)
-            {
-                Debug.Log(GameLog.ObjectLog(this, $"Server full ({_maxPlayers} max); kicking client {conn.ClientId}."));
-                InstanceFinder.ServerManager.Kick(conn, KickReason.Unset);
-                // A second OnRemoteConnectionState (Stopped) will follow and update the count.
-                return;
-            }
-        }
-
-        UpdatePlayerCount();
-    }
-
-    /// <summary>
-    /// Client-side: runs on non hosting machines.
-    /// Fires OnPlayerCountChanged for the client UI.
-    /// </summary>
-    private void HandleRemoteConnectionClient(RemoteConnectionStateArgs args)
-    {
-        UpdatePlayerCount();
-    }
-
-    // -- Transport --------------------------------------------------------------
-
-    private static void SetTransport(string address, ushort port)
-    {
-        Transport t = InstanceFinder.NetworkManager.TransportManager.Transport;
-        t.SetClientAddress(address);
-        SetPort(port, t);
-    }
-
-    private static void SetPort(ushort port) => SetPort(port, InstanceFinder.NetworkManager.TransportManager.Transport);
-
-    private static void SetPort(ushort port, Transport transport)
-    {
-        // Tugboat exposes SetPort(ushort). Reflection avoids a compile-time transport dependency.
-        var method = transport.GetType().GetMethod(
-            "SetPort",
-            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance,
-            null, new[] { typeof(ushort) }, null);
-
-        if (method != null)
-            method.Invoke(transport, new object[] { port });
-        else
-            Debug.LogWarning($"[LobbyManager] Transport '{transport.GetType().Name}' has no SetPort(ushort) method — port will not be changed.");
-    }
-
-    private IEnumerator FetchPublicIPAndFireCode(ushort port)
-    {
-        using UnityWebRequest req = UnityWebRequest.Get("https://api.ipify.org");
-        yield return req.SendWebRequest();
-        bool ok = req.result == UnityWebRequest.Result.Success;
-        if (!ok)
-            Debug.LogWarning(GameLog.ObjectLog(this, "Could not fetch public IP — invite code will use 127.0.0.1 (LAN only)."));
-        string ip = ok ? req.downloadHandler.text.Trim() : "127.0.0.1";
-        OnInviteCodeReady?.Invoke(GenerateInviteCode(ip, port));
-        Debug.Log(GameLog.ObjectLog(this, $"Hosting on {ip}:{port}"));
-
-        // Spawn PlayerInfoRelay
-        if (PlayerInfoRelay.Instance != null)
-        {
-            InstanceFinder.ServerManager.Despawn(PlayerInfoRelay.Instance);
-        }
-        NetworkObject relay = Instantiate(_playerInfoRelayPrefab);
-        yield return new WaitUntil(() => InstanceFinder.ServerManager.Started);
-        Debug.Log(GameLog.ObjectLog(this, $"Spawned PlayerInfoRelay."));
-        InstanceFinder.ServerManager.Spawn(relay);
-    }
-
-    // -- Internal State ---------------------------------------------------------
-
-    private void SetState(LobbyState state)
-    {
-        if (State == state) return;
-        State = state;
-        OnStateChanged?.Invoke(state);
-    }
-
-    private void ConnectionFailed()
-    {
-        if (!_disconnectingIntentionally)
-        {
-            switch (State)
-            {
-                case LobbyState.Connecting:
-                    ClassifyAndFireFailure();
-                    break;
-                case LobbyState.Connected:
-                    if (UnitySceneManager.GetActiveScene().buildIndex != 0)
-                    {
-                        SceneLoader.Instance.BeginOfflineLoad("StartScene", "Lost connection to the server");
-                    }
-                    else
-                    {
-                        InvokeConnectionFail("Lost connection to the server.");
-                    }
-                    break;
-                case LobbyState.Hosting:
-                    if (UnitySceneManager.GetActiveScene().buildIndex != 0)
-                    {
-                        SceneLoader.Instance.BeginOfflineLoad("StartScene", "Server failed to start. This usually occurs when the specified port is unavailable.");
-                    }
-                    else
-                    {
-                        InvokeConnectionFail("Server failed to start. This usually occurs when the specified port is unavailable.");
-                    }
-                    break;
-            }
-        }
-        Disconnect();
-    }
-
-    // -- FishNet Callbacks ------------------------------------------------------
 
     private void HandleClientState(ClientConnectionStateArgs args)
     {
-        switch (args.ConnectionState)
+        if (State == LobbyState.Connecting && args.ConnectionState == LocalConnectionState.Started)
         {
-            case LocalConnectionState.Started:
-                _everReachedStarted = true;
-                _connectedStartTime = Time.time;
-                // Hosting stays in Hosting; a pure client moves to Connected.
-                if (State == LobbyState.Connecting)
-                {
-                    SetState(LobbyState.Connected);
-                }
-                break;
-            case LocalConnectionState.Stopped:
-            {
-                _disconnectingIntentionally = false;
-                ConnectionFailed();
-                break;
-            }
+            _transportConnected = true;
+            _connectedStartTime = Time.realtimeSinceStartup;
         }
+        else if (args.ConnectionState == LocalConnectionState.Stopped)
+        {
+            if (State == LobbyState.Connecting)
+                EndSession(GetConnectFailure());
+            else if (State == LobbyState.Connected || State == LobbyState.Hosting)
+                EndSession("Lost connection to the server.");
+        }
+    }
+
+    private void HandleClientAuthenticated()
+    {
+        if (State != LobbyState.Connecting)
+            return;
+
+        if (_connectTarget != ConnectTarget.LocalHost)
+        {
+            SetState(LobbyState.Connected);
+            UpdatePlayerCount();
+            return;
+        }
+
+        if (!_networkManager.IsServerStarted)
+        {
+            EndSession("The host server stopped during startup.");
+            return;
+        }
+
+        _hostRelay = Instantiate(_playerInfoRelayPrefab);
+        if (!_hostRelay.TryGetComponent(out PlayerInfoRelay relay))
+        {
+            EndSession("Could not start the host player relay.");
+            return;
+        }
+        relay.ConfigureHost(_maxPlayers, _networkManager.ClientManager.Connection);
+        _networkManager.ServerManager.Spawn(_hostRelay);
+        if (!_hostRelay.IsSpawned)
+        {
+            EndSession("Could not start the host player relay.");
+            return;
+        }
+
+        IsInviteLookupPending = !IsLoopbackOnly();
+        int version = _sessionVersion;
+        SetState(LobbyState.Hosting);
+        UpdatePlayerCount();
+        if (version == _sessionVersion && IsInviteLookupPending)
+            StartCoroutine(FetchInviteCode(version, _lastAttemptedPort));
+    }
+
+    private bool IsLoopbackOnly()
+    {
+        return IPAddress.TryParse(Transport.GetServerBindAddress(IPAddressType.IPv4), out IPAddress ipv4)
+            && IPAddress.IsLoopback(ipv4)
+            && IPAddress.TryParse(Transport.GetServerBindAddress(IPAddressType.IPv6), out IPAddress ipv6)
+            && IPAddress.IsLoopback(ipv6);
     }
 
     private void HandleServerState(ServerConnectionStateArgs args)
     {
-        if (args.ConnectionState == LocalConnectionState.Stopped && _isHosting)
+        if (args.ConnectionState != LocalConnectionState.Stopped || _connectTarget != ConnectTarget.LocalHost)
+            return;
+
+        if (State == LobbyState.Connecting)
+            EndSession("Could not start the host server. Check that the port is available.");
+        else if (State == LobbyState.Hosting)
+            EndSession("The host server stopped.");
+    }
+
+    private IEnumerator FetchInviteCode(int version, ushort port)
+    {
+        UnityWebRequest request = UnityWebRequest.Get("https://api.ipify.org");
+        _inviteRequest = request;
+        request.timeout = InviteLookupTimeout;
+        yield return request.SendWebRequest();
+        if (_inviteRequest != request)
+            yield break;
+
+        _inviteRequest = null;
+        using (request)
         {
-            _disconnectingIntentionally = false;
-            ConnectionFailed();
+            if (version != _sessionVersion || !IsHosting)
+                yield break;
+
+            if (request.result == UnityWebRequest.Result.Success &&
+                IPAddress.TryParse(request.downloadHandler.text.Trim(), out IPAddress address))
+            {
+                InviteCode = GenerateInviteCode(address.ToString(), port);
+            }
         }
+
+        IsInviteLookupPending = false;
+        OnInviteCodeReady?.Invoke(InviteCode);
+    }
+
+    private string GetConnectFailure()
+    {
+        if (_connectTarget == ConnectTarget.LocalHost)
+            return "Could not connect to the local host.";
+
+        bool isMain = _connectTarget == ConnectTarget.MainServer;
+        string target = isMain ? "the main server" : $"{_lastAttemptedAddress}:{_lastAttemptedPort}";
+        float now = Time.realtimeSinceStartup;
+        if (_transportConnected && now - _connectedStartTime < _kickWindowSeconds)
+            return $"The connection to {target} was rejected. The server may be full.";
+        if (now - _connectionStartTime >= _connectionTimeoutSeconds - 0.5f)
+            return $"The connection to {target} timed out.";
+
+        return $"Could not connect to {target}.";
+    }
+
+    private void EndSession(string reason = null)
+    {
+        if (!isActiveAndEnabled || State == LobbyState.Disconnecting)
+            return;
+
+        CancelAsyncWork();
+        SetState(LobbyState.Disconnecting);
+        StartCoroutine(FinishSession(reason));
+    }
+
+    private void CancelAsyncWork()
+    {
+        ++_sessionVersion;
+        if (_inviteRequest != null)
+        {
+            _inviteRequest.Abort();
+            _inviteRequest.Dispose();
+            _inviteRequest = null;
+        }
+        InviteCode = null;
+        IsInviteLookupPending = false;
+    }
+
+    private IEnumerator FinishSession(string reason)
+    {
+        // Leave FishNet's connection callback before stopping the other local socket.
+        yield return null;
+        StopSessionTransport();
+
+        SceneLoader loader = SceneLoader.Instance;
+        while (Transport.GetConnectionState(false) != LocalConnectionState.Stopped ||
+            Transport.GetConnectionState(true) != LocalConnectionState.Stopped ||
+            (loader != null && loader.IsLoading))
+        {
+            yield return null;
+        }
+
+        if (UnitySceneManager.GetActiveScene().name != MenuScene)
+        {
+            if (loader != null && loader.TryBeginOfflineLoad(MenuScene))
+            {
+                while (loader.IsLoading)
+                    yield return null;
+            }
+            else
+            {
+                reason ??= "Could not return to the main menu.";
+            }
+        }
+
+        if (UnitySceneManager.GetActiveScene().name == MenuScene)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
+        _gameStartRequested = false;
+        int version = _sessionVersion;
+        SetState(LobbyState.Disconnected);
+        if (reason != null && version == _sessionVersion)
+            InvokeConnectionFail(reason);
+    }
+
+    private void StopSessionTransport()
+    {
+        LocalConnectionState serverState = Transport.GetConnectionState(true);
+        if (_hostRelay != null)
+        {
+            if (_hostRelay.IsSpawned && serverState == LocalConnectionState.Started)
+                _networkManager.ServerManager.Despawn(_hostRelay);
+            else if (!_hostRelay.IsSpawned)
+                Destroy(_hostRelay.gameObject);
+
+            _hostRelay = null;
+        }
+
+        if (serverState == LocalConnectionState.Started || serverState == LocalConnectionState.Starting)
+            _networkManager.ServerManager.StopConnection(sendDisconnectMessage: true);
+
+        LocalConnectionState clientState = Transport.GetConnectionState(false);
+        if (clientState == LocalConnectionState.Started || clientState == LocalConnectionState.Starting)
+            _networkManager.ClientManager.StopConnection();
+    }
+
+    private void SetState(LobbyState state)
+    {
+        if (State == state)
+            return;
+        State = state;
+        OnStateChanged?.Invoke(state);
+    }
+
+    private void InvokeConnectionFail(string reason)
+    {
+        OnConnectionFailed?.Invoke(reason);
     }
 }

@@ -12,45 +12,35 @@ using UnityEngine.InputSystem;
 public class CameraControl : MonoBehaviour
 {
     [Header("Camera References")]
-[FormerlySerializedAs("lockedPoint")]
     [SerializeField]
     private Transform _lockedPoint;
-[FormerlySerializedAs("freePoints")]
     [SerializeField]
     private Transform[] _freePoints;
 
     // Tracked in the ship's local space so world velocity cannot cause drift.
-[FormerlySerializedAs("shipTransform")]
     [SerializeField]
     private Transform _shipTransform;
 
     [Header("Follow")]
-[FormerlySerializedAs("lerpSpeed")]
     [SerializeField]
     private float _lerpSpeed  = 5f;
-[FormerlySerializedAs("slerpSpeed")]
     [SerializeField]
     private float _slerpSpeed = 10f;
 
     [Header("Inertial Offsets")]
-[FormerlySerializedAs("shakeDecaySpeed")]
     [SerializeField]
     private float _shakeDecaySpeed = 12f;
 
     [Header("Mouse Look")]
-[FormerlySerializedAs("maxMouseLookTilt")]
     [SerializeField]
     [Tooltip("Max tilt (degrees) on each local axis from mouse look")]
     private Vector2 _maxMouseLookTilt = new Vector2(15f, 20f);
-[FormerlySerializedAs("maxMouseLookOffset")]
     [SerializeField]
     [Tooltip("Max positional offset (m) on each local axis from mouse look")]
     private Vector2 _maxMouseLookOffset = new Vector2(0.5f, 0.5f);
-[FormerlySerializedAs("mouseLookReturnSpeed")]
     [SerializeField]
     [Tooltip("How quickly mouse-look offset returns to zero after leaving GUI mode")]
     private float _mouseLookReturnSpeed = 3f;
-[FormerlySerializedAs("mouseLookFollowSpeed")]
     [SerializeField]
     [Tooltip("How quickly mouse-look offset follows the mouse's current screen position")]
     private float _mouseLookFollowSpeed = 8f;

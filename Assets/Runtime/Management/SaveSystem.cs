@@ -6,8 +6,11 @@ using UnityEngine;
 public static class SaveSystem
 {
     private static readonly string _SAVE_FOLDER = Application.dataPath + "/SaveData/";
-    private static readonly string _SETTINGS_FOLDER = _SAVE_FOLDER + "Settings/";
     private static readonly string _gameSettingsFile = "settings.dat";
+
+    internal static string SettingsDirectoryOverride { get; set; }
+    private static string SettingsDirectory => SettingsDirectoryOverride ?? Path.Combine(_SAVE_FOLDER, "Settings");
+    private static string SettingsPath => Path.Combine(SettingsDirectory, _gameSettingsFile);
 
     public static readonly GameSettings defaultGameSettings = new GameSettings
     {
@@ -54,8 +57,7 @@ public static class SaveSystem
 
     public static void Init()
     {
-        Directory.CreateDirectory(_SAVE_FOLDER);
-        Directory.CreateDirectory(_SETTINGS_FOLDER);
+        Directory.CreateDirectory(SettingsDirectory);
     }
 
     public static void SaveGameSettings(GameSettings fromSettings)
@@ -63,12 +65,12 @@ public static class SaveSystem
         string json = JsonUtility.ToJson(fromSettings, prettyPrint: true);
         Debug.Log("Saved settings.");
 
-        File.WriteAllText(_SETTINGS_FOLDER + _gameSettingsFile, json);
+        File.WriteAllText(SettingsPath, json);
     }
 
     public static GameSettings LoadGameSettings()
     {
-        string path = _SETTINGS_FOLDER + _gameSettingsFile;
+        string path = SettingsPath;
         if (File.Exists(path))
         {
             string json = File.ReadAllText(path);
@@ -80,7 +82,7 @@ public static class SaveSystem
             }
         }
 
-        Debug.LogWarning("Could not find file, or file was empty '" + _SETTINGS_FOLDER + _gameSettingsFile + "', saving and loading defaults.");
+        Debug.LogWarning("Could not find file, or file was empty '" + path + "', saving and loading defaults.");
         SaveGameSettings(defaultGameSettings);
         return defaultGameSettings;
     }

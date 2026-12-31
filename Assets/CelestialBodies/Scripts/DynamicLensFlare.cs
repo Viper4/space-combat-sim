@@ -9,44 +9,32 @@ public class DynamicLensFlare : MonoBehaviour
     private LensFlareComponentSRP _lensFlare;
 
 
-[FormerlySerializedAs("spaceLight")]
     [SerializeField]
     private SpaceLight _spaceLight;
-[FormerlySerializedAs("lightScaledTransform")]
     [SerializeField]
     private ScaledTransform _lightScaledTransform;
-[FormerlySerializedAs("occlusionLayers")]
     [SerializeField]
     private LayerMask _occlusionLayers;
-[FormerlySerializedAs("numSamples")]
     [SerializeField]
     [Tooltip("Total number of linecasts to average over.")]
     private int _numSamples = 4;
-[FormerlySerializedAs("samplesPerFrame")]
     [SerializeField]
     [Tooltip("Linecasts per frame.")]
     private int _samplesPerFrame = 1;
-[FormerlySerializedAs("bucketIntensity")]
     [SerializeField]
     private bool _bucketIntensity = false;
-[FormerlySerializedAs("buckets")]
     [SerializeField]
     [ConditionalHide("_bucketIntensity")]
     [Tooltip("Splits intensity into this many _buckets to smooth out noise.")]
     private int _buckets = 4;
-[FormerlySerializedAs("intensitySpeed")]
     [SerializeField]
     private float _intensitySpeed = 1f;
-[FormerlySerializedAs("brightnessRange")]
     [SerializeField]
     private Vector2 _brightnessRange;
-[FormerlySerializedAs("scaleRange")]
     [SerializeField]
     private Vector2 _scaleRange;
-[FormerlySerializedAs("distanceRange")]
     [SerializeField]
     private Vector2 _distanceRange;
-[FormerlySerializedAs("temperatureScale")]
     [SerializeField]
     private float _temperatureScale;
 

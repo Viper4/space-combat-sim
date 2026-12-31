@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -13,69 +13,48 @@ public class Torpedo : NetworkBehaviour
     [SerializeField]
     private bool _launchOnAwake;
     private bool _active;
-[FormerlySerializedAs("targetEmissionRadius")]
     [SerializeField]
     private float _targetEmissionRadius = 2000;
-[FormerlySerializedAs("idleEmissionRadius")]
     [SerializeField]
     private float _idleEmissionRadius = 250;
-[FormerlySerializedAs("collider")]
     [SerializeField]
     private CapsuleCollider _collider;
-[FormerlySerializedAs("detonateTrigger")]
     [SerializeField]
     private ScaledCollider _detonateTrigger;
-[FormerlySerializedAs("engineForce")]
     [SerializeField]
     private float _engineForce = 10000f;
-[FormerlySerializedAs("thrusterForce")]
     [SerializeField]
     private float _thrusterForce = 100f;
-[FormerlySerializedAs("proportionalGain")]
     [SerializeField]
     private float _proportionalGain = 16.0f;
-[FormerlySerializedAs("integralGain")]
     [SerializeField]
     private float _integralGain = 0.0f;
-[FormerlySerializedAs("derivativeGain")]
     [SerializeField]
     private float _derivativeGain = 4.0f;
-[FormerlySerializedAs("rocketTrail")]
     [SerializeField]
     private GameObject _rocketTrail;
-[FormerlySerializedAs("collideSpeedThreshold")]
     [SerializeField]
     [Tooltip("Collisions with a relative speed above this will detonate the torpedo.")]
     private float _collideSpeedThreshold = 100f;
-[FormerlySerializedAs("triggerSpeedThreshold")]
     [SerializeField]
     [Tooltip("Triggers with a relative speed above this will detonate the torpedo.")]
     private float _triggerSpeedThreshold = 100f;
-[FormerlySerializedAs("explosionPrefab")]
     [SerializeField]
     private GameObject _explosionPrefab;
-[FormerlySerializedAs("explosionRadius")]
     [SerializeField]
     private float _explosionRadius = 15f;
-[FormerlySerializedAs("explosionForce")]
     [SerializeField]
     private float _explosionForce = 100f;
-[FormerlySerializedAs("minDamage")]
     [SerializeField]
     private float _minDamage = 25f;
-[FormerlySerializedAs("maxDamage")]
     [SerializeField]
     private float _maxDamage = 75f;
-[FormerlySerializedAs("ignoreLayers")]
     [SerializeField]
     private LayerMask _ignoreLayers;
-[FormerlySerializedAs("target")]
     [SerializeField]
     private RadarTarget _target;
-[FormerlySerializedAs("navigationConstant")]
     [SerializeField]
     private float _navigationConstant = 4f;
-[FormerlySerializedAs("thrusterTorque")]
     [SerializeField]
     private float _thrusterTorque;
 
@@ -86,8 +65,11 @@ public class Torpedo : NetworkBehaviour
     private PIDController _yPID;
     private PIDController _zPID;
     private bool _canThrust;
-    // Need to use this to prevent stack overflows
-    private bool _detonating = false;
+    private bool _detonating;
+    private bool _detonationScheduled;
+    private Radar _alertedRadar;
+    private ScaledRigidbody _launchBody;
+    private Collider[] _launchColliders;
     private bool _IsServerOrOffline => IsServerInitialized || IsOffline;
 
     private void Awake()
@@ -96,11 +78,8 @@ public class Torpedo : NetworkBehaviour
         _thisRadarTarget = GetComponent<RadarTarget>();
         _thrusterTorque = _collider.height * _thrusterForce;
         _engineAcceleration = (float)(_engineForce / _scaledRigidbody.mass);
-        if (IsOffline)
-        {
-            _scaledRigidbody.OnScaledCollisionEnter += OnScaledCollide;
-            _scaledRigidbody.OnScaledTriggerEnter += OnScaledTrigger;
-        }
+        _scaledRigidbody.OnScaledCollisionEnter += OnScaledCollide;
+        _scaledRigidbody.OnScaledTriggerEnter += OnScaledTrigger;
 
         _xPID = new PIDController(_proportionalGain, _integralGain, _derivativeGain);
         _yPID = new PIDController(_proportionalGain, _integralGain, _derivativeGain);
@@ -116,19 +95,27 @@ public class Torpedo : NetworkBehaviour
     {
         _scaledRigidbody.OnScaledCollisionEnter -= OnScaledCollide;
         _scaledRigidbody.OnScaledTriggerEnter -= OnScaledTrigger;
+        if (_alertedRadar != null)
+            _alertedRadar.IncrementMissileLock(-1);
+        ReleaseLaunchCollisions();
     }
 
-    public override void OnStartServer()
+    public override void OnStartClient()
     {
-        base.OnStartServer();
-        
-        _scaledRigidbody.OnScaledCollisionEnter += OnScaledCollide;
-        _scaledRigidbody.OnScaledTriggerEnter += OnScaledTrigger;
+        base.OnStartClient();
+        if (!IsServerInitialized)
+        {
+            _scaledRigidbody.EnableScaledColliders(false);
+            _scaledRigidbody.attachedRigidbody.detectCollisions = false;
+        }
     }
 
     private void FixedUpdate()
     {
-        if (!_active || _target == null)
+        if (!_IsServerOrOffline || _detonating)
+            return;
+
+        if (!_active || _target == null || _target.scaledRigidbody == null)
         {
             SetRocketTrailActive(false);
             return;
@@ -142,6 +129,8 @@ public class Torpedo : NetworkBehaviour
         Vector3d relativePosition = realTargetPosition - realTorpedoPosition;
         Vector3d relativeVelocity = targetVelocity - torpedoVelocity;
         double sqrDistance = relativePosition.sqrMagnitude;
+        if (!double.IsFinite(sqrDistance) || sqrDistance <= 0.0001)
+            return;
         Vector3d targetDir = relativePosition / Math.Sqrt(sqrDistance);
 
         // Proportional Navigation Guidance to steer torpedo: a = cross(NV_r, omega)
@@ -190,7 +179,7 @@ public class Torpedo : NetworkBehaviour
                 scale = Mathf.Min(scale, zLimit / zMagnitude);
             }
 
-            Vector3 localForce = localDesiredForce * scale;
+            Vector3 localForce = float.IsFinite(scale) ? localDesiredForce * scale : Vector3.zero;
 
             _scaledRigidbody.AddRelativeForce(localForce.ToVector3d(), ForceMode.Force);
 
@@ -249,70 +238,77 @@ public class Torpedo : NetworkBehaviour
         }
     }
 
-    public void Activate(RadarTarget _target, float delay, ScaledRigidbody parentRB, Collider[] parentColliders)
+    public void Activate(RadarTarget target, float delay, ScaledRigidbody parentRB, Collider[] parentColliders)
     {
-        if (!_IsServerOrOffline)
+        if (!_IsServerOrOffline || _active || !float.IsFinite(delay) || delay < 0f)
             return;
-        this._target = _target;
+        _target = target;
         StartCoroutine(ActivateRoutine(delay, parentRB, parentColliders));
     }
 
     private IEnumerator ActivateRoutine(float delay, ScaledRigidbody parentRB, Collider[] parentColliders)
     {
+        _launchBody = parentRB;
+        _launchColliders = parentColliders;
         if (parentColliders != null)
         {
             foreach (Collider parentCollider in parentColliders)
-                Physics.IgnoreCollision(parentCollider, _collider, true);
+            {
+                if (parentCollider != null)
+                    Physics.IgnoreCollision(parentCollider, _collider, true);
+            }
         }
         if (parentRB != null)
             parentRB.IgnoreScaledRigidbody(_scaledRigidbody, true);
         _active = true;
         yield return new WaitForSeconds(delay);
-        if (parentColliders != null)
-        {
-            foreach (Collider parentCollider in parentColliders)
-                Physics.IgnoreCollision(parentCollider, _collider, false);
-        }
-        if (parentRB != null)
-            parentRB.IgnoreScaledRigidbody(_scaledRigidbody, false);
+        ReleaseLaunchCollisions();
         _canThrust = true;
-        if (_target == null)
-        {
-            _thisRadarTarget.SetEmissionTriggerRadius(_idleEmissionRadius);
-        }
-        else
-        {
-            _thisRadarTarget.SetEmissionTriggerRadius(_targetEmissionRadius);
-            if (_thisRadarTarget.alertWhenTargeting && _target.attachedRadar != null)
-                _target.attachedRadar.IncrementMissileLock(1);
-        }
+        UpdateTargetEmission();
         _thisRadarTarget.SetEmissionActive(true);
     }
 
-    public void SetTarget(RadarTarget newTarget)
+    private void ReleaseLaunchCollisions()
     {
-        if (!_IsServerOrOffline)
-            return;
-        if (_thisRadarTarget.alertWhenTargeting && _target != null && _target.attachedRadar != null)
-            _target.attachedRadar.IncrementMissileLock(-1);
-        _target = newTarget;
-        if (_target == null)
+        if (_launchColliders != null)
         {
-            _thisRadarTarget.SetEmissionTriggerRadius(_idleEmissionRadius);
+            foreach (Collider parentCollider in _launchColliders)
+            {
+                if (parentCollider != null && _collider != null)
+                    Physics.IgnoreCollision(parentCollider, _collider, false);
+            }
+            _launchColliders = null;
         }
-        else
-        {
-            _thisRadarTarget.SetEmissionTriggerRadius(_targetEmissionRadius);
-            
-            if (_thisRadarTarget.alertWhenTargeting && _target.attachedRadar != null)
-                _target.attachedRadar.IncrementMissileLock(1);
-        }
+        if (_launchBody != null && _scaledRigidbody != null)
+            _launchBody.IgnoreScaledRigidbody(_scaledRigidbody, false);
+        _launchBody = null;
+    }
 
-        if (_target == _thisRadarTarget)
-        {
-            Debug.Log(GameLog.ObjectLog(this, "Self destruct detonate."));
-            Detonate(null);
-        }
+    public void SetTarget(RadarTarget target)
+    {
+        if (!_IsServerOrOffline || _detonating || target == _target || target == _thisRadarTarget)
+            return;
+        _target = target;
+        if (_canThrust)
+            UpdateTargetEmission();
+    }
+
+    private void UpdateTargetEmission()
+    {
+        _thisRadarTarget.SetEmissionTriggerRadius(_target == null ? _idleEmissionRadius : _targetEmissionRadius);
+        Radar targetRadar = _thisRadarTarget.alertWhenTargeting && _target != null ? _target.attachedRadar : null;
+        SetAlertedRadar(targetRadar);
+    }
+
+    private void SetAlertedRadar(Radar radar)
+    {
+        if (_alertedRadar == radar)
+            return;
+        if (_alertedRadar != null)
+            _alertedRadar.IncrementMissileLock(-1);
+        _alertedRadar = radar;
+        if (_alertedRadar != null)
+            _alertedRadar.IncrementMissileLock(1);
     }
 
     private float CalculateDamage(float sqrDistance)
@@ -367,11 +363,11 @@ public class Torpedo : NetworkBehaviour
 
     public void Detonate(ScaledRigidbody collidedRB)
     {
-        if (!_IsServerOrOffline)
+        if (!_IsServerOrOffline || _detonating)
             return;
-        if (_detonating) // Prevent stack overflow
-            return;
+
         _detonating = true;
+        SetAlertedRadar(null);
         Vector3d hitVelocity = collidedRB == null ? Vector3d.zero : collidedRB.velocity;
         Vector3d explosionPoint = _scaledRigidbody.scaledTransform.realPosition;
         double hitMass = collidedRB == null ? 0.0 : collidedRB.mass;
@@ -387,71 +383,54 @@ public class Torpedo : NetworkBehaviour
 
         InstantiateExplosion(explosionPoint, hitVelocity, hitMass);
 
-        HashSet<Transform> hitTransforms = new HashSet<Transform>();
-        List<ScaledCollider> overlapColliders = ScaledSpacePhysics.Instance.GetOverlapSphere(explosionPoint, _explosionRadius, ~_ignoreLayers, true);
-        foreach(ScaledCollider collider in overlapColliders)
-        {
-            ScaledRigidbody otherRB = collider.scaledRigidbody;
-            if (otherRB == _scaledRigidbody || hitTransforms.Contains(otherRB.transform))
-                continue;
-            float damage = CalculateDamage((float)(collider.GetRealCenter() - explosionPoint).sqrMagnitude);
-            switch (collider.tag)
-            {
-                case "Ship":
-                    Ship ship = otherRB.GetComponent<Ship>();
-
-                    // Apply damage
-                    if (ship.shields != null)
-                    {
-                        ship.shields.Damage(damage, ship.scaledRigidbody.scaledTransform.TransformRealPoint(_scaledRigidbody.scaledTransform.realPosition));
-                    }
-                    else
-                    {
-                        ship.statSystem.Damage(damage);
-                    }
-
-                    // Apply force
-                    otherRB.AddExplosionForce(_explosionForce, explosionPoint, _explosionRadius, 0, ForceMode.Impulse);
-                    break;
-                case "Torpedo":
-                    Torpedo otherTorpedo = otherRB.GetComponent<Torpedo>();
-                    if (otherTorpedo != this)
-                    {
-                        double distance = (otherTorpedo._scaledRigidbody.scaledTransform.realPosition - _scaledRigidbody.scaledTransform.realPosition).sqrMagnitude;
-                        float percent = (float)(distance / (_explosionRadius * _explosionRadius));
-                        otherTorpedo.DelayedDetonate(collidedRB, 0.125f * percent);
-                    }
-                    break;
-                case "Shields": // Should work fine for ship shields too
-                    // Apply damage
-                    otherRB.GetComponent<Shields>().Damage(damage, otherRB.scaledTransform.TransformRealPoint(explosionPoint));
-
-                    // Apply force
-                    otherRB.AddExplosionForce(_explosionForce, explosionPoint, _explosionRadius, 0, ForceMode.Impulse);
-                    break;
-                case "Projectile":
-                    // Bullets and projectiles are super lightweight, so just destroy them
-                    Destroy(otherRB.gameObject);
-                    break;
-                default:
-                    // Apply damage
-                    if (otherRB.TryGetComponent<StatSystem>(out var statSystem))
-                        statSystem.Damage(damage);
-
-                    // Apply force
-                    otherRB.AddExplosionForce(_explosionForce, explosionPoint, _explosionRadius, 0, ForceMode.Impulse);
-                    break;
-            }
-
-            hitTransforms.Add(otherRB.transform);
-        }
-
-        if (_target != null && _target.attachedRadar != null)
-            _target.attachedRadar.IncrementMissileLock(-1);
+        if (float.IsFinite(_explosionRadius) && _explosionRadius > 0f && ScaledSpacePhysics.Instance != null)
+            ApplyExplosion(explosionPoint, collidedRB);
 
         if (!IsOffline)
             ServerManager.Despawn(NetworkObject);
         Destroy(gameObject);
+    }
+
+    private void ApplyExplosion(Vector3d explosionPoint, ScaledRigidbody collidedRB)
+    {
+        Dictionary<ScaledRigidbody, double> closestHits = new();
+        foreach (ScaledCollider collider in ScaledSpacePhysics.Instance.GetOverlapSphere(explosionPoint, _explosionRadius, ~_ignoreLayers, true))
+        {
+            ScaledRigidbody body = collider.scaledRigidbody;
+            if (body == null || body == _scaledRigidbody)
+                continue;
+
+            Ship ship = body.GetComponentInParent<Ship>();
+            if (ship != null)
+                body = ship.scaledRigidbody;
+
+            double centerDistance = (collider.GetRealCenter() - explosionPoint).magnitude;
+            double distance = Math.Max(0.0, centerDistance - collider.GetRadius());
+            if (!double.IsFinite(distance))
+                continue;
+            if (!closestHits.TryGetValue(body, out double currentDistance) || distance < currentDistance)
+                closestHits[body] = distance;
+        }
+
+        foreach (KeyValuePair<ScaledRigidbody, double> hit in closestHits)
+        {
+            ScaledRigidbody body = hit.Key;
+            double distance = hit.Value;
+            if (body.TryGetComponent(out Torpedo torpedo))
+            {
+                torpedo.DelayedDetonate(collidedRB, 0.125f * (float)(distance / _explosionRadius));
+            }
+            else if (body.CompareTag("Projectile"))
+            {
+                Destroy(body.gameObject);
+            }
+            else
+            {
+                float damage = CalculateDamage((float)(distance * distance));
+                Ship.ApplyImpact(body.transform, damage, explosionPoint, true);
+                body.AddExplosionForce(_explosionForce, explosionPoint, _explosionRadius, 0f, ForceMode.Impulse);
+            }
+        }
     }
 
     private IEnumerator DetonateDelayRoutine(ScaledRigidbody collidedRB, float delay)
@@ -462,85 +441,57 @@ public class Torpedo : NetworkBehaviour
 
     public void DelayedDetonate(ScaledRigidbody collidedRB, float delay)
     {
-        if (!_IsServerOrOffline)
+        if (!_IsServerOrOffline || _detonating || _detonationScheduled || !float.IsFinite(delay) || delay < 0f)
             return;
-        if (_detonating) // Prevent stack overflow
-            return;
-        Debug.Log(GameLog.ObjectLog(this, "Delayed detonate."));
+        _detonationScheduled = true;
         StartCoroutine(DetonateDelayRoutine(collidedRB, delay));
+    }
+
+    private void ResolveContact(ScaledRigidbody otherBody, Vector3d relativeVelocity, bool proximity)
+    {
+        if (!_IsServerOrOffline || !_active || _detonating)
+            return;
+
+        bool isTarget = otherBody != null && _target != null && otherBody == _target.scaledRigidbody;
+        double speedSquared = relativeVelocity.sqrMagnitude;
+        if (!double.IsFinite(speedSquared))
+            return;
+        bool shouldDetonate = proximity
+            ? isTarget && speedSquared > _triggerSpeedThreshold * _triggerSpeedThreshold
+            : isTarget || speedSquared > _collideSpeedThreshold * _collideSpeedThreshold;
+        if (shouldDetonate)
+            Detonate(otherBody);
     }
 
     private void OnScaledCollide(ScaledSpacePhysics.CollisionInfo collisionInfo)
     {
-        Vector3d velocityA = collisionInfo.colliderA == null ? Vector3d.zero : collisionInfo.colliderA.scaledRigidbody.velocity;
-        Vector3d velocityB = collisionInfo.colliderB == null ? Vector3d.zero : collisionInfo.colliderB.scaledRigidbody.velocity;
-        Vector3d relativeVelocity = velocityA - velocityB;
-        bool isTarget = false;
-        if (_target != null)
-        {
-            isTarget = collisionInfo.colliderB.scaledRigidbody == _target.scaledRigidbody;
-        }
-
-        if (isTarget || relativeVelocity.sqrMagnitude > _collideSpeedThreshold * _collideSpeedThreshold)
-        {
-            Debug.Log(GameLog.ObjectLog(this, $"Scaled collide detonate with {collisionInfo.colliderB.name}."));
-            Detonate(collisionInfo.colliderB.scaledRigidbody);
-        }
+        ScaledRigidbody otherBody = collisionInfo.colliderB != null ? collisionInfo.colliderB.scaledRigidbody : null;
+        Vector3d otherVelocity = otherBody != null ? otherBody.velocity : Vector3d.zero;
+        ResolveContact(otherBody, _scaledRigidbody.velocity - otherVelocity, false);
     }
 
     private void OnScaledTrigger(ScaledCollider source, ScaledCollider other)
     {
-        if (_target == null || source.id != _detonateTrigger.id || other.isTrigger)
+        if (source != _detonateTrigger || other.isTrigger || other.scaledRigidbody == null)
             return;
-        if (other.scaledRigidbody == _target.scaledRigidbody || other.transform == _target.transform)
-        {
-            Debug.Log(GameLog.ObjectLog(this, $"Scaled trigger detonate with {other.name}."));
-            Detonate(other.scaledRigidbody);
-        }
+        ResolveContact(other.scaledRigidbody, _scaledRigidbody.velocity - other.scaledRigidbody.velocity, true);
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        bool rbIsNull = collision.rigidbody == null;
-        ScaledRigidbody otherDoubleRB = rbIsNull ? collision.transform.GetComponent<ScaledRigidbody>() : collision.rigidbody.GetComponent<ScaledRigidbody>();
-        Vector3d velocityB = Vector3d.zero;
-        bool isTarget = false;
-        if (_target != null)
-        {
-            if (otherDoubleRB == null)
-            {
-                if (!rbIsNull)
-                    velocityB = collision.rigidbody.linearVelocity.ToVector3d();
-                isTarget = collision.transform == _target.transform;
-            }
-            else
-            {
-                velocityB = otherDoubleRB.velocity;
-                isTarget = otherDoubleRB == _target.scaledRigidbody;
-            }
-        }
-        
-        Vector3d relativeVelocity = _scaledRigidbody.velocity - velocityB;
-        if (isTarget || relativeVelocity.sqrMagnitude > _collideSpeedThreshold * _collideSpeedThreshold)
-        {
-            Debug.Log(GameLog.ObjectLog(this, $"Unity collide detonate with {collision.gameObject.name}."));
-            Detonate(otherDoubleRB);
-        }
+        ScaledRigidbody otherBody = collision.collider.GetComponentInParent<ScaledRigidbody>();
+        Vector3d relativeVelocity = otherBody != null
+            ? _scaledRigidbody.velocity - otherBody.velocity
+            : collision.relativeVelocity.ToVector3d();
+        ResolveContact(otherBody, relativeVelocity, false);
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (_target == null || _scaledRigidbody.scaledTransform.inScaledSpace || other.isTrigger)
+        if (!_scaledRigidbody.scaledTransform.UsesLocalPhysicsFrame || other.isTrigger)
             return;
-
-        if (other.attachedRigidbody == _target.scaledRigidbody.attachedRigidbody || (other.attachedRigidbody.TryGetComponent<RadarTarget>(out var otherTarget) && otherTarget.GetID() == _target.GetID()))
-        {
-            ScaledRigidbody otherDoubleRB = other.attachedRigidbody.GetComponent<ScaledRigidbody>();
-            Vector3d velocityB = otherDoubleRB == null ? other.attachedRigidbody.linearVelocity.ToVector3d() : otherDoubleRB.velocity;
-            if ((velocityB - _scaledRigidbody.velocity).sqrMagnitude <= _triggerSpeedThreshold * _triggerSpeedThreshold)
-                return;
-            Debug.Log(GameLog.ObjectLog(this, $"Unity trigger detonate with {other.name}."));
-            Detonate(otherDoubleRB);
-        }
+        ScaledRigidbody otherBody = other.GetComponentInParent<ScaledRigidbody>();
+        if (otherBody != null)
+            ResolveContact(otherBody, _scaledRigidbody.velocity - otherBody.velocity, true);
     }
 }

@@ -14,19 +14,14 @@ public class TuningTorpedo : MonoBehaviour
 
     [Header("Torpedo")]
     public bool killOnDetonate;
-[FormerlySerializedAs("collider")]
     [SerializeField]
     private CapsuleCollider _collider;
-[FormerlySerializedAs("scaledColliders")]
     [SerializeField]
     private ScaledCollider[] _scaledColliders;
-[FormerlySerializedAs("detonateTrigger")]
     [SerializeField]
     private ScaledCollider _detonateTrigger;
-[FormerlySerializedAs("engineForce")]
     [SerializeField]
     private float _engineForce = 10000f;
-[FormerlySerializedAs("thrusterForce")]
     [SerializeField]
     private float _thrusterForce = 100f;
 
@@ -39,40 +34,31 @@ public class TuningTorpedo : MonoBehaviour
     private PIDController _zPID;
 
 
-[FormerlySerializedAs("rocketTrail")]
     [SerializeField]
     private GameObject _rocketTrail;
 
-[FormerlySerializedAs("collideSpeedThreshold")]
     [SerializeField]
     [Tooltip("Collisions with a relative speed above this will detonate the torpedo.")]
     private float _collideSpeedThreshold = 100f;
-[FormerlySerializedAs("explosionPrefab")]
     [SerializeField]
     private GameObject _explosionPrefab;
     
     
-[FormerlySerializedAs("target")]
     [SerializeField]
     private RadarTarget _target;
     public float navigationConstant = 4f;
-[FormerlySerializedAs("thrusterTorque")]
     [SerializeField]
     private float _thrusterTorque;
     private float _engineAcceleration;
 
     public Action<TuningTorpedo> OnDetonated;
 
-[FormerlySerializedAs("alignmentWeight")]
     [SerializeField]
     private float _alignmentWeight = 1f;
-[FormerlySerializedAs("angularSpeedWeight")]
     [SerializeField]
     private float _angularSpeedWeight = 0.1f;
-[FormerlySerializedAs("timeWeight")]
     [SerializeField]
     private float _timeWeight = 1f;
-[FormerlySerializedAs("detonateReward")]
     [SerializeField]
     private float _detonateReward = 100f;
     public float fitness;

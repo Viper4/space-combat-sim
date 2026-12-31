@@ -7,25 +7,19 @@ using System.Collections;
 
 public class AsteroidField : MonoBehaviour
 {
-[FormerlySerializedAs("asteroidPrefab")]
     [SerializeField]
     private GameObject _asteroidPrefab;
-[FormerlySerializedAs("orbitTarget")]
     [SerializeField]
     private CelestialBody _orbitTarget;
-[FormerlySerializedAs("innerRadius")]
     [SerializeField]
     [Tooltip("Distance to inner edge of the torus in AUs.")]
     private double _innerRadius = 2.06;
-[FormerlySerializedAs("outerRadius")]
     [SerializeField]
     [Tooltip("Distance to outer edge of the torus in AUs.")]
     private double _outerRadius = 3.28;
-[FormerlySerializedAs("thickness")]
     [SerializeField]
     [Tooltip("Vertical _thickness of the torus from bottom to top in AUs.")]
     private double _thickness = 1.0;
-[FormerlySerializedAs("numberOfObjects")]
     [SerializeField]
     private int _numberOfObjects = 100000;
 

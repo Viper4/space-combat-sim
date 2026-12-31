@@ -8,41 +8,31 @@ using System.Collections.Generic;
 
 public class AlertSystem : MonoBehaviour
 {
-[FormerlySerializedAs("radar")]
     [SerializeField]
     private Radar _radar;
 
 
-[FormerlySerializedAs("lockAudioSource")]
     [SerializeField]
     private AudioSource _lockAudioSource;
-[FormerlySerializedAs("contactAudioSource")]
     [SerializeField]
     private AudioSource _contactAudioSource;
-[FormerlySerializedAs("radarLockClip")]
     [SerializeField]
     private AudioClip _radarLockClip;
-[FormerlySerializedAs("missileLockClip")]
     [SerializeField]
     private AudioClip _missileLockClip;
-[FormerlySerializedAs("contactClip")]
     [SerializeField]
     private AudioClip _contactClip;
-[FormerlySerializedAs("specialContactClip")]
     [SerializeField]
     private AudioClip _specialContactClip;
 
 
-[FormerlySerializedAs("alertButtons")]
     [SerializeField]
     private Button[] _alertButtons;
     private bool[] _alertMutes;
     private Dictionary<string, int> alertMap = new Dictionary<string, int>();
 
-[FormerlySerializedAs("unmutedColor")]
     [SerializeField]
     private Color _unmutedColor = Color.red;
-[FormerlySerializedAs("mutedColor")]
     [SerializeField]
     private Color _mutedColor = Color.softRed;
 

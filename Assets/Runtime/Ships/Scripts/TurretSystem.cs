@@ -14,18 +14,15 @@ public class TurretSystem : MonoBehaviour
     private TargetingSystem _targetingSystem;
 
 
-[FormerlySerializedAs("radar")]
     [SerializeField]
     private Radar _radar;
     
     [SerializeField]
     SliderIndicator ammoIndicator;
-[FormerlySerializedAs("turretPoints")]
     [SerializeField]
     private Transform[] _turretPoints;
     [HideInInspector]
     public Turret[] turrets;
-[FormerlySerializedAs("turretCrosshairPrefab")]
     [SerializeField]
     private GameObject _turretCrosshairPrefab;
     private Transform[] _turretCrosshairs;
@@ -34,45 +31,34 @@ public class TurretSystem : MonoBehaviour
     public bool manualControl = false;
 
 
-[FormerlySerializedAs("manualControlCrosshair")]
     [SerializeField]
     private Image _manualControlCrosshair;
 
 
-[FormerlySerializedAs("crosshairNormalColor")]
     [SerializeField]
     private Color _crosshairNormalColor;
-[FormerlySerializedAs("crosshairHoverColor")]
     [SerializeField]
     private Color _crosshairHoverColor;
-[FormerlySerializedAs("crosshairTriggerColor")]
     [SerializeField]
     private Color _crosshairTriggerColor;
 
 
-[FormerlySerializedAs("turretNormalSprite")]
     [SerializeField]
     private Sprite _turretNormalSprite;
-[FormerlySerializedAs("turretBlockedSprite")]
     [SerializeField]
     private Sprite _turretBlockedSprite;
-[FormerlySerializedAs("turretNormalColor")]
     [SerializeField]
     private Color _turretNormalColor;
-[FormerlySerializedAs("turretHoverColor")]
     [SerializeField]
     private Color _turretHoverColor;
-[FormerlySerializedAs("turretBlockedColor")]
     [SerializeField]
     private Color _turretBlockedColor;
 
 
-[FormerlySerializedAs("offensiveTags")]
     [SerializeField]
     [Tooltip("Tags of RadarTargets to use offensive strategy when targeting")]
     private string[] _offensiveTags;
     private HashSet<string> _offensiveTagsSet = new HashSet<string>();
-[FormerlySerializedAs("defensiveTags")]
     [SerializeField]
     [Tooltip("tags of RadarTargets to use defensive strategy when targeting")]
     private string[] _defensiveTags;
@@ -86,7 +72,6 @@ public class TurretSystem : MonoBehaviour
 
     public bool initialized {get; private set;}
     private int _shootTurn = 0; // index of the turret whose turn it is to shoot next
-[FormerlySerializedAs("staggerTime")]
     [SerializeField]
     private float _staggerTime = 0.05f;
     private float _lastShotTime = 0f;

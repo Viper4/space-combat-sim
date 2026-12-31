@@ -1,6 +1,9 @@
+﻿using System.Collections.Generic;
 using System;
 using System.Collections;
+using FishNet.Connection;
 using FishNet.Object;
+using FishNet.Object.Synchronizing;
 using SpaceStuff;
 using TMPro;
 using UnityEngine;
@@ -19,32 +22,24 @@ public class Ship : NetworkBehaviour
     public StatSystem statSystem;
     public Shields shields;
     
-[FormerlySerializedAs("networkScaledObject")]
     [SerializeField]
     private NetworkScaledObject _networkScaledObject;
-[FormerlySerializedAs("alertSystem")]
     [SerializeField]
     private AlertSystem _alertSystem;
-[FormerlySerializedAs("minImpulse")]
     [SerializeField]
     [Tooltip("Minimum collision impulse for ship to take damage")]
     private float _minImpulse = 5f;
     // Need separate scales since unity's impulse calculation is different from our custom scaled space one
-[FormerlySerializedAs("unityCollideImpulseScale")]
     [SerializeField]
     private double _unityCollideImpulseScale = 0.01;
-[FormerlySerializedAs("scaledCollideImpulseScale")]
     [SerializeField]
     private double _scaledCollideImpulseScale = 0.01;
-[FormerlySerializedAs("maxLocalZ")]
     [SerializeField]
     [Tooltip("Local Z position at the front tip of the ship")]
     private float _maxLocalZ;
-[FormerlySerializedAs("minRamAttenuation")]
     [SerializeField]
     [Tooltip("Collisions at the front of the ship multiply damage by this.")]
     private float _minRamAttenuation = 0.5f;
-[FormerlySerializedAs("maxRamAttenuation")]
     [SerializeField]
     [Tooltip("Collisions at the back of the ship multiply damage by this.")]
     private float _maxRamAttenuation = 1.0f;
@@ -53,53 +48,38 @@ public class Ship : NetworkBehaviour
     [Header("Startup")]
     [SerializeField]
     private bool _startedOnAwake;
-[FormerlySerializedAs("batteryStartClip")]
     [SerializeField]
     private AudioClip _batteryStartClip;
-[FormerlySerializedAs("batteryOnIndicator")]
     [SerializeField]
     private GameObject _batteryOnIndicator;
-[FormerlySerializedAs("batteryOffIndicator")]
     [SerializeField]
     private GameObject _batteryOffIndicator;
-[FormerlySerializedAs("beepClip")]
     [SerializeField]
     private AudioClip _beepClip;
-[FormerlySerializedAs("APUStartClip")]
     [SerializeField]
     private AudioClip _APUStartClip;
-[FormerlySerializedAs("shutdownClip")]
     [SerializeField]
     private AudioClip _shutdownClip;
-[FormerlySerializedAs("engineOnClip")]
     [SerializeField]
     private AudioClip _engineOnClip;
-[FormerlySerializedAs("engineStartClip")]
     [SerializeField]
     private AudioClip _engineStartClip;
-[FormerlySerializedAs("engineAmbientVolume")]
     [SerializeField]
     private float _engineAmbientVolume = 0.7f;
-[FormerlySerializedAs("APUOnTimeRange")]
     [SerializeField]
     private Vector2 _APUOnTimeRange;
-[FormerlySerializedAs("batteryOnEmission")]
     [SerializeField]
     [Tooltip("Radius to add to this RadarTarget's passive emission while battery is on.")]
     private float _batteryOnEmission = 50f;
-[FormerlySerializedAs("APUStartedEmission")]
     [SerializeField]
     [Tooltip("Radius to add to this RadarTarget's passive emission while APU is started.")]
     private float _APUStartedEmission = 500f;
-[FormerlySerializedAs("engineCruiseEmission")]
     [SerializeField]
     [Tooltip("Radius to add to this RadarTarget's passive emission while engine is started and in cruise.")]
     private float _engineCruiseEmission = 750f;
-[FormerlySerializedAs("engineHighGEmission")]
     [SerializeField]
     [Tooltip("Radius to add to this RadarTarget's passive emission while engine is started and in high-g.")]
     private float _engineHighGEmission = 1500f;
-[FormerlySerializedAs("shieldsEmission")]
     [SerializeField]
     [Tooltip("Radius to add to this RadarTarget's passive emission while shields are active.")]
     private float _shieldsEmission = 2000f;
@@ -127,97 +107,69 @@ public class Ship : NetworkBehaviour
 
     [Header("HUD/UI")]
     public GameObject hologramPrefab;
-[FormerlySerializedAs("velocityDirectionPivot")]
     [SerializeField]
     private Transform _velocityDirectionPivot;
-[FormerlySerializedAs("speedText")]
     [SerializeField]
     private TextMeshProUGUI _speedText;
 
     [Header("Visual/Audio effects")]
-[FormerlySerializedAs("effectsAnimator")]
     [SerializeField]
     private Animator _effectsAnimator;
-[FormerlySerializedAs("startAudioSource")]
     [SerializeField]
     private AudioSource _startAudioSource;
-[FormerlySerializedAs("ambientAudioSources")]
     [SerializeField]
     private AudioSource[] _ambientAudioSources;
-[FormerlySerializedAs("minAmbientVolumes")]
     [SerializeField]
     private float[] _minAmbientVolumes;
-[FormerlySerializedAs("maxAmbientVolumes")]
     [SerializeField]
     private float[] _maxAmbientVolumes;
-[FormerlySerializedAs("startupTexts")]
     [SerializeField]
     private TextMeshProUGUI[] _startupTexts;
 
 
-[FormerlySerializedAs("inertialEffects")]
     [SerializeField]
     private InertialEffects _inertialEffects;
-[FormerlySerializedAs("thrusterAudioSource")]
     [SerializeField]
     private AudioSource _thrusterAudioSource;
-[FormerlySerializedAs("thrusterVolumeScale")]
     [SerializeField]
     private float _thrusterVolumeScale = 1.0f;
-[FormerlySerializedAs("engineAmbientAudioSource")]
     [SerializeField]
     private AudioSource _engineAmbientAudioSource;
-[FormerlySerializedAs("engineAmbientShutdownTime")]
     [SerializeField]
     private float _engineAmbientShutdownTime = 2.5f;
-[FormerlySerializedAs("engineAudioSource")]
     [SerializeField]
     private AudioSource _engineAudioSource;
-[FormerlySerializedAs("engineVolumeScale")]
     [SerializeField]
     private float _engineVolumeScale = 0.8f;
-[FormerlySerializedAs("rocketTrail")]
     [SerializeField]
     private GameObject _rocketTrail;
-[FormerlySerializedAs("engineTrailScale")]
     [SerializeField]
     private float _engineTrailScale = 1.0f;
-[FormerlySerializedAs("normalEngineClip")]
     [SerializeField]
     private AudioClip _normalEngineClip;
-[FormerlySerializedAs("launchEngineClip")]
     [SerializeField]
     private AudioClip _launchEngineClip;
 
     [Header("Ship controls")]
-[FormerlySerializedAs("engineCruiseAcc")]
     [SerializeField]
     private float _engineCruiseAcc = 4f;
-[FormerlySerializedAs("engineHighGAcc")]
     [SerializeField]
     private float _engineHighGAcc = 14f;
-[FormerlySerializedAs("thrusterCruiseAcc")]
     [SerializeField]
     private float _thrusterCruiseAcc = 1f;
-[FormerlySerializedAs("thrusterHighGAcc")]
     [SerializeField]
     private float _thrusterHighGAcc = 4f;
-[FormerlySerializedAs("thrusterRadiusX")]
     [SerializeField]
     [Tooltip("Thruster distance from ship's x axis (Pitch)")]
     private float _thrusterRadiusX = 6f;
-[FormerlySerializedAs("thrusterRadiusY")]
     [SerializeField]
     [Tooltip("Thruster distance from ship's y axis (Yaw)")]
     private float _thrusterRadiusY = 6f;
-[FormerlySerializedAs("thrusterRadiusZ")]
     [SerializeField]
     [Tooltip("Thruster distance from ship's z axis (Roll)")]
     private float _thrusterRadiusZ = 1.5f;
-[FormerlySerializedAs("thrusterCruiseAngAcc")]
     [SerializeField]
     private Vector3 _thrusterCruiseAngAcc;
-[FormerlySerializedAs("thrusterHighGAngAcc")]
     [SerializeField]
     private Vector3 _thrusterHighGAngAcc;
     private bool _rollMode = true;
@@ -235,7 +187,6 @@ public class Ship : NetworkBehaviour
     private float _matchDistance = -1.0f;
 
 
-[FormerlySerializedAs("autoD")]
     [SerializeField]
     [Range(0, 1000)]
     private float _autoP, _autoI, _autoD;
@@ -248,7 +199,6 @@ public class Ship : NetworkBehaviour
     private PIDController _zMovePID;
 
 
-[FormerlySerializedAs("matchDistanceD")]
     [SerializeField]
     [Range(0, 1000)]
     private float _matchDistanceP, _matchDistanceI, _matchDistanceD;
@@ -261,29 +211,94 @@ public class Ship : NetworkBehaviour
     private bool _rotating = false;
 
     [Header("Fuel")]
-[FormerlySerializedAs("idleFuelConsumption")]
     [SerializeField]
     [Tooltip("Fuel consumption rate while idling in kg/s.")]
     private float _idleFuelConsumption = 0.1f;
-[FormerlySerializedAs("maxFuelConsumption")]
     [SerializeField]
     [Tooltip("Fuel consumption rate while at max thrust in kg/s.")]
     private float _maxFuelConsumption = 10f;
-[FormerlySerializedAs("fuelConsumptionFactor")]
     [SerializeField]
     [Tooltip("Exponential factor in _fuel consumption formula.")]
     private float _fuelConsumptionFactor = 1.6f;
     private float _fuel;
-[FormerlySerializedAs("maxFuel")]
     [SerializeField]
     [Tooltip("Max _fuel capacity in kg.")]
     private float _maxFuel = 5000f;
-[FormerlySerializedAs("fuelIndicator")]
     [SerializeField]
     private SliderIndicator _fuelIndicator;
     private double _baseMass;
 
     private bool _IsOwnerOrOffline => IsOwner || IsOffline;
+
+    private readonly SyncVar<float> _hullHealth = new(-1f);
+    private readonly SyncVar<float> _shieldHealth = new(-1f);
+    private readonly SyncVar<bool> _shieldsActive = new();
+    private readonly HashSet<Component> _collisionTargets = new();
+    private long _collisionStep = -1;
+
+    private void PublishHullHealth(float value) => _hullHealth.Value = value;
+
+    private void PublishShieldHealth(float value) => _shieldHealth.Value = value;
+
+    private void ReplicateHullHealth(float previous, float value, bool asServer)
+    {
+        if (!asServer && !IsServerInitialized)
+            statSystem.ApplyReplicatedHealth(value);
+    }
+
+    private void ReplicateShieldHealth(float previous, float value, bool asServer)
+    {
+        if (!asServer && !IsServerInitialized && shields != null)
+            shields.Stats.ApplyReplicatedHealth(value);
+    }
+
+    private void ReplicateShieldState(bool previous, bool value, bool asServer)
+    {
+        if (!asServer && !IsServerInitialized && shields != null)
+            shields.SetActive(value);
+    }
+
+    internal void RequestShieldState(bool active)
+    {
+        if (IsOffline || IsServerInitialized && IsOwner)
+            SetShieldState(active);
+        else if (IsOwner)
+            SetShieldStateServerRpc(active);
+    }
+
+    [ServerRpc]
+    private void SetShieldStateServerRpc(bool active, NetworkConnection sender = null)
+    {
+        if (sender != null && sender.IsActive && sender.ClientId == OwnerId)
+            SetShieldState(active);
+    }
+
+    private void SetShieldState(bool active)
+    {
+        if (shields == null || (active && !isStarted))
+            return;
+        shields.SetActive(active);
+        if (IsServerInitialized)
+            _shieldsActive.Value = shields.IsActive;
+    }
+
+    internal void PublishShieldDeath()
+    {
+        if (IsServerInitialized)
+            _shieldsActive.Value = false;
+    }
+
+    [ObserversRpc(ExcludeServer = true)]
+    private void ShowShieldHitObserversRpc(float damage, Vector3d realPoint)
+    {
+        shields?.ShowHit(damage, realPoint);
+    }
+
+    internal void PublishShieldHit(float damage, Vector3d realPoint)
+    {
+        if (IsServerInitialized)
+            ShowShieldHitObserversRpc(damage, realPoint);
+    }
 
     private void Awake()
     {
@@ -326,9 +341,6 @@ public class Ship : NetworkBehaviour
             _targetingSystem.OnTargetChange += SetTargetMatchDistance;
         }
 
-        if (PlayerInfoRelay.Instance != null)
-            PlayerInfoRelay.Instance.OnPlayerInfoChanged += UpdateShipName;
-
         if (_startedOnAwake)
         {
             SetBatteryOn(true);
@@ -344,22 +356,64 @@ public class Ship : NetworkBehaviour
         UpdateNetworkMaxAcceleration();
     }
 
+    public override void OnStartNetwork()
+    {
+        PlayerRegistry.Changed += UpdateShipName;
+        UpdateShipName();
+    }
+
+    public override void OnStopNetwork()
+    {
+        PlayerRegistry.Changed -= UpdateShipName;
+    }
+
     public override void OnStartServer()
     {
         base.OnStartServer();
 
+        PublishHullHealth(statSystem.health);
+        statSystem.HealthChanged += PublishHullHealth;
+        if (shields != null)
+        {
+            PublishShieldHealth(shields.Stats.health);
+            shields.Stats.HealthChanged += PublishShieldHealth;
+            _shieldsActive.Value = shields.IsActive;
+        }
         scaledRigidbody.OnScaledCollisionEnter += OnScaledCollide;
+    }
+
+    public override void OnStopServer()
+    {
+        statSystem.HealthChanged -= PublishHullHealth;
+        if (shields != null)
+            shields.Stats.HealthChanged -= PublishShieldHealth;
+        scaledRigidbody.OnScaledCollisionEnter -= OnScaledCollide;
+        base.OnStopServer();
     }
 
     public override void OnStartClient()
     {
         base.OnStartClient();
 
+        _hullHealth.OnChange += ReplicateHullHealth;
+        _shieldHealth.OnChange += ReplicateShieldHealth;
+        _shieldsActive.OnChange += ReplicateShieldState;
+        ReplicateHullHealth(-1f, _hullHealth.Value, false);
+        ReplicateShieldHealth(-1f, _shieldHealth.Value, false);
+        ReplicateShieldState(false, _shieldsActive.Value, false);
         UpdateShipName();
         if (IsOwner)
         {
             OnShutdownEnd?.Invoke(); // Update UI elements active state
         }
+    }
+
+    public override void OnStopClient()
+    {
+        _hullHealth.OnChange -= ReplicateHullHealth;
+        _shieldHealth.OnChange -= ReplicateShieldHealth;
+        _shieldsActive.OnChange -= ReplicateShieldState;
+        base.OnStopClient();
     }
 
     private void OnDestroy()
@@ -369,17 +423,14 @@ public class Ship : NetworkBehaviour
         {
             _targetingSystem.OnTargetChange -= SetTargetMatchDistance;
         }
-
-        if (PlayerInfoRelay.Instance != null)
-            PlayerInfoRelay.Instance.OnPlayerInfoChanged -= UpdateShipName;
     }
 
     private void UpdateShipName()
     {
-        if (PlayerRegistry.TryGetPlayer(Owner.ClientId, out PlayerInfo playerInfo))
-        {
-            name = playerInfo.Username;
-        }
+        if (Owner.IsValid)
+            name = PlayerRegistry.TryGetPlayer(OwnerId, out PlayerInfo playerInfo)
+                ? playerInfo.Username
+                : PlayerInfo.Default(OwnerId).Username;
     }
 
     private void ReadLocalInput()
@@ -743,18 +794,48 @@ public class Ship : NetworkBehaviour
         }
     }
 
-    private void ApplyDamageLocally(float damage, Vector3 contactPoint)
+    internal static void ApplyImpact(Transform target, float damage, Vector3d realPoint, bool protectHull)
     {
-        if (shields != null)
-            shields.Damage(damage, contactPoint);
+        if (!StatSystem.HasCombatAuthority || !float.IsFinite(damage) || damage <= 0f)
+            return;
+
+        Shields hitShield = target.GetComponentInParent<Shields>();
+        if (hitShield != null)
+        {
+            hitShield.ApplyImpact(damage, realPoint);
+            return;
+        }
+
+        Ship ship = protectHull ? target.GetComponentInParent<Ship>() : null;
+        if (ship != null && ship.shields != null)
+            ship.shields.ApplyImpact(damage, realPoint);
         else
-            statSystem.Damage(damage);
+            target.GetComponentInParent<StatSystem>()?.Damage(damage);
     }
 
-    [ObserversRpc]
-    private void ApplyCollideDamageToObservers(float damage, Vector3 contactPoint)
+    private bool AcceptCollision(Transform target)
     {
-        ApplyDamageLocally(damage, contactPoint);
+        long step = ScaledSpacePhysics.Instance != null ? ScaledSpacePhysics.Instance.ContactStep : Time.frameCount;
+        if (step != _collisionStep)
+        {
+            _collisionStep = step;
+            _collisionTargets.Clear();
+        }
+        ScaledRigidbody body = target.GetComponentInParent<ScaledRigidbody>();
+        return _collisionTargets.Add(body != null ? (Component)body : target);
+    }
+
+    private void ApplyCollisionDamage(Transform target, double sqrImpulse, Vector3d realPoint, bool scaledCollision)
+    {
+        if (target == null || !double.IsFinite(sqrImpulse) || sqrImpulse < _minImpulse * _minImpulse || !AcceptCollision(target))
+            return;
+
+        Vector3d offset = realPoint - scaledRigidbody.scaledTransform.realPosition;
+        double localZ = Vector3d.Dot(offset, transform.forward.ToVector3d());
+        float t = _maxLocalZ > 0f ? Mathf.Clamp01((float)((_maxLocalZ - localZ) / (2f * _maxLocalZ))) : 0.5f;
+        float attenuation = Mathf.Lerp(_minRamAttenuation, _maxRamAttenuation, t);
+        double strength = scaledCollision ? sqrImpulse : Math.Sqrt(sqrImpulse);
+        ApplyImpact(transform, (float)(attenuation * strength), realPoint, true);
     }
 
     private void OnScaledCollide(ScaledSpacePhysics.CollisionInfo collisionInfo)
@@ -762,55 +843,26 @@ public class Ship : NetworkBehaviour
         if (!IsServerInitialized && !IsOffline)
             return;
 
-        // if (collisionInfo.transformB.CompareTag("Projectile") || collisionInfo.transformB.CompareTag("Torpedo"))
-        //     return;
-
         double sqrImpulse = _scaledCollideImpulseScale * collisionInfo.impulse.sqrMagnitude / (scaledRigidbody.mass * scaledRigidbody.mass);
-        if (sqrImpulse < _minImpulse * _minImpulse)
-            return;
-
-        // Ram attenuation
-        Vector3d relativeCollisionPoint = collisionInfo.contactPoint - scaledRigidbody.scaledTransform.realPosition;
-        float t = Mathf.Clamp01((-(float)relativeCollisionPoint.z + _maxLocalZ) / (2f * _maxLocalZ));
-        float attenuation = Mathf.Lerp(_minRamAttenuation, _maxRamAttenuation, t);
-        float damage = (float)(attenuation * sqrImpulse);
-
-        Vector3 renderContactPoint = (collisionInfo.contactPoint - FloatingWorldOrigin.Instance.scaledTransform.realPosition).ToVector3();
-        if (!IsOffline)
-            ApplyCollideDamageToObservers(damage, renderContactPoint);
-        else
-            ApplyDamageLocally(damage, renderContactPoint);
+        Transform target = collisionInfo.colliderB != null ? collisionInfo.colliderB.scaledRigidbody.transform : collisionInfo.transformB;
+        ApplyCollisionDamage(target, sqrImpulse, collisionInfo.contactPoint, true);
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (!IsServerInitialized && !IsOffline)
+        if ((!IsServerInitialized && !IsOffline) || collision.contactCount == 0)
             return;
 
-        // if (collision.transform.CompareTag("Projectile") || collision.transform.CompareTag("Torpedo"))
-        //     return;
-
-        Vector3 impulse = collision.impulse;
-        double sqrImpulse = _unityCollideImpulseScale * impulse.sqrMagnitude / (scaledRigidbody.mass * scaledRigidbody.mass);
-        if (sqrImpulse < _minImpulse * _minImpulse)
-            return;
-
+        double sqrImpulse = _unityCollideImpulseScale * collision.impulse.sqrMagnitude / (scaledRigidbody.mass * scaledRigidbody.mass);
         ContactPoint contact = collision.GetContact(0);
-        if (contact.separation < 0f)
+        Vector3d realPoint = scaledRigidbody.scaledTransform.TransformRenderPoint(contact.point);
+        ApplyCollisionDamage(collision.collider.transform, sqrImpulse, realPoint, false);
+
+        if (sqrImpulse >= _minImpulse * _minImpulse && contact.separation < 0f)
         {
             Vector3 direction = collision.transform.position - transform.position;
             scaledRigidbody.scaledTransform.realPosition += (direction.normalized * contact.separation).ToVector3d();
         }
-
-        // Ram attenuation
-        Vector3 relativeCollisionPoint = contact.point - transform.position;
-        float t = Mathf.Clamp01((-relativeCollisionPoint.z + _maxLocalZ) / (2f * _maxLocalZ));
-        float attenuation = Mathf.Lerp(_minRamAttenuation, _maxRamAttenuation, t);
-        float damage = (float)(attenuation * Math.Sqrt(sqrImpulse));
-        if (!IsOffline)
-            ApplyCollideDamageToObservers(damage, contact.point);
-        else
-            ApplyDamageLocally(damage, contact.point);
     }
 
     [ServerRpc]

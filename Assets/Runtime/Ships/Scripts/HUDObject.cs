@@ -10,36 +10,26 @@ public class HUDObject : MonoBehaviour
     private HUDSystem _HUDSystem;
 
 
-[FormerlySerializedAs("canvasRectangle")]
     [SerializeField]
     private RectTransform _canvasRectangle;
-[FormerlySerializedAs("bottomLeftCorner")]
     [SerializeField]
     private RectTransform _bottomLeftCorner;
-[FormerlySerializedAs("topLeftCorner")]
     [SerializeField]
     private RectTransform _topLeftCorner;
-[FormerlySerializedAs("topRightCorner")]
     [SerializeField]
     private RectTransform _topRightCorner;
-[FormerlySerializedAs("bottomRightCorner")]
     [SerializeField]
     private RectTransform _bottomRightCorner;
-[FormerlySerializedAs("centerOfMass")]
     [SerializeField]
     private RectTransform _centerOfMass;
-[FormerlySerializedAs("predictedCenter")]
     [SerializeField]
     private RectTransform _predictedCenter;
-[FormerlySerializedAs("predictedLineRenderer")]
     [SerializeField]
     private LineRenderer _predictedLineRenderer;
 
 
-[FormerlySerializedAs("detailsText")]
     [SerializeField]
     private TextMeshProUGUI _detailsText;
-[FormerlySerializedAs("targetText")]
     [SerializeField]
     private TextMeshProUGUI _targetText;
 
@@ -50,7 +40,6 @@ public class HUDObject : MonoBehaviour
     private Image _centerOfMassImage;
     private Image _predictedCenterImage;
 
-[FormerlySerializedAs("killTime")]
     [SerializeField]
     private float _killTime = 0.5f;
     private float _killTimer;

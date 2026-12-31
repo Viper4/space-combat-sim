@@ -21,21 +21,16 @@ using TMPro;
 public class KeybindRow : MonoBehaviour
 {
     [Header("References")]
-[FormerlySerializedAs("actionNameLabel")]
     [SerializeField]
     private TextMeshProUGUI _actionNameLabel;
-[FormerlySerializedAs("bindingNameLabel")]
     [SerializeField]
     private TextMeshProUGUI _bindingNameLabel;
-[FormerlySerializedAs("bindingLabel")]
     [SerializeField]
     private TextMeshProUGUI _bindingLabel;
 
 
-[FormerlySerializedAs("rebindButton")]
     [SerializeField]
     private Button _rebindButton;
-[FormerlySerializedAs("resetButton")]
     [SerializeField]
     private Button _resetButton;
 

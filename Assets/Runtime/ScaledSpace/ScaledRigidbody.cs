@@ -14,22 +14,16 @@ public class ScaledRigidbody : MonoBehaviour
     public ScaledTransform scaledTransform {get; private set;}
 
     [Header("Constraints")]
-[FormerlySerializedAs("freezePositionX")]
     [SerializeField]
     private bool _freezePositionX;
-[FormerlySerializedAs("freezePositionY")]
     [SerializeField]
     private bool _freezePositionY;
-[FormerlySerializedAs("freezePositionZ")]
     [SerializeField]
     private bool _freezePositionZ;
-[FormerlySerializedAs("freezeRotationX")]
     [SerializeField]
     private bool _freezeRotationX;
-[FormerlySerializedAs("freezeRotationY")]
     [SerializeField]
     private bool _freezeRotationY;
-[FormerlySerializedAs("freezeRotationZ")]
     [SerializeField]
     private bool _freezeRotationZ;
 
@@ -70,38 +64,18 @@ public class ScaledRigidbody : MonoBehaviour
         }
     }
     [Header("Simulation")]
-[FormerlySerializedAs("overrideUnity")]
     [SerializeField]
     [Tooltip("Always use ScaledRigidbody if true.")]
     private bool _overrideUnity;
     private bool _collidersEnabled = true;
+    private LayerMask _unityExcludedLayers;
+    private Vector3d _unityFrameVelocity;
+    private Vector3 _lastWrittenUnityVelocity;
+    private bool _hasWrittenUnityVelocity;
 
-    private bool _active;
-    public bool active
-    {
-        get
-        {
-            return _active;
-        }
-        set
-        {
-            if (attachedRigidbody == null)
-                attachedRigidbody = GetComponent<Rigidbody>();
-
-            if (_overrideUnity || (FloatingWorldOrigin.Instance != null && FloatingWorldOrigin.Instance.scaledRigidbody == this))
-            {
-                _active = true;
-                attachedRigidbody.constraints = RigidbodyConstraints.FreezePosition | constraints;
-                return;
-            }
-
-            _active = value;
-            UpdateActive();
-        }
-    }
+    public bool active { get; private set; }
 
     [Header("Mass and Motion")]
-[FormerlySerializedAs("mass")]
     [SerializeField]
     private double _mass;
     public double mass
@@ -112,7 +86,7 @@ public class ScaledRigidbody : MonoBehaviour
         }
         set
         {
-            if (value < 0.0000001)
+            if (!double.IsFinite(value) || value < 0.0000001 || value > float.MaxValue)
                 return;
             _mass = value;
             if (attachedRigidbody != null)
@@ -120,7 +94,6 @@ public class ScaledRigidbody : MonoBehaviour
         }
     }
 
-[FormerlySerializedAs("isKinematic")]
     [SerializeField]
     private bool _isKinematic;
     public bool isKinematic
@@ -138,7 +111,6 @@ public class ScaledRigidbody : MonoBehaviour
 
     public Rigidbody attachedRigidbody {get; private set;}
 
-[FormerlySerializedAs("velocity")]
     [SerializeField]
     private Vector3d _velocity;
     public Vector3d velocity
@@ -149,6 +121,9 @@ public class ScaledRigidbody : MonoBehaviour
         }
         set
         {
+            if (!double.IsFinite(value.x) || !double.IsFinite(value.y) || !double.IsFinite(value.z))
+                return;
+
             if (_freezePositionX)
             {
                 value.x = 0.0;
@@ -161,27 +136,18 @@ public class ScaledRigidbody : MonoBehaviour
             {
                 value.z = 0.0;
             }
-            if (value.sqrMagnitude >= ScaledSpacePhysics.SpeedOfLight * ScaledSpacePhysics.SpeedOfLight)
-            {
-                _velocity = Vector3d.ClampMagnitude(value, ScaledSpacePhysics.SpeedOfLight - 0.0000001);
-                if (!_active && FloatingWorldOrigin.Instance != null)
-                {
-                    Vector3 relativeVelocity = (_velocity - FloatingWorldOrigin.Instance.scaledRigidbody.velocity).ToVector3();
-                    attachedRigidbody.linearVelocity = relativeVelocity;
-                }
-                return;
-            }
+            double speedLimit = ScaledSpacePhysics.SpeedOfLight;
+            double maxComponent = Math.Max(Math.Abs(value.x), Math.Max(Math.Abs(value.y), Math.Abs(value.z)));
+            if (maxComponent >= speedLimit)
+                value = (value / maxComponent).normalized * (speedLimit - 0.0000001);
+            else if (value.sqrMagnitude >= speedLimit * speedLimit)
+                value = Vector3d.ClampMagnitude(value, speedLimit - 0.0000001);
 
             _velocity = value;
-            if (!_active && FloatingWorldOrigin.Instance != null)
-            {
-                Vector3 relativeVelocity = (_velocity - FloatingWorldOrigin.Instance.scaledRigidbody.velocity).ToVector3();
-                attachedRigidbody.linearVelocity = relativeVelocity;
-            }
+            WriteUnityVelocity();
         }
     }
 
-    private float _inverseFixedDeltaTime;
     private Vector3d _lastVelocity;
     public Vector3d acceleration;
 
@@ -213,10 +179,8 @@ public class ScaledRigidbody : MonoBehaviour
         }
     }
     [Header("Gravity and Collision")]
-[FormerlySerializedAs("affectedByGravity")]
     [SerializeField]
     private bool _affectedByGravity = true;
-[FormerlySerializedAs("gravityAcceleration")]
     [SerializeField]
     private Vector3d _gravityAcceleration;
 
@@ -249,6 +213,9 @@ public class ScaledRigidbody : MonoBehaviour
         scaledTransform = GetComponent<ScaledTransform>();
         attachedRigidbody = GetComponent<Rigidbody>();
         attachedRigidbody.isKinematic = _isKinematic;
+        attachedRigidbody.maxLinearVelocity = Math.Max(attachedRigidbody.maxLinearVelocity, 2f * ScaledSpacePhysics.SpeedOfLight);
+        _unityExcludedLayers = attachedRigidbody.excludeLayers;
+        active = true;
 
         // Force Unity's rigidbody to stop auto recalculating inertia tensor when enabling/disabling colliders
         Vector3 inertiaTensor = attachedRigidbody.inertiaTensor;
@@ -256,13 +223,11 @@ public class ScaledRigidbody : MonoBehaviour
         attachedRigidbody.inertiaTensor = inertiaTensor;
         attachedRigidbody.inertiaTensorRotation = inertiaTensorRotation;
         
-        UpdateActive();
         scaledColliders = new List<ScaledCollider>();
         id = _nextId++;
-        _inverseFixedDeltaTime = 1f / Time.fixedDeltaTime;
         _lastVelocity = _velocity;
 
-        if (_mass < 0.0000001)
+        if (!double.IsFinite(_mass) || _mass < 0.0000001 || _mass > float.MaxValue)
             mass = 0.0000001;
     }
 
@@ -303,14 +268,9 @@ public class ScaledRigidbody : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (_isKinematic || ScaledSpacePhysics.Instance == null)
+        float deltaTime = Time.fixedDeltaTime;
+        if (_isKinematic || ScaledSpacePhysics.Instance == null || !float.IsFinite(deltaTime) || deltaTime <= 0f)
             return;
-        
-        // Save collider positions before this frame's update to prepare for CCD checks
-        foreach (ScaledCollider scaledCollider in scaledColliders)
-        {
-            scaledCollider.prevCenterPos = scaledCollider.GetRealCenter();
-        }
 
         _gravityAcceleration = Vector3d.zero;
         if (_affectedByGravity)
@@ -320,9 +280,9 @@ public class ScaledRigidbody : MonoBehaviour
         }
 
         float sqrAngularSpeed = attachedRigidbody.angularVelocity.sqrMagnitude;
-        if (_active || _overrideUnity)
+        if (active)
         {
-            scaledTransform.realPosition += _velocity * Time.fixedDeltaTime;
+            scaledTransform.realPosition += _velocity * deltaTime;
         }
 
         if (_velocity.sqrMagnitude > 0.0001 || sqrAngularSpeed > 0.0001f)
@@ -330,27 +290,51 @@ public class ScaledRigidbody : MonoBehaviour
             ScaledSpacePhysics.Instance.UpdateGridPos(this);
         }
 
-        acceleration = (_velocity - _lastVelocity) * _inverseFixedDeltaTime;
+        acceleration = (_velocity - _lastVelocity) / deltaTime;
         _lastVelocity = _velocity;
     }
 
-    private void UpdateActive()
+    internal void SelectPhysicsFrame(bool useLocalFrame, bool isOrigin)
     {
-        if (_active)
-        {
-            attachedRigidbody.constraints = RigidbodyConstraints.FreezePosition | constraints;
+        active = !useLocalFrame || isOrigin || _overrideUnity;
+        RigidbodyConstraints nativeConstraints = active ? RigidbodyConstraints.FreezePosition | constraints : constraints;
+        if (attachedRigidbody.constraints != nativeConstraints)
+            attachedRigidbody.constraints = nativeConstraints;
+
+        // Keep distant colliders available to presentation raycasts while excluding all PhysX contacts.
+        LayerMask excludedLayers = useLocalFrame ? _unityExcludedLayers : (LayerMask)~0;
+        if (attachedRigidbody.excludeLayers.value != excludedLayers.value)
+            attachedRigidbody.excludeLayers = excludedLayers;
+        if (active && !_isKinematic && attachedRigidbody.linearVelocity != Vector3.zero)
             attachedRigidbody.linearVelocity = Vector3.zero;
-        }
-        else
-        {
-            attachedRigidbody.constraints = constraints;
-            if (FloatingWorldOrigin.Instance != null)
-            {
-                // Floating origin stays static so need to use relative velocity
-                Vector3 relativeVelocity = (_velocity - FloatingWorldOrigin.Instance.scaledRigidbody.velocity).ToVector3();
-                attachedRigidbody.linearVelocity = relativeVelocity;
-            }
-        }
+    }
+
+    internal void CaptureUnityVelocity()
+    {
+        if (!_hasWrittenUnityVelocity)
+            return;
+
+        Vector3d change = attachedRigidbody.linearVelocity.ToVector3d() - _lastWrittenUnityVelocity.ToVector3d();
+        _hasWrittenUnityVelocity = false;
+        if (change != Vector3d.zero)
+            velocity = _velocity + change;
+    }
+
+    internal void PrepareUnityVelocity(Vector3d frameVelocity)
+    {
+        _unityFrameVelocity = frameVelocity;
+        WriteUnityVelocity();
+    }
+
+    private void WriteUnityVelocity()
+    {
+        if (active || _isKinematic || attachedRigidbody == null)
+            return;
+
+        _lastWrittenUnityVelocity = (_velocity - _unityFrameVelocity).ToVector3();
+        if (!attachedRigidbody.linearVelocity.Equals(_lastWrittenUnityVelocity))
+            attachedRigidbody.linearVelocity = _lastWrittenUnityVelocity;
+        _hasWrittenUnityVelocity = true;
     }
 
     public void AddForce(Vector3d force, ForceMode forceMode)
@@ -367,12 +351,7 @@ public class ScaledRigidbody : MonoBehaviour
         };
         if (newVelocity.sqrMagnitude < ScaledSpacePhysics.SpeedOfLight * ScaledSpacePhysics.SpeedOfLight)
         {
-            _velocity = newVelocity;
-            if (!_active && FloatingWorldOrigin.Instance != null)
-            {
-                Vector3 relativeVelocity = (_velocity - FloatingWorldOrigin.Instance.scaledRigidbody.velocity).ToVector3();
-                attachedRigidbody.linearVelocity = relativeVelocity;
-            }
+            velocity = newVelocity;
         }
     }
 
@@ -519,23 +498,20 @@ public class ScaledRigidbody : MonoBehaviour
 
     private void OnCollisionStay(Collision collision)
     {
-        if (_isKinematic || !_active)
+        if (_isKinematic || !active || !scaledTransform.UsesLocalPhysicsFrame)
             return;
 
         // Need to handle collisions between unity colliders and scaled rigidbodies
         ContactPoint contact = collision.GetContact(0);
-        Vector3d realContactPoint = scaledTransform.TransformRenderPoint(contact.point);
-
         if (contact.separation < 0)
         {
-            Vector3d correctionDirection = scaledTransform.realPosition - realContactPoint;
-            scaledTransform.realPosition += correctionDirection.normalized * (contact.separation * 2.0f);
+            scaledTransform.realPosition -= contact.normal.ToVector3d() * contact.separation;
         }
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (_isKinematic || !_active)
+        if (_isKinematic || !active || !scaledTransform.UsesLocalPhysicsFrame)
             return;
 
         // Need to handle collisions between unity colliders and scaled rigidbodies
@@ -544,8 +520,7 @@ public class ScaledRigidbody : MonoBehaviour
 
         if (contact.separation < 0)
         {
-            Vector3d correctionDirection = scaledTransform.realPosition - realContactPoint;
-            scaledTransform.realPosition += correctionDirection.normalized * (contact.separation * 2.0f);
+            scaledTransform.realPosition -= contact.normal.ToVector3d() * contact.separation;
         }
 
         AddForceAtPosition(collision.impulse.ToVector3d(), realContactPoint, ForceMode.Impulse);

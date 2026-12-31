@@ -5,49 +5,37 @@ using UnityEngine.InputSystem;
 
 public class HoverInteractable : MonoBehaviour
 {
-[FormerlySerializedAs("meshTransform")]
     [SerializeField]
     private Transform _meshTransform;
 
-[FormerlySerializedAs("clickable")]
     [SerializeField]
     private bool _clickable = true;
     private bool _hovered = false;
-[FormerlySerializedAs("maxState")]
     [SerializeField]
     [Tooltip("0-_maxState states inclusive")]
     private int _maxState = 1;
-[FormerlySerializedAs("state")]
     [SerializeField]
     private int _state = 0;
-[FormerlySerializedAs("wrapState")]
     [SerializeField]
     [Tooltip("State wraps around to the opposite end once it goes over either end.")]
     private bool _wrapState;
-[FormerlySerializedAs("decrement")]
     [SerializeField]
     [Tooltip("Whether _state will _decrement on the next toggle.")]
     private bool _decrement = false;
-[FormerlySerializedAs("statePositions")]
     [SerializeField]
     private Vector3[] _statePositions;
-[FormerlySerializedAs("stateEulerAngles")]
     [SerializeField]
     private Vector3[] _stateEulerAngles;
 
 
-[FormerlySerializedAs("interactAction")]
     [SerializeField]
     private InputActionReference _interactAction;
 
 
-[FormerlySerializedAs("onHoverEnter")]
     [SerializeField]
     private UnityEvent _onHoverEnter;
-[FormerlySerializedAs("onHoverExit")]
     [SerializeField]
     private UnityEvent _onHoverExit;
-[FormerlySerializedAs("onInteract")]
     [SerializeField]
     private UnityEvent<int> _onInteract;
 

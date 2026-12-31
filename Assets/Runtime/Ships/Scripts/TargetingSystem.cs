@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Serialization;
 using SpaceStuff;
 using TMPro;
@@ -7,28 +7,20 @@ using System;
 
 public class TargetingSystem : MonoBehaviour
 {
-[FormerlySerializedAs("radar")]
     [SerializeField]
     private Radar _radar;
-[FormerlySerializedAs("ship")]
     [SerializeField]
     private Ship _ship;
-[FormerlySerializedAs("centralCrosshair")]
     [SerializeField]
     private Transform _centralCrosshair;
-[FormerlySerializedAs("ignoreLayers")]
     [SerializeField]
     private LayerMask _ignoreLayers;
-[FormerlySerializedAs("modelMaterial")]
     [SerializeField]
     private Material _modelMaterial;
-[FormerlySerializedAs("targetModelParent")]
     [SerializeField]
     private Transform _targetModelParent;
-[FormerlySerializedAs("targetName")]
     [SerializeField]
     private TextMeshProUGUI _targetName;
-[FormerlySerializedAs("targetDirectionPivot")]
     [SerializeField]
     private Transform _targetDirectionPivot;
     private Transform _targetModel;
@@ -36,42 +28,32 @@ public class TargetingSystem : MonoBehaviour
 
     private Vector3 _aimPoint;
     private bool _crosshairHovering;
+    private InputAction _lockTargetAction;
 
     public Action OnTargetChange;
 
     private void Start()
     {
-        GameManager.Instance.inputActions.Player.LockTarget.performed += LockTarget;
+        if (GameManager.Instance != null && GameManager.Instance.inputActions != null)
+        {
+            _lockTargetAction = GameManager.Instance.inputActions.Player.LockTarget;
+            _lockTargetAction.performed += LockTarget;
+        }
     }
 
     private void OnDestroy()
     {
-        GameManager.Instance.inputActions.Player.LockTarget.performed -= LockTarget;
-        RemoveTarget();
+        if (_lockTargetAction != null)
+            _lockTargetAction.performed -= LockTarget;
+
+        if (LockedTarget != null || _targetModel != null)
+            RemoveTarget();
     }
 
     private void FixedUpdate()
     {
-        Vector3 crosshairDirection = _centralCrosshair.position - Camera.main.transform.position;
-
-        if (Physics.Raycast(_centralCrosshair.position, crosshairDirection, out RaycastHit crosshairHit, Mathf.Infinity, ~_ignoreLayers, QueryTriggerInteraction.Ignore))
-        {
-            if (crosshairHit.transform.TryGetComponent<ScaledTransform>(out var scaledTransform))
-            {
-                // Convert hit point to real position and back to transform position (position relative to world origin)
-                _aimPoint = (scaledTransform.TransformRenderPoint(crosshairHit.point) - FloatingWorldOrigin.Instance.scaledTransform.realPosition).ToVector3();
-            }
-            else
-            {
-                _aimPoint = crosshairHit.point;
-            }
-            _crosshairHovering = true;
-        }
-        else
-        {
-            _aimPoint = Camera.main.transform.position + crosshairDirection.normalized * 5000f;
-            _crosshairHovering = false;
-        }
+        Camera camera = Camera.main;
+        UpdateCrosshair(camera);
 
         if (LockedTarget != null)
         {
@@ -85,7 +67,8 @@ public class TargetingSystem : MonoBehaviour
             if (LockedTarget.scaledRigidbody.velocity != Vector3d.zero)
                 _targetDirectionPivot.rotation = Quaternion.LookRotation(LockedTarget.scaledRigidbody.velocity.ToVector3(), transform.up);
 
-            HUDSystem.Instance.UpdateTargetDirectionMarker(LockedTarget.scaledRigidbody.scaledTransform.realPosition);
+            if (camera != null && FloatingWorldOrigin.Instance != null && HUDSystem.Instance != null)
+                HUDSystem.Instance.UpdateTargetDirectionMarker(LockedTarget.scaledRigidbody.scaledTransform.realPosition);
         }
         else if (_targetModel != null)
         {
@@ -93,14 +76,40 @@ public class TargetingSystem : MonoBehaviour
         }
     }
 
+    private void UpdateCrosshair(Camera camera)
+    {
+        if (camera == null || _centralCrosshair == null)
+        {
+            _crosshairHovering = false;
+            return;
+        }
+
+        Vector3 cameraPosition = camera.transform.position;
+        Vector3 crosshairPosition = _centralCrosshair.position;
+        Vector3 crosshairDirection = crosshairPosition - cameraPosition;
+        if (Physics.Raycast(crosshairPosition, crosshairDirection, out RaycastHit hit, Mathf.Infinity, ~_ignoreLayers, QueryTriggerInteraction.Ignore))
+        {
+            FloatingWorldOrigin origin = FloatingWorldOrigin.Instance;
+            _aimPoint = origin != null && hit.transform.TryGetComponent<ScaledTransform>(out var scaledTransform)
+                ? (scaledTransform.TransformRenderPoint(hit.point) - origin.scaledTransform.realPosition).ToVector3()
+                : hit.point;
+            _crosshairHovering = true;
+        }
+        else
+        {
+            _aimPoint = cameraPosition + crosshairDirection.normalized * 5000f;
+            _crosshairHovering = false;
+        }
+    }
+
     private void RemoveTarget()
     {
-        HUDSystem.Instance.SetTargetDirectionMarkerActive(false);
-        if (LockedTarget != null)
+        if (HUDSystem.Instance != null)
+            HUDSystem.Instance.SetTargetDirectionMarkerActive(false);
+        if (LockedTarget != null || _targetModel != null)
         {
-            if (LockedTarget.attachedRadar != null)
-                LockedTarget.attachedRadar.IncrementRadarLock(-1);
             LockedTarget = null;
+            _radar.RequestRadarLock(null);
         }
         if (_targetModel != null)
         {
@@ -127,8 +136,7 @@ public class TargetingSystem : MonoBehaviour
             return;
         RemoveTarget();
         LockedTarget = newTarget;
-        if (LockedTarget.attachedRadar != null)
-            LockedTarget.attachedRadar.IncrementRadarLock(1);
+        _radar.RequestRadarLock(LockedTarget);
         _targetModelParent.gameObject.SetActive(LockedTarget != null);
 
         GameObject newTargetModel;

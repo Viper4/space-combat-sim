@@ -13,34 +13,25 @@ public class HUDSystem : NetworkBehaviour
 
     public bool radarHudActive {get; private set;}
     public bool combatHudActive {get; private set;}
-[FormerlySerializedAs("targetingSystem")]
     [SerializeField]
     private TargetingSystem _targetingSystem;
-[FormerlySerializedAs("radarHudObjectPrefab")]
     [SerializeField]
     private GameObject _radarHudObjectPrefab;
-[FormerlySerializedAs("radarHudParent")]
     [SerializeField]
     private GameObject _radarHudParent;
-[FormerlySerializedAs("radarHUDDistance")]
     [SerializeField]
     private float _radarHUDDistance = 1.5f;
     public RectTransform combatPanel;
-[FormerlySerializedAs("combatHUDDistance")]
     [SerializeField]
     private float _combatHUDDistance = 1.0f;
-[FormerlySerializedAs("detailsDistance")]
     [SerializeField]
     [Tooltip("Distance away from camera center HUD objects will show details text.")]
     private float _detailsDistance = 0.05f;
-[FormerlySerializedAs("targetDirMarker")]
     [SerializeField]
     private RectTransform _targetDirMarker;
-[FormerlySerializedAs("targetDirMarkerRadius")]
     [SerializeField]
     [Tooltip("Radius away from center of screen to show marker.")]
     private float _targetDirMarkerRadius = 1.0f;
-[FormerlySerializedAs("targetDirMarkerDistance")]
     [SerializeField]
     private float _targetDirMarkerDistance = 1.0f;
 

@@ -7,14 +7,11 @@ using UnityEngine.Serialization;
 [RequireComponent(typeof(MeshRenderer))]
 public class Atmosphere : MonoBehaviour
 {
-[FormerlySerializedAs("planet")]
     [SerializeField]
     private ScaledTransform _planet;
-[FormerlySerializedAs("lightSource")]
     [SerializeField]
     private SpaceLight _lightSource;
     private MeshRenderer _meshRenderer;
-[FormerlySerializedAs("sourceMaterial")]
     [SerializeField]
     private Material _sourceMaterial;
     private Material _material;

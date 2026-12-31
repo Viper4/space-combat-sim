@@ -5,7 +5,6 @@ using UnityEngine.Serialization;
 
 public class DestroyDelay : MonoBehaviour
 {
-[FormerlySerializedAs("delay")]
     [SerializeField]
     private float _delay = 5;
 

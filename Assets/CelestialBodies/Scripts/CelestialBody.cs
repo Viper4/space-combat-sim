@@ -22,7 +22,6 @@ public class CelestialBody : NetworkBehaviour
     private SpaceLight _spaceLight;
 
     [Header("Generation")]
-[FormerlySerializedAs("originalLayer")]
     [SerializeField]
     private int _originalLayer;
     public GenerationSettings generationSettings;
@@ -36,13 +35,10 @@ public class CelestialBody : NetworkBehaviour
     public bool gravitySettingsFoldout;
 
     [Header("Orbit")]
-[FormerlySerializedAs("orbitTarget")]
     [SerializeField]
     private CelestialBody _orbitTarget;
-[FormerlySerializedAs("tidallyLocked")]
     [SerializeField]
     private bool _tidallyLocked = false;
-[FormerlySerializedAs("overrideRotationAxis")]
     [SerializeField]
     private bool _overrideRotationAxis = false;
 
@@ -63,6 +59,8 @@ public class CelestialBody : NetworkBehaviour
         _scaledRigidbody = GetComponent<ScaledRigidbody>();
         TryGetComponent(out _generator);
         TryGetComponent(out _spaceLight);
+        if (_generator != null && _generator.originalShapeSettings != null)
+            scaledTransform.UseTerrainSurface(_generator.originalShapeSettings.radius);
 
         if (InstanceFinder.IsOffline || InstanceFinder.IsServerStarted)
             Init();
@@ -95,7 +93,8 @@ public class CelestialBody : NetworkBehaviour
 
     private void OnDestroy()
     {
-        ScaledSpacePhysics.Instance.GravityStep -= ApplyGravity;
+        if (ScaledSpacePhysics.Instance != null)
+            ScaledSpacePhysics.Instance.GravityStep -= ApplyGravity;
     }
 
     private void Init()
@@ -430,7 +429,7 @@ public class CelestialBody : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if (FloatingWorldOrigin.Instance == null || !_initialized || _generator == null || pauseUpdates)
+        if (!_initialized || pauseUpdates)
             return;
 
         if (_isServerOrOffline && _tidallyLocked && !_overrideRotationAxis)
@@ -438,7 +437,13 @@ public class CelestialBody : NetworkBehaviour
             UpdateTidalLock();
         }
         
-        if (scaledTransform.visible)
+        if (_generator == null)
+            return;
+
+        Camera camera = Camera.main;
+        bool needsLocalTerrain = scaledTransform.UsesLocalPhysicsFrame;
+        bool needsRenderedTerrain = camera != null && FloatingWorldOrigin.Instance != null && scaledTransform.visible;
+        if (needsLocalTerrain || needsRenderedTerrain)
         {
             if (!_generator.generated && generationSettings.autoGenerate)
             {
@@ -448,9 +453,9 @@ public class CelestialBody : NetworkBehaviour
                 scaledTransform.UpdateRealRadius();
             }
 
-            if (!generationSettings.simple && Camera.main != null)
+            if (_generator.generated && !generationSettings.simple && needsRenderedTerrain)
             {
-                if (_generator.UpdateQuadTrees(Camera.main))
+                if (_generator.UpdateQuadTrees(camera))
                 {
                     scaledTransform.ResetVisualComponents(_originalLayer);
                     scaledTransform.UpdateVisualComponents();

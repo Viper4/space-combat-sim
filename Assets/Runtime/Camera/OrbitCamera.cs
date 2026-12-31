@@ -13,77 +13,57 @@ public class OrbitCamera : MonoBehaviour
 {
     [Header("Target")]
     [Tooltip("Transform the camera orbits around.")]
-[FormerlySerializedAs("target")]
     [SerializeField]
     private Transform _target;
     [Tooltip("Local offset from the _target's position used as the orbit pivot.")]
-[FormerlySerializedAs("targetOffset")]
     [SerializeField]
     private Vector3 _targetOffset = Vector3.zero;
 
     [Header("Auto Orbit")]
-[FormerlySerializedAs("autoOrbit")]
     [SerializeField]
     private bool _autoOrbit = false;
     [Tooltip("Degrees per second the camera auto-orbits when enabled.")]
-[FormerlySerializedAs("autoOrbitSpeed")]
     [SerializeField]
     private float _autoOrbitSpeed = 10f;
     [Tooltip("World-space axis the auto-orbit rotates around.")]
-[FormerlySerializedAs("autoOrbitAxis")]
     [SerializeField]
     private Vector3 _autoOrbitAxis = Vector3.up;
 
     [Header("Drag Rotation")]
-[FormerlySerializedAs("allowDragRotation")]
     [SerializeField]
     private bool _allowDragRotation = true;
     [Tooltip("Degrees per pixel of pointer movement.")]
-[FormerlySerializedAs("dragSensitivity")]
     [SerializeField]
     private float _dragSensitivity = 0.25f;
-[FormerlySerializedAs("invertX")]
     [SerializeField]
     private bool _invertX = false;
-[FormerlySerializedAs("invertY")]
     [SerializeField]
     private bool _invertY = false;
     [Tooltip("Clamp the vertical orbit angle to avoid flipping over the poles.")]
-[FormerlySerializedAs("clampPitch")]
     [SerializeField]
     private bool _clampPitch = true;
-[FormerlySerializedAs("minPitch")]
     [SerializeField]
     private float _minPitch = -89f;
-[FormerlySerializedAs("maxPitch")]
     [SerializeField]
     private float _maxPitch = 89f;
 
     [Header("Zoom")]
-[FormerlySerializedAs("allowZoom")]
     [SerializeField]
     private bool _allowZoom = true;
-[FormerlySerializedAs("zoomSensitivity")]
     [SerializeField]
     private float _zoomSensitivity = 1f;
-[FormerlySerializedAs("minDistance")]
     [SerializeField]
     private float _minDistance = 2f;
-[FormerlySerializedAs("maxDistance")]
     [SerializeField]
     private float _maxDistance = 50f;
-[FormerlySerializedAs("zoomSmoothTime")]
     [SerializeField]
     private float _zoomSmoothTime = 0.1f;
 
     [Header("Initial State")]
-[FormerlySerializedAs("startDistance")]
     [SerializeField]
     private float _startDistance = 10f;
-[FormerlySerializedAs("startYaw")]
     [SerializeField]
     private float _startYaw = 0f;
-[FormerlySerializedAs("startPitch")]
     [SerializeField]
     private float _startPitch = 20f;
 

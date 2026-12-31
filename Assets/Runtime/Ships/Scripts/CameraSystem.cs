@@ -5,36 +5,27 @@ using TMPro;
 
 public class CameraSystem : MonoBehaviour
 {
-[FormerlySerializedAs("targetingSystem")]
     [SerializeField]
     private TargetingSystem _targetingSystem;
-[FormerlySerializedAs("cameraPoints")]
     [SerializeField]
     private Transform[] _cameraPoints;
-[FormerlySerializedAs("rotateSpeed")]
     [SerializeField]
     private float _rotateSpeed = 10f;
-[FormerlySerializedAs("fovRange")]
     [SerializeField]
     private Vector2 _fovRange = new Vector2(60f, 15f);
     private Camera[] _cameras;
 
 
-[FormerlySerializedAs("buttonParent")]
     [SerializeField]
     private Transform _buttonParent;
-[FormerlySerializedAs("cameraFeedPanel")]
     [SerializeField]
     private GameObject _cameraFeedPanel;
 
 
-[FormerlySerializedAs("buttonPrefab")]
     [SerializeField]
     private GameObject _buttonPrefab;
-[FormerlySerializedAs("setTrackOnButton")]
     [SerializeField]
     private Button _setTrackOnButton;
-[FormerlySerializedAs("setTrackOffButton")]
     [SerializeField]
     private Button _setTrackOffButton;
 

@@ -8,16 +8,12 @@ public class ShipGUI : MonoBehaviour
 {
     private static readonly int _OpenHash = Animator.StringToHash("OpenGUI");
     private static readonly int _CloseHash = Animator.StringToHash("CloseGUI");
-[FormerlySerializedAs("ship")]
     [SerializeField]
     private Ship _ship;
-[FormerlySerializedAs("animator")]
     [SerializeField]
     private Animator _animator;
-[FormerlySerializedAs("canvas")]
     [SerializeField]
     private GameObject _canvas;
-[FormerlySerializedAs("startupText")]
     [SerializeField]
     private TextMeshProUGUI _startupText;
 

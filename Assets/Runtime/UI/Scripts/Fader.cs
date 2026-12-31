@@ -9,7 +9,6 @@ public class Fader : MonoBehaviour
     public static Fader instance;
 
 
-[FormerlySerializedAs("fadeImage")]
     [SerializeField]
     private Image _fadeImage;
     public bool isFading = false;

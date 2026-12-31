@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -16,28 +16,22 @@ public class Radar : NetworkBehaviour
     public bool IsActive => emitLevel > 0;
 
 
-[FormerlySerializedAs("ship")]
     [SerializeField]
     private Ship _ship;
-[FormerlySerializedAs("alertSystem")]
     [SerializeField]
     private AlertSystem _alertSystem;
-[FormerlySerializedAs("radarUI")]
     [SerializeField]
     private RadarUI _radarUI;
 
 
-[FormerlySerializedAs("radarRanges")]
     [SerializeField]
     [Tooltip("Maximum detection range of active radar at each emission level.")]
     private float[] _radarRanges;
-[FormerlySerializedAs("minDetectRadii")]
     [SerializeField]
     [Tooltip("The smallest radius active radar can detect at the current emission level's maximum range.")]
     private float[] _minDetectRadii;
     public int emitLevel {get; private set;} = 0;
     private List<uint> _validTargets = new List<uint>();
-[FormerlySerializedAs("activeRadarTrigger")]
     [SerializeField]
     private ScaledCollider _activeRadarTrigger;
 
@@ -59,15 +53,12 @@ public class Radar : NetworkBehaviour
     }
 
 
-[FormerlySerializedAs("configInits")]
     [SerializeField]
     [Tooltip("Initial settings for radar configurations.")]
     private ConfigSetting[] _configInits;
     private Dictionary<string, ConfigSetting> radarConfigs = new Dictionary<string, ConfigSetting>();
-[FormerlySerializedAs("onColor")]
     [SerializeField]
     private Color _onColor = Color.green;
-[FormerlySerializedAs("offColor")]
     [SerializeField]
     private Color _offColor = Color.red;
 
@@ -216,25 +207,51 @@ public class Radar : NetworkBehaviour
     }
 
     [ServerRpc]
-    private void SetActiveEmissionLevelServerRpc(int level)
+    private void SetActiveEmissionLevelServerRpc(int level, NetworkConnection sender = null)
     {
+        if (sender != null && sender.IsActive && sender.ClientId == OwnerId)
+            ApplyEmissionLevel(level);
+    }
+
+    private bool ApplyEmissionLevel(int level)
+    {
+        if (level < 0 || level >= _radarRanges.Length)
+            return false;
+
         emitLevel = level;
         _activeRadarTrigger.enabled = IsActive;
         _activeRadarTrigger.SetRadius(_radarRanges[emitLevel]);
-        Debug.Log(GameLog.ObjectLog(this, $"Set active emission level to {level} ({_radarRanges[emitLevel]})."));
+        return true;
     }
 
     public void SetActiveEmissionLevel(int state)
     {
-        if (!_IsOwnerOrOffline)
+        if (!_IsOwnerOrOffline || !ApplyEmissionLevel(state))
             return;
-        emitLevel = state;
-        _activeRadarTrigger.enabled = IsActive;
-        _activeRadarTrigger.SetRadius(_radarRanges[emitLevel]);
-        if (_radarUI != null)
-            _radarUI.SetRange();
-        if (!IsOffline)
+
+        _radarUI?.SetRange();
+        if (!IsOffline && !IsServerInitialized)
             SetActiveEmissionLevelServerRpc(state);
+    }
+
+    internal bool TryResolveWeaponTarget(int objectId, out RadarTarget target)
+    {
+        target = null;
+        if (!IsServerInitialized || !ServerManager.Objects.Spawned.TryGetValue(objectId, out NetworkObject networkObject)
+            || !networkObject.TryGetComponent(out RadarTarget candidate) || candidate == _ship.radarTarget
+            || candidate.scaledRigidbody == null)
+            return false;
+
+        Vector3d separation = candidate.scaledRigidbody.scaledTransform.realPosition - _ship.scaledRigidbody.scaledTransform.realPosition;
+        double distanceSquared = separation.sqrMagnitude;
+        double activeRange = _radarRanges[emitLevel] + candidate.scaledRigidbody.scaledTransform.realRadius;
+        double passiveRange = candidate.GetEmissionTriggerRadius() + _ship.scaledRigidbody.scaledTransform.realRadius;
+        if (!double.IsFinite(distanceSquared) || (!(activeRange > 0 && IsActive && distanceSquared <= activeRange * activeRange)
+            && !(passiveRange > 0 && candidate.GetEmissionTriggerRadius() >= 0 && distanceSquared <= passiveRange * passiveRange)))
+            return false;
+
+        target = candidate;
+        return true;
     }
 
     private void TryContactAlert(RadarTarget radarTarget)
@@ -546,58 +563,87 @@ public class Radar : NetworkBehaviour
         return _radarRanges[emitLevel];
     }
 
-    [TargetRpc]
-    private void SetRadarLockTargetRpc(NetworkConnection conn, int amount, Channel channel = Channel.Unreliable)
+    private Radar _lockedRadar;
+
+    internal void RequestRadarLock(RadarTarget target)
     {
-        this.radarLocks += amount;
+        if (!_IsOwnerOrOffline)
+            return;
+        if (IsOffline)
+        {
+            SetRadarLock(target?.attachedRadar);
+        }
+        else
+        {
+            int objectId = target != null && target.NetworkObject != null ? target.NetworkObject.ObjectId : -1;
+            RequestRadarLockServerRpc(objectId);
+        }
+    }
+
+    [ServerRpc]
+    private void RequestRadarLockServerRpc(int objectId, NetworkConnection sender = null)
+    {
+        if (sender == null || !sender.IsActive || sender.ClientId != OwnerId)
+            return;
+        if (objectId == -1)
+        {
+            SetRadarLock(null);
+        }
+        else if (_ship.isStarted && TryResolveWeaponTarget(objectId, out RadarTarget target))
+        {
+            SetRadarLock(target.attachedRadar);
+        }
+    }
+
+    public override void OnStopServer()
+    {
+        SetRadarLock(null);
+        base.OnStopServer();
+    }
+
+    private void SetRadarLock(Radar target)
+    {
+        if (target == _lockedRadar)
+            return;
+        if (_lockedRadar != null)
+            _lockedRadar.IncrementRadarLock(-1);
+        _lockedRadar = target;
+        if (_lockedRadar != null)
+            _lockedRadar.IncrementRadarLock(1);
+    }
+
+    [TargetRpc]
+    private void SetRadarLocksTargetRpc(NetworkConnection connection, int count)
+    {
+        radarLocks = count;
         OnRadarLockChange?.Invoke();
     }
 
-    [ServerRpc(RequireOwnership = false)]
-    private void TrySendRadarLockServerRpc(NetworkConnection target, int amount, Channel channel = Channel.Unreliable)
+    private void IncrementRadarLock(int amount)
     {
-        // TODO: Validate request
-        SetRadarLockTargetRpc(target, amount);
-    }
-
-    public void IncrementRadarLock(int amount)
-    {
-        radarLocks += amount;
+        radarLocks = Mathf.Max(0, radarLocks + amount);
         if (_IsOwnerOrOffline)
-        {
             OnRadarLockChange?.Invoke();
-        }
-        else
-        {
-            TrySendRadarLockServerRpc(Owner, amount);
-        }
+        else if (IsServerInitialized && Owner.IsActive)
+            SetRadarLocksTargetRpc(Owner, radarLocks);
     }
 
     [TargetRpc]
-    private void SetMissileLockTargetRpc(NetworkConnection conn, int amount, Channel channel = Channel.Unreliable)
+    private void SetMissileLocksTargetRpc(NetworkConnection connection, int count)
     {
-        this.missileLocks += amount;
+        missileLocks = count;
         OnMissileLockChange?.Invoke();
     }
 
-    [ServerRpc(RequireOwnership = false)]
-    private void TrySendMissileLockServerRpc(NetworkConnection target, int amount, Channel channel = Channel.Unreliable)
+    internal void IncrementMissileLock(int amount)
     {
-        // TODO: Validate request
-        SetMissileLockTargetRpc(target, amount);
-    }
-
-    public void IncrementMissileLock(int amount)
-    {
-        missileLocks += amount;
+        if (!_IsServerOrOffline)
+            return;
+        missileLocks = Mathf.Max(0, missileLocks + amount);
         if (_IsOwnerOrOffline)
-        {
             OnMissileLockChange?.Invoke();
-        }
-        else
-        {
-            TrySendMissileLockServerRpc(Owner, amount);
-        }
+        else if (IsServerInitialized && Owner.IsActive)
+            SetMissileLocksTargetRpc(Owner, missileLocks);
     }
 
     public IEnumerable<RadarTarget> GetAllDetectedTargets()

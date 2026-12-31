@@ -13,25 +13,18 @@ public class SpaceLight : MonoBehaviour
     private Material _materialClone;
 
 
-[FormerlySerializedAs("worldLight")]
     [SerializeField]
     private Light _worldLight;
-[FormerlySerializedAs("intensityMultiplier")]
     [SerializeField]
     private float _intensityMultiplier = 2f;
-[FormerlySerializedAs("temperatureGradient")]
     [SerializeField]
     private Gradient _temperatureGradient;
-[FormerlySerializedAs("gradientMinTemperature")]
     [SerializeField]
     private float _gradientMinTemperature = 1000f;
-[FormerlySerializedAs("gradientMaxTemperature")]
     [SerializeField]
     private float _gradientMaxTemperature = 20000f;
-[FormerlySerializedAs("cellTemperatureOffset")]
     [SerializeField]
     private float _cellTemperatureOffset = 1000f;
-[FormerlySerializedAs("relativisticEffects")]
     [SerializeField]
     private bool _relativisticEffects;
 

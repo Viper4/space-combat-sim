@@ -26,7 +26,6 @@ public class GameManager : MonoBehaviour
     public float volumeMultiplier = 1f;
 
     private Dictionary<string, int> rangedSettingMap = new Dictionary<string, int>();
-[FormerlySerializedAs("loadSettings")]
     [SerializeField]
     private bool _loadSettings = true;
 

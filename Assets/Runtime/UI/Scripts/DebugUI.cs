@@ -11,22 +11,17 @@ using UnityEngine.SceneManagement;
 public class DebugUI : MonoBehaviour
 {
     [Header("UI")]
-[FormerlySerializedAs("panel")]
     [SerializeField]
     private GameObject _panel;
-[FormerlySerializedAs("logText")]
     [SerializeField]
     private TextMeshProUGUI _logText;
-[FormerlySerializedAs("detailsText")]
     [SerializeField]
     private TextMeshProUGUI _detailsText;
-[FormerlySerializedAs("pollingTime")]
     [SerializeField]
     [Tooltip("How often to update the details text.")]
     private float _pollingTime = 0.5f;
 
     [Header("Settings")]
-[FormerlySerializedAs("maxUniqueLogs")]
     [SerializeField]
     private int _maxUniqueLogs = 200;
 

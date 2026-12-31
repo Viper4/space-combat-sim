@@ -35,67 +35,51 @@ public class PauseUI : MonoBehaviour
 
     [Header("Root Canvas / Panel")]
     [Tooltip("The top-level GameObject that wraps the entire pause menu. Toggled on/off.")]
-[FormerlySerializedAs("pauseRoot")]
     [SerializeField]
     private GameObject _pauseRoot;
 
     [Header("Panels")]
-[FormerlySerializedAs("mainPanel")]
     [SerializeField]
     private GameObject _mainPanel;
-[FormerlySerializedAs("settingsPanel")]
     [SerializeField]
     private GameObject _settingsPanel;
 
     [Header("Main Panel Buttons")]
-[FormerlySerializedAs("resumeButton")]
     [SerializeField]
     private Button _resumeButton;
-[FormerlySerializedAs("settingsButton")]
     [SerializeField]
     private Button _settingsButton;
-[FormerlySerializedAs("leaveButton")]
     [SerializeField]
     private Button _leaveButton;         // Hidden when not in a lobby
-[FormerlySerializedAs("exitDesktopButton")]
     [SerializeField]
     private Button _exitDesktopButton;
 
     [Header("Settings Panel")]
-[FormerlySerializedAs("settingsBackButton")]
     [SerializeField]
     private Button _settingsBackButton;
     [Tooltip("RectTransform that is the Content child of the ScrollRect in the settings panel.")]
-[FormerlySerializedAs("keybindListContent")]
     [SerializeField]
     private RectTransform _keybindListContent;
-[FormerlySerializedAs("rangedSettingRowPrefab")]
     [SerializeField]
     private RangedSettingRow _rangedSettingRowPrefab;
     [Tooltip("Prefab with: action-name label (TMP), binding label (TMP), rebind button, reset button.")]
-[FormerlySerializedAs("keybindRowPrefab")]
     [SerializeField]
     private KeybindRow _keybindRowPrefab;
-[FormerlySerializedAs("resetAllButton")]
     [SerializeField]
     private Button _resetAllButton;
     
     [Header("Rebinding")]
     [Tooltip("Action-map names whose actions will appear in the rebind list. Order is preserved.")]
-[FormerlySerializedAs("rebindableMapNames")]
     [SerializeField]
     private string[] _rebindableMapNames = { "Player", "UI" };
     [Tooltip("Actions to skip even if they are in a rebindable map (e.g. internal composites).")]
-[FormerlySerializedAs("excludedActionNames")]
     [SerializeField]
     private string[] _excludedActionNames = { "Point", "ScrollWheel", "Click", "MiddleClick", "RightClick", "TrackedDeviceOrientation", "TrackedDevicePosition" };
 
     [Header("Overlay")]
     [Tooltip("Semi-transparent panel shown while waiting for a key press during rebinding.")]
-[FormerlySerializedAs("rebindOverlay")]
     [SerializeField]
     private GameObject _rebindOverlay;
-[FormerlySerializedAs("rebindOverlayLabel")]
     [SerializeField]
     private TextMeshProUGUI _rebindOverlayLabel;
 
@@ -208,14 +192,7 @@ public class PauseUI : MonoBehaviour
     private void Leave()
     {
         Resume();
-        if (LobbyManager.Instance.State == LobbyManager.LobbyState.Disconnected)
-        {
-            SceneLoader.Instance.BeginOfflineLoad("StartScene");
-        }
-        else
-        {
-            LobbyManager.Instance.IntentionallyDisconnect();
-        }
+        LobbyManager.Instance.IntentionallyDisconnect();
     }
 
     private void ExitDesktop()

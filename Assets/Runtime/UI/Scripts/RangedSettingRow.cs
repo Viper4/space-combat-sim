@@ -23,16 +23,12 @@ using TMPro;
 public class RangedSettingRow : MonoBehaviour
 {
     [Header("References")]
-[FormerlySerializedAs("nameLabel")]
     [SerializeField]
     private TextMeshProUGUI _nameLabel;
-[FormerlySerializedAs("inputField")]
     [SerializeField]
     private TMP_InputField _inputField;
-[FormerlySerializedAs("slider")]
     [SerializeField]
     private Slider _slider;
-[FormerlySerializedAs("resetButton")]
     [SerializeField]
     private Button _resetButton;
 
