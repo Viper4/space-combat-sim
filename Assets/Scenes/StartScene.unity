@@ -251,16 +251,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90ef7991458eba645b65e687cda88caf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PreviewRendering
-  start: {fileID: 940237540}
-  end: {fileID: 1089961013}
-  transformLerpSpeed: 0.1
-  lerpTransforms: 0
-  speedOfLight: 1
-  startSpeed: -0.9
-  endSpeed: 0.9
-  velocityLerpSpeed: 0.05
-  changeSkyboxMaterial: 1
-  directionTransitionTime: 1
+  _start: {fileID: 940237540}
+  _end: {fileID: 1089961013}
+  _transformLerpSpeed: 0.1
+  _lerpTransforms: 0
+  _speedOfLight: 1
+  _startSpeed: -0.9
+  _endSpeed: 0.9
+  _velocityLerpSpeed: 0.05
+  _changeSkyboxMaterial: 1
+  _directionTransitionTime: 1
 --- !u!4 &340153948
 Transform:
   m_ObjectHideFlags: 0
@@ -1669,26 +1669,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc59bfc0135184d49b58d098014fa14c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OrbitCamera
-  target: {fileID: 340153948}
-  targetOffset: {x: 0, y: 0, z: 0}
-  autoOrbit: 0
-  autoOrbitSpeed: 4
-  autoOrbitAxis: {x: 0, y: 1, z: 0}
-  allowDragRotation: 1
-  dragSensitivity: 0.25
-  invertX: 0
-  invertY: 0
-  clampPitch: 1
-  minPitch: -89
-  maxPitch: 89
-  allowZoom: 1
-  zoomSensitivity: 1
-  minDistance: 10
-  maxDistance: 100
-  zoomSmoothTime: 0.1
-  startDistance: 25
-  startYaw: 90
-  startPitch: 0
+  _target: {fileID: 340153948}
+  _targetOffset: {x: 0, y: 0, z: 0}
+  _autoOrbit: 0
+  _autoOrbitSpeed: 4
+  _autoOrbitAxis: {x: 0, y: 1, z: 0}
+  _allowDragRotation: 1
+  _dragSensitivity: 0.25
+  _invertX: 0
+  _invertY: 0
+  _clampPitch: 1
+  _minPitch: -89
+  _maxPitch: 89
+  _allowZoom: 1
+  _zoomSensitivity: 1
+  _minDistance: 10
+  _maxDistance: 100
+  _zoomSmoothTime: 0.1
+  _startDistance: 25
+  _startYaw: 90
+  _startPitch: 0
 --- !u!1 &1150242269
 GameObject:
   m_ObjectHideFlags: 0

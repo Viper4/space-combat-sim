@@ -274,12 +274,12 @@ MonoBehaviour:
   _spectatorInterpolation: 2
   _enableTeleport: 0
   _teleportThreshold: 1
-  <PrefabId>k__BackingField: 14
+  <PrefabId>k__BackingField: 15
   <SpawnableCollectionId>k__BackingField: 0
   <AssetPathHash>k__BackingField: 13522013495244798349
   SceneId: 0
   SerializedTransformProperties:
-    Position: {x: -9.999968, y: 0.00000059999974, z: 0.000050383263}
+    Position: {x: 0.000012145152, y: 0.9999986, z: -9.999929}
     Rotation: {x: 0, y: 0, z: 0, w: 1}
     Scale: {x: 6.371, y: 6.371, z: 6.371}
     IsValid: 1
@@ -304,7 +304,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584029452204388962
+  _initializedTimestamp: -8584028377444525579
 --- !u!114 &-7947424224973032535
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -425,10 +425,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 9098520370726733692, guid: 7d90a6f345e94814897e10cb69bf2905, type: 3}
-      propertyPath: planet
-      value: 
-      objectReference: {fileID: 2216603855058342242}
     - target: {fileID: 9098520370726733692, guid: 7d90a6f345e94814897e10cb69bf2905, type: 3}
       propertyPath: radius
       value: 14136

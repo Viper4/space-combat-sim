@@ -660,7 +660,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5266690781531635550, guid: 280b21a2dfc296f419068d14e447d20f, type: 3}
-      propertyPath: maxGridLevels
+      propertyPath: _maxGridLevels
       value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 5619346761070118053, guid: 280b21a2dfc296f419068d14e447d20f, type: 3}

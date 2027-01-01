@@ -10,7 +10,7 @@ namespace CodeBoost.Extensions
         /// Value representing when an index is not found or specified.
         /// </summary>
         public const int UnsetIndex = -1;
-            
+
         /// <summary>
         /// Converts a member string text to PascalCase
         /// </summary>
@@ -61,7 +61,7 @@ namespace CodeBoost.Extensions
 
             char firstValidChar = value[index];
             int prefixLength = prefix.Length;
-                
+
             /* There are marginally more efficient ways to handle these prefix operations
              * but allocations are going to occur either way - use what is easier to read. */
             StringBuilder stringBuilder = ObjectPool<StringBuilder>.Rent();
@@ -86,7 +86,7 @@ namespace CodeBoost.Extensions
 
             //Add renaming with lowercase char.
             AppendLowerFirstCharAndRemainingValue();
-                
+
             string result = stringBuilder.ToString();
             ObjectPool<StringBuilder>.Return(stringBuilder);
 
@@ -123,7 +123,7 @@ namespace CodeBoost.Extensions
 
             return array;
         }
-            
+
         /// <summary>
         /// Returns index of the first letter or number in a string.
         /// </summary>

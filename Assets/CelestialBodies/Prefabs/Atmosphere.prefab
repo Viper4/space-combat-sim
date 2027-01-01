@@ -103,6 +103,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa1f8f00a0887224296994387a893b3b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sourceMaterial: {fileID: 2100000, guid: 8e9e126daffc67d43b893c801516bd1c, type: 2}
+  _sourceMaterial: {fileID: 2100000, guid: 8e9e126daffc67d43b893c801516bd1c, type: 2}
   radius: 10000
-  lightSource: {fileID: 0}
+  _lightSource: {fileID: 0}

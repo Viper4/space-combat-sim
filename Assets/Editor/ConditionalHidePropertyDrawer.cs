@@ -32,7 +32,7 @@ public class ConditionalHidePropertyDrawer : PropertyDrawer
 
     }
 
-    bool GetConditionalHideAttributeResult(ConditionalHideAttribute condHAtt, SerializedProperty property)
+    private bool GetConditionalHideAttributeResult(ConditionalHideAttribute condHAtt, SerializedProperty property)
     {
         SerializedProperty sourcePropertyValue = null;
 
@@ -65,7 +65,7 @@ public class ConditionalHidePropertyDrawer : PropertyDrawer
         return true;
     }
 
-    bool CheckPropertyType(ConditionalHideAttribute condHAtt, SerializedProperty sourcePropertyValue)
+    private bool CheckPropertyType(ConditionalHideAttribute condHAtt, SerializedProperty sourcePropertyValue)
     {
         //Note: add others for custom handling if desired
         switch (sourcePropertyValue.propertyType)

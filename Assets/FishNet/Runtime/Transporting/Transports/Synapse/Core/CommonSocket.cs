@@ -65,7 +65,8 @@ namespace FishNet.Transporting.Synapse
         /// </summary>
         internal void ClearGenericQueue<T>(ref ConcurrentQueue<T> queue)
         {
-            while (queue.TryDequeue(out _)) { }
+            while (queue.TryDequeue(out _))
+            { }
         }
 
         /// <summary>

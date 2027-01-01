@@ -23,7 +23,7 @@ namespace CodeBoost.Performance
         {
             if (!Stack.TryPop(out UTF8Encoding result))
                 result = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
-                
+
             return result;
         }
 

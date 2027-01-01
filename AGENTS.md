@@ -4,10 +4,12 @@ Redshift is a Unity space game aiming for physically grounded ship combat and ex
 
 ## Where to work
 
-- **Entry points.** `Assets/Scenes/StartScene.unity` is the menu and lobby. `MainScene.unity` is the main flight and exploration scene. Use `TurretTesting.unity` and `TorpedoTuning.unity` for focused combat work. `Assets/Runtime/Management` owns game settings and lobby flow. `Assets/Runtime/Multiplayer/Scripts/Session` owns scene loading and ship spawning, `Roster` owns player information and registry access, and `Replication` owns network object state and cleanup.
-- **Space and flight.** `Assets/Runtime/ScaledSpace` owns the floating origin, real-to-render transforms, the Unity physics handoff, and `HGrid` collision queries. `Assets/Runtime/Miscellaneous/Scripts/Vector3d.cs` defines `Vector3d`; `Vector3dSerializer.cs` contains its FishNet serializer; `SpaceMath.cs` contains shared physics and intercept math; and `SpaceGeometry.cs` contains screen-space bounds helpers.
-- **Combat.** `Assets/Runtime/Ships` holds the Gunship prefab, thrust and flight assists, radar, targeting, HUD, turrets, shields, and ship stats. `Assets/Runtime/Projectiles` holds bullets, torpedoes, and the separate torpedo tuning path.
-- **World and presentation.** `Assets/CelestialBodies` owns body prefabs, gravity and orbits, seeded shape and biome generation, and cube-sphere terrain with quadtree LOD. `Assets/Runtime/RelativisticRendering`, `Assets/Shaders`, and `Assets/GlobalSettings` contain rendering code and URP configuration. Edit `Assets/Input/InputActions.inputactions` and regenerate the C# wrapper for input changes.
+See [the architecture guide](Docs/Architecture.md) for scene entry points, feature owners, and test filters.
+
+- **Session and settings.** `Assets/Runtime/Application` owns bootstrap and settings. `Assets/Runtime/Multiplayer` owns lobby rules, scene loading and spawning, player roster, replication, and FishNet serialization.
+- **Space and flight.** `Assets/Runtime/ScaledSpace` owns coordinate conversions, the physics handoff, and collision queries. `Assets/Runtime/SpaceMath` holds `Vector3d` and shared simulation math.
+- **Combat.** `Assets/Runtime/Ships` holds the Gunship prefab and feature folders for flight, targeting, HUD, weapons, and defense. `Assets/Runtime/Projectiles` holds bullets, torpedoes, and tuning.
+- **World and presentation.** `Assets/CelestialBodies` owns orbits, generation, and terrain. `Assets/Runtime/Presentation` holds shared camera, UI, screen geometry, and relativistic rendering code. Edit `Assets/Input/InputActions.inputactions` and regenerate the C# wrapper for input changes.
 
 ## Domain rules - non-negotiable
 

@@ -172,12 +172,12 @@ namespace SynapseSocket.Transport
                     SocketReceiveFromResult socketReceiveResult;
                     try
                     {
-                        #if NET8_0_OR_GREATER
+#if NET8_0_OR_GREATER
                         // Memory<byte> overload returns ValueTask<SocketReceiveFromResult>; no per-call Task allocation on synchronous completions.
                         socketReceiveResult = await _socket.ReceiveFromAsync(rentedBuffer.AsMemory(0, MaximumUdpDatagramSize), SocketFlags.None, anyEndPoint, CancellationToken.None).ConfigureAwait(false);
-                        #else
+#else
                         socketReceiveResult = await _socket.ReceiveFromAsync(new(rentedBuffer, 0, MaximumUdpDatagramSize), SocketFlags.None, anyEndPoint).ConfigureAwait(false);
-                        #endif
+#endif
                     }
                     catch (ObjectDisposedException)
                     {
@@ -216,7 +216,7 @@ namespace SynapseSocket.Transport
 
                     if (filterResult is FilterResult.Allowed)
                     {
-                         _telemetry.OnReceived(receivedLength);
+                        _telemetry.OnReceived(receivedLength);
                         ProcessPacket(rentedBuffer, receivedLength, fromEndPoint, synapseConnection, nowTicks, cancellationToken);
                     }
                     else
@@ -237,7 +237,7 @@ namespace SynapseSocket.Transport
                             FilterResult.RateLimited => ViolationReason.RateLimitExceeded,
                             _ => ViolationReason.Malformed
                         };
-                        
+
                         ViolationOccurred?.Invoke(fromEndPoint, signature, violationReason, receivedLength, filterResult.ToString(), ViolationAction.KickAndBlacklist);
                     }
                 }

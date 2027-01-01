@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Failed(Child)" total="6" passed="1" failed="5" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2027-01-01 02:29:17Z" end-time="2027-01-01 02:29:18Z" duration="0.5599773">
+  <test-suite type="TestSuite" id="1036" name="Redshift" fullname="Redshift" runstate="Runnable" testcasecount="27" result="Failed" site="Child" start-time="2027-01-01 02:29:17Z" end-time="2027-01-01 02:29:18Z" duration="0.559977" total="6" passed="1" failed="5" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1032" name="Redshift.Tests.PlayMode.dll" fullname="C:/Users/vpr16/UnityProjects/Redshift/Library/ScriptAssemblies/Redshift.Tests.PlayMode.dll" runstate="Runnable" testcasecount="27" result="Failed" site="Child" start-time="2027-01-01 02:29:17Z" end-time="2027-01-01 02:29:18Z" duration="0.544932" total="6" passed="1" failed="5" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="24108" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1025" name="ProjectilePhysicsTests" fullname="ProjectilePhysicsTests" classname="ProjectilePhysicsTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2027-01-01 02:29:18Z" end-time="2027-01-01 02:29:18Z" duration="0.537046" total="6" passed="1" failed="5" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1031" name="BulletTrailStaysOnLaunchLineInMovingOriginFrame" fullname="ProjectilePhysicsTests.BulletTrailStaysOnLaunchLineInMovingOriginFrame" methodname="BulletTrailStaysOnLaunchLineInMovingOriginFrame" classname="ProjectilePhysicsTests" runstate="Runnable" seed="1217233441" result="Passed" start-time="2027-01-01 02:29:18Z" end-time="2027-01-01 02:29:18Z" duration="0.284794" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[NetworkManager not found in any open scenes.
+Error reason is 'NoSubscription' and no additional error information was provided (https://generators.ai.unity.com).
+]]></output>
+        </test-case>
+        <test-case id="1026" name="FastCrossingDetonatesNearbyMovingTorpedoWithAuthoredSettings" fullname="ProjectilePhysicsTests.FastCrossingDetonatesNearbyMovingTorpedoWithAuthoredSettings" methodname="FastCrossingDetonatesNearbyMovingTorpedoWithAuthoredSettings" classname="ProjectilePhysicsTests" runstate="Runnable" seed="83281223" result="Failed" start-time="2027-01-01 02:29:18Z" end-time="2027-01-01 02:29:18Z" duration="0.063738" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[Unhandled log message: '[Error] NetworkObject Name [Torpedo(Clone)] ObjectId [65535] OwnerId [-1] GameObject HashCode [-1382107675] is expected to be initialized but was not. Exit play-mode, use the Fish-Networking menu > Utility > Reserialize NetworkObjects > and Reserialize Prefabs. Choose to Reserialize Scenes as well if this is a scene object.'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+            <stack-trace><![CDATA[FishNet.Managing.NetworkManagerExtensions:LogError (FishNet.Managing.NetworkManager,string) (at Assets/FishNet/Runtime/Managing/NetworkManager.Logging.cs:142)
+FishNet.Object.NetworkObject:Awake () (at Assets/FishNet/Runtime/Object/NetworkObject/NetworkObject.cs:392)
+UnityEngine.GameObject:SetActive (bool)
+ProjectilePhysicsTests:Spawn (string,SpaceStuff.Vector3d) (at Assets/Tests/PlayMode/ProjectilePhysicsTests.cs:236)
+ProjectilePhysicsTests/<ArrangeCrossing>d__20:MoveNext () (at Assets/Tests/PlayMode/ProjectilePhysicsTests.cs:212)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr)
+
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[NetworkManager not found in any open scenes.
+NetworkManager not found in any open scenes.
+NetworkObject Name [Torpedo(Clone)] ObjectId [65535] OwnerId [-1] GameObject HashCode [-1382107675] is expected to be initialized but was not. Exit play-mode, use the Fish-Networking menu > Utility > Reserialize NetworkObjects > and Reserialize Prefabs. Choose to Reserialize Scenes as well if this is a scene object.
+NetworkManager not found in any open scenes.
+]]></output>
+        </test-case>
+        <test-case id="1030" name="FixedStepPublishesLatestTorpedoPoseBeforeForceApplication" fullname="ProjectilePhysicsTests.FixedStepPublishesLatestTorpedoPoseBeforeForceApplication" methodname="FixedStepPublishesLatestTorpedoPoseBeforeForceApplication" classname="ProjectilePhysicsTests" runstate="Runnable" seed="466795936" result="Failed" start-time="2027-01-01 02:29:18Z" end-time="2027-01-01 02:29:18Z" duration="0.050005" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[Unhandled log message: '[Error] NetworkObject Name [Torpedo(Clone)] ObjectId [65535] OwnerId [-1] GameObject HashCode [-759715089] is expected to be initialized but was not. Exit play-mode, use the Fish-Networking menu > Utility > Reserialize NetworkObjects > and Reserialize Prefabs. Choose to Reserialize Scenes as well if this is a scene object.'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+            <stack-trace><![CDATA[FishNet.Managing.NetworkManagerExtensions:LogError (FishNet.Managing.NetworkManager,string) (at Assets/FishNet/Runtime/Managing/NetworkManager.Logging.cs:142)
+FishNet.Object.NetworkObject:Awake () (at Assets/FishNet/Runtime/Object/NetworkObject/NetworkObject.cs:392)
+UnityEngine.GameObject:SetActive (bool)
+ProjectilePhysicsTests:Spawn (string,SpaceStuff.Vector3d) (at Assets/Tests/PlayMode/ProjectilePhysicsTests.cs:236)
+ProjectilePhysicsTests/<FixedStepPublishesLatestTorpedoPoseBeforeForceApplication>d__18:MoveNext () (at Assets/Tests/PlayMode/ProjectilePhysicsTests.cs:133)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr)
+
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[NetworkManager not found in any open scenes.
+Error reason is 'NoSubscription' and no additional error information was provided (https://generators.ai.unity.com).
+NetworkManager not found in any open scenes.
+NetworkObject Name [Torpedo(Clone)] ObjectId [65535] OwnerId [-1] GameObject HashCode [-759715089] is expected to be initialized but was not. Exit play-mode, use the Fish-Networking menu > Utility > Reserialize NetworkObjects > and Reserialize Prefabs. Choose to Reserialize Scenes as well if this is a scene object.
+NetworkManager not found in any open scenes.
+]]></output>
+        </test-case>
+        <test-case id="1027" name="PhysXCcdDetonatesMovingTorpedoWithoutScaledColliders" fullname="ProjectilePhysicsTests.PhysXCcdDetonatesMovingTorpedoWithoutScaledColliders" methodname="PhysXCcdDetonatesMovingTorpedoWithoutScaledColliders" classname="ProjectilePhysicsTests" runstate="Runnable" seed="1744580758" result="Failed" start-time="2027-01-01 02:29:18Z" end-time="2027-01-01 02:29:18Z" duration="0.036820" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[Unhandled log message: '[Error] NetworkObject Name [Torpedo(Clone)] ObjectId [65535] OwnerId [-1] GameObject HashCode [-30733696] is expected to be initialized but was not. Exit play-mode, use the Fish-Networking menu > Utility > Reserialize NetworkObjects > and Reserialize Prefabs. Choose to Reserialize Scenes as well if this is a scene object.'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+            <stack-trace><![CDATA[FishNet.Managing.NetworkManagerExtensions:LogError (FishNet.Managing.NetworkManager,string) (at Assets/FishNet/Runtime/Managing/NetworkManager.Logging.cs:142)
+FishNet.Object.NetworkObject:Awake () (at Assets/FishNet/Runtime/Object/NetworkObject/NetworkObject.cs:392)
+UnityEngine.GameObject:SetActive (bool)
+ProjectilePhysicsTests:Spawn (string,SpaceStuff.Vector3d) (at Assets/Tests/PlayMode/ProjectilePhysicsTests.cs:236)
+ProjectilePhysicsTests/<ArrangeCrossing>d__20:MoveNext () (at Assets/Tests/PlayMode/ProjectilePhysicsTests.cs:212)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr)
+
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[NetworkManager not found in any open scenes.
+NetworkManager not found in any open scenes.
+NetworkObject Name [Torpedo(Clone)] ObjectId [65535] OwnerId [-1] GameObject HashCode [-30733696] is expected to be initialized but was not. Exit play-mode, use the Fish-Networking menu > Utility > Reserialize NetworkObjects > and Reserialize Prefabs. Choose to Reserialize Scenes as well if this is a scene object.
+NetworkManager not found in any open scenes.
+]]></output>
+        </test-case>
+        <test-case id="1028" name="ScaledSphereSweepDetonatesDistantMovingTorpedoBetweenEndpoints" fullname="ProjectilePhysicsTests.ScaledSphereSweepDetonatesDistantMovingTorpedoBetweenEndpoints" methodname="ScaledSphereSweepDetonatesDistantMovingTorpedoBetweenEndpoints" classname="ProjectilePhysicsTests" runstate="Runnable" seed="1103407952" result="Failed" start-time="2027-01-01 02:29:18Z" end-time="2027-01-01 02:29:18Z" duration="0.032646" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[Unhandled log message: '[Error] NetworkObject Name [Torpedo(Clone)] ObjectId [65535] OwnerId [-1] GameObject HashCode [1281720677] is expected to be initialized but was not. Exit play-mode, use the Fish-Networking menu > Utility > Reserialize NetworkObjects > and Reserialize Prefabs. Choose to Reserialize Scenes as well if this is a scene object.'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+            <stack-trace><![CDATA[FishNet.Managing.NetworkManagerExtensions:LogError (FishNet.Managing.NetworkManager,string) (at Assets/FishNet/Runtime/Managing/NetworkManager.Logging.cs:142)
+FishNet.Object.NetworkObject:Awake () (at Assets/FishNet/Runtime/Object/NetworkObject/NetworkObject.cs:392)
+UnityEngine.GameObject:SetActive (bool)
+ProjectilePhysicsTests:Spawn (string,SpaceStuff.Vector3d) (at Assets/Tests/PlayMode/ProjectilePhysicsTests.cs:236)
+ProjectilePhysicsTests/<ArrangeCrossing>d__20:MoveNext () (at Assets/Tests/PlayMode/ProjectilePhysicsTests.cs:212)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr)
+
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[NetworkManager not found in any open scenes.
+NetworkManager not found in any open scenes.
+NetworkObject Name [Torpedo(Clone)] ObjectId [65535] OwnerId [-1] GameObject HashCode [1281720677] is expected to be initialized but was not. Exit play-mode, use the Fish-Networking menu > Utility > Reserialize NetworkObjects > and Reserialize Prefabs. Choose to Reserialize Scenes as well if this is a scene object.
+NetworkManager not found in any open scenes.
+]]></output>
+        </test-case>
+        <test-case id="1029" name="ScaledSphereSweepDoesNotHitWhereTorpedoUsedToBe" fullname="ProjectilePhysicsTests.ScaledSphereSweepDoesNotHitWhereTorpedoUsedToBe" methodname="ScaledSphereSweepDoesNotHitWhereTorpedoUsedToBe" classname="ProjectilePhysicsTests" runstate="Runnable" seed="401224354" result="Failed" start-time="2027-01-01 02:29:18Z" end-time="2027-01-01 02:29:18Z" duration="0.035926" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[Unhandled log message: '[Error] NetworkObject Name [Torpedo(Clone)] ObjectId [65535] OwnerId [-1] GameObject HashCode [220813680] is expected to be initialized but was not. Exit play-mode, use the Fish-Networking menu > Utility > Reserialize NetworkObjects > and Reserialize Prefabs. Choose to Reserialize Scenes as well if this is a scene object.'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+            <stack-trace><![CDATA[FishNet.Managing.NetworkManagerExtensions:LogError (FishNet.Managing.NetworkManager,string) (at Assets/FishNet/Runtime/Managing/NetworkManager.Logging.cs:142)
+FishNet.Object.NetworkObject:Awake () (at Assets/FishNet/Runtime/Object/NetworkObject/NetworkObject.cs:392)
+UnityEngine.GameObject:SetActive (bool)
+ProjectilePhysicsTests:Spawn (string,SpaceStuff.Vector3d) (at Assets/Tests/PlayMode/ProjectilePhysicsTests.cs:236)
+ProjectilePhysicsTests/<ArrangeCrossing>d__20:MoveNext () (at Assets/Tests/PlayMode/ProjectilePhysicsTests.cs:212)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr)
+
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[NetworkManager not found in any open scenes.
+Error reason is 'NoSubscription' and no additional error information was provided (https://generators.ai.unity.com).
+NetworkManager not found in any open scenes.
+NetworkObject Name [Torpedo(Clone)] ObjectId [65535] OwnerId [-1] GameObject HashCode [220813680] is expected to be initialized but was not. Exit play-mode, use the Fish-Networking menu > Utility > Reserialize NetworkObjects > and Reserialize Prefabs. Choose to Reserialize Scenes as well if this is a scene object.
+NetworkManager not found in any open scenes.
+Saving results to: C:/Users/vpr16/AppData/LocalLow/Viper1618/Redshift\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

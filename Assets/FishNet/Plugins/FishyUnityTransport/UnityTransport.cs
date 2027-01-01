@@ -825,41 +825,41 @@ namespace FishNet.Transporting.UTP
             switch (eventType)
             {
                 case TransportNetworkEvent.Type.Connect:
-                    {
-                        HandleTransportConnectEvent(clientId);
+                {
+                    HandleTransportConnectEvent(clientId);
 
-                        m_State = State.Connected;
-                        return true;
-                    }
+                    m_State = State.Connected;
+                    return true;
+                }
                 case TransportNetworkEvent.Type.Disconnect:
+                {
+                    // Handle cases where we're a client receiving a Disconnect event. The
+                    // meaning of the event depends on our current state. If we were connected
+                    // then it means we got disconnected. If we were disconnected means that our
+                    // connection attempt has failed.
+                    if (m_State == State.Connected)
                     {
-                        // Handle cases where we're a client receiving a Disconnect event. The
-                        // meaning of the event depends on our current state. If we were connected
-                        // then it means we got disconnected. If we were disconnected means that our
-                        // connection attempt has failed.
-                        if (m_State == State.Connected)
-                        {
-                            m_State = State.Disconnected;
-                            m_ServerClientId = default;
-                        }
-                        else if (m_State == State.Disconnected)
-                        {
-                            Debug.LogError("Failed to connect to server.");
-                            m_ServerClientId = default;
-                        }
-
-                        m_ReliableReceiveQueues.Remove(clientId);
-                        ClearSendQueuesForClientId(clientId);
-
-                        HandleTransportDisconnectEvent(clientId);
-
-                        return true;
+                        m_State = State.Disconnected;
+                        m_ServerClientId = default;
                     }
+                    else if (m_State == State.Disconnected)
+                    {
+                        Debug.LogError("Failed to connect to server.");
+                        m_ServerClientId = default;
+                    }
+
+                    m_ReliableReceiveQueues.Remove(clientId);
+                    ClearSendQueuesForClientId(clientId);
+
+                    HandleTransportDisconnectEvent(clientId);
+
+                    return true;
+                }
                 case TransportNetworkEvent.Type.Data:
-                    {
-                        ReceiveMessages(clientId, pipeline, reader);
-                        return true;
-                    }
+                {
+                    ReceiveMessages(clientId, pipeline, reader);
+                    return true;
+                }
             }
 
             return false;
@@ -1030,7 +1030,7 @@ namespace FishNet.Transporting.UTP
                 if (m_Driver.GetConnectionState(connection) != NetworkConnection.State.Disconnected)
                 {
                     m_Driver.Disconnect(connection);
-                    
+
                     // Disconnect doesn't notify SDK of disconnection.
                     HandleTransportDisconnectEvent(clientId);
                     return true;
@@ -1649,7 +1649,7 @@ namespace FishNet.Transporting.UTP
         {
             bool isServer = m_ServerState == LocalConnectionState.Started;
             bool isClient = m_ClientState == LocalConnectionState.Started;
-            
+
             if (isServer)
             {
                 if (!m_TransportIdToClientIdMap.TryGetValue(connectionId, out ulong transportId))
@@ -1676,11 +1676,11 @@ namespace FishNet.Transporting.UTP
                 return GetLocalEndPoint().Address;
             }
             return string.Empty;
-            
+
             NetworkEndpoint GetLocalEndPoint()
             {
 #if UTP_TRANSPORT_2_0_ABOVE
-            return m_Driver.GetLocalEndpoint();
+                return m_Driver.GetLocalEndpoint();
 #else
                 return m_Driver.LocalEndPoint();
 #endif
@@ -1752,8 +1752,9 @@ namespace FishNet.Transporting.UTP
 
         public override void SendToServer(byte channelId, ArraySegment<byte> segment)
         {
-            if (m_ClientState != LocalConnectionState.Started) return;
-            
+            if (m_ClientState != LocalConnectionState.Started)
+                return;
+
             if (m_ServerState == LocalConnectionState.Started)
             {
                 ClientHostSendToServer(channelId, segment);
@@ -1766,13 +1767,14 @@ namespace FishNet.Transporting.UTP
 
         public override void SendToClient(byte channelId, ArraySegment<byte> segment, int connectionId)
         {
-            if (m_ServerState != LocalConnectionState.Started) return;
-            
+            if (m_ServerState != LocalConnectionState.Started)
+                return;
+
             if (!m_TransportIdToClientIdMap.TryGetValue(connectionId, out ulong transportId))
             {
                 return;
             }
-            
+
             if (m_ClientState == LocalConnectionState.Started && transportId == m_ServerClientId)
             {
                 SendToClientHost(channelId, segment);
@@ -1890,7 +1892,8 @@ namespace FishNet.Transporting.UTP
                         if (m_Driver.GetConnectionState(connection) != NetworkConnection.State.Disconnected)
                         {
                             m_Driver.Disconnect(connection);
-                            while (m_Driver.PopEventForConnection(connection, out var _) != NetworkEvent.Type.Empty) { }
+                            while (m_Driver.PopEventForConnection(connection, out var _) != NetworkEvent.Type.Empty)
+                            { }
                         }
                     }
                     else
@@ -1991,10 +1994,11 @@ namespace FishNet.Transporting.UTP
 
             public ClientHostSendData(Channel channel, ArraySegment<byte> data)
             {
-                if (data.Array == null) throw new InvalidOperationException();
-                
+                if (data.Array == null)
+                    throw new InvalidOperationException();
+
                 Channel = channel;
-                
+
                 var array = new byte[data.Count];
                 Buffer.BlockCopy(data.Array, data.Offset, array, 0, data.Count);
                 Segment = new ArraySegment<byte>(array, 0, data.Count);

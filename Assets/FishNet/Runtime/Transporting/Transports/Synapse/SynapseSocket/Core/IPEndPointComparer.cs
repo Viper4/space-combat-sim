@@ -8,7 +8,7 @@ namespace SynapseSocket.Core
     public class IPEndPointComparer : IEqualityComparer<IPEndPoint>
     {
         public static readonly IPEndPointComparer Default = new();
-        
+
         public bool Equals(IPEndPoint? x, IPEndPoint? y)
         {
             if (x is null || y is null)

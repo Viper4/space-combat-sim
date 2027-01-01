@@ -347,7 +347,7 @@ namespace CodeBoost.Types
         public void OnReturn()
         {
             Clear();
-                
+
             if (Collection is not null)
             {
                 System.Buffers.ArrayPool<T0>.Shared.Return(Collection);
@@ -371,7 +371,7 @@ namespace CodeBoost.Types
 
         IEnumerator<T0> IEnumerable<T0>.GetEnumerator() => GetEnumerator();
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-            
+
         /// <summary>
         /// Custom enumerator to prevent garbage collection.
         /// </summary>
@@ -406,7 +406,7 @@ namespace CodeBoost.Types
             /// Count of the collection during initialization.
             /// </summary>
             private int _initializeCollectionCount;
-                
+
             public void Initialize(ResettableRingBuffer<T0> c)
             {
                 // if none are written then return.

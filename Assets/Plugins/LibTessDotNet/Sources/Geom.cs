@@ -201,12 +201,12 @@ namespace LibTessDotNet
             {
                 b = 0.0f;
             }
-            return ((a <= b) ? ((b == 0.0f) ? ((x+y) / 2.0f)
-                    : (x + (y-x) * (a/(a+b))))
-                    : (y + (x-y) * (b/(a+b))));
+            return ((a <= b) ? ((b == 0.0f) ? ((x + y) / 2.0f)
+                    : (x + (y - x) * (a / (a + b))))
+                    : (y + (x - y) * (b / (a + b))));
         }
 
-        static void Swap(ref MeshUtils.Vertex a, ref MeshUtils.Vertex b)
+        private static void Swap(ref MeshUtils.Vertex a, ref MeshUtils.Vertex b)
         {
             var tmp = a;
             a = b;
@@ -227,9 +227,12 @@ namespace LibTessDotNet
             // and interpolate the intersection s-value from these.  Then repeat
             // using the TransLeq ordering to find the intersection t-value.
 
-            if (!VertLeq(o1, d1)) { Swap(ref o1, ref d1); }
-            if (!VertLeq(o2, d2)) { Swap(ref o2, ref d2); }
-            if (!VertLeq(o1, o2)) { Swap(ref o1, ref o2); Swap(ref d1, ref d2); }
+            if (!VertLeq(o1, d1))
+            { Swap(ref o1, ref d1); }
+            if (!VertLeq(o2, d2))
+            { Swap(ref o2, ref d2); }
+            if (!VertLeq(o1, o2))
+            { Swap(ref o1, ref o2); Swap(ref d1, ref d2); }
 
             if (!VertLeq(o2, d1))
             {
@@ -263,9 +266,12 @@ namespace LibTessDotNet
 
             // Now repeat the process for t
 
-            if (!TransLeq(o1, d1)) { Swap(ref o1, ref d1); }
-            if (!TransLeq(o2, d2)) { Swap(ref o2, ref d2); }
-            if (!TransLeq(o1, o2)) { Swap(ref o1, ref o2); Swap(ref d1, ref d2); }
+            if (!TransLeq(o1, d1))
+            { Swap(ref o1, ref d1); }
+            if (!TransLeq(o2, d2))
+            { Swap(ref o2, ref d2); }
+            if (!TransLeq(o1, o2))
+            { Swap(ref o1, ref o2); Swap(ref d1, ref d2); }
 
             if (!TransLeq(o2, d1))
             {

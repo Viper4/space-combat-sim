@@ -44,11 +44,11 @@ namespace CodeBoost.Environment
         /// <returns>Active state of Preprocessor DEBUG.</returns>
         public bool IsDevelopment()
         {
-            #if DEBUG
+#if DEBUG
             return true;
-            #else
+#else
                 return false;
-            #endif
+#endif
         }
 
         /// <summary>

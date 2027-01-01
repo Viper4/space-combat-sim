@@ -1,0 +1,8 @@
+# Suppress analyzer diagnostics in vendored source only.
+[{FishNet,TextMesh Pro,Plugins}/**.cs]
+dotnet_analyzer_diagnostic.severity = none
+dotnet_diagnostic.UAC0009.severity = none
+dotnet_diagnostic.UAC1001.severity = none
+dotnet_diagnostic.UAC1002.severity = none
+dotnet_diagnostic.UAC1009.severity = none
+dotnet_diagnostic.UAC1015.severity = none

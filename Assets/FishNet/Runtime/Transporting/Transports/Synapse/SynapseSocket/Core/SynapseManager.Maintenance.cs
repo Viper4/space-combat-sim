@@ -274,7 +274,7 @@ namespace SynapseSocket.Core
 
             synapseConnection.ResetInboundRateCounters(nowTicks);
         }
-        
+
         /// <summary>
         /// Reliable retransmission sweep: any pending reliable packet whose resend timer has expired is re-sent.
         /// Packets exceeding the retry cap are treated as a <see cref="ViolationReason.ReliableExhausted"/> violation.

@@ -13,9 +13,9 @@ namespace CodeBoost.Performance
         public static T0 Rent()
         {
             T0 result = ObjectPool<T0>.Rent();
-                
+
             result.OnRent();
-                
+
             return result;
         }
 
@@ -27,7 +27,7 @@ namespace CodeBoost.Performance
         public static void ReturnAndNullifyReference(ref T0? value)
         {
             Return(value);
-                
+
             value = default!;
         }
 
@@ -41,7 +41,7 @@ namespace CodeBoost.Performance
                 return;
 
             value.OnReturn();
-                
+
             ObjectPool<T0>.Return(value);
         }
     }

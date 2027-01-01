@@ -61,11 +61,11 @@ namespace FishNet.Demo.Benchmarks.NetworkTransforms
             if (_resetBandwidthTime != float.NegativeInfinity && Time.time >= _resetBandwidthTime)
             {
                 _resetBandwidthTime = float.NegativeInfinity;
-                #if UNITY_2022_2_OR_NEWER
+#if UNITY_2022_2_OR_NEWER
                 BandwidthDisplay bd = FindAnyObjectByType<BandwidthDisplay>();
-                #else
+#else
                 BandwidthDisplay bd = FindObjectOfType<BandwidthDisplay>();
-                #endif
+#endif
                 if (bd != null)
                 {
                     bd.ResetAverages();

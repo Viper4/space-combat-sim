@@ -305,7 +305,7 @@ namespace CodeBoost.Types
             if (_written == 0)
             {
                 result = default;
-                    
+
                 return false;
             }
 
@@ -334,7 +334,7 @@ namespace CodeBoost.Types
                 int offset = GetRealIndex(simulatedIndex);
                 if (offset >= 0)
                     return Collection[offset];
-                    
+
                 return default;
             }
             set

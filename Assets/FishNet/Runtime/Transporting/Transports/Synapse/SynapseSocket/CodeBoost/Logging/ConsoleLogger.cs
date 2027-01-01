@@ -21,7 +21,7 @@ namespace CodeBoost.Logging
         /// <returns>True to disable always including stacktrace in development environments.</returns>
         /// <remarks>Even with unconditional inclusions disabled stacktrace will still be included for higher level log calls.</remarks>
         public bool DisableUnconditionalDevelopmentStacktrace() => true;
-            
+
         /// <summary>
         /// Logs a message as information.
         /// </summary>

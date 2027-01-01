@@ -159,7 +159,7 @@ Material:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _ObserverVelocity: {r: -32.054234, g: 3.0138538, b: 70.24972, a: 0}
+    - _ObserverVelocity: {r: -309.99307, g: 80.203514, b: 116.16881, a: 0}
     - _RelativeVelocity: {r: 0, g: 0, b: -52.6, a: 0}
     - _RotationAxis: {r: 0, g: 1, b: 0, a: 0}
     - _SourceVelocity: {r: 0, g: 0, b: 0, a: 0}

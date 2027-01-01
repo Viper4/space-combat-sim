@@ -5,10 +5,10 @@ using Random = UnityEngine.Random;
 
 public class NeuralNetwork : IComparable<NeuralNetwork>
 {
-    int[] layers;
-    float[][] neurons;
-    float[][] biases;
-    float[][][] weights;
+    private int[] layers;
+    private float[][] neurons;
+    private float[][] biases;
+    private float[][][] weights;
     public enum Activations
     {
         Sigmoid,
@@ -17,14 +17,14 @@ public class NeuralNetwork : IComparable<NeuralNetwork>
         LeakyReLU
     }
 
-    Activations activation;
+    private Activations activation;
 
     public float fitness = 0;
 
     public NeuralNetwork(int[] layers, Activations layerActivation)
     {
         this.layers = new int[layers.Length];
-        for(int i = 0; i < layers.Length; i++)
+        for (int i = 0; i < layers.Length; i++)
         {
             this.layers[i] = layers[i];
         }
@@ -36,23 +36,23 @@ public class NeuralNetwork : IComparable<NeuralNetwork>
         InitWeights();
     }
 
-    void InitNeurons()
+    private void InitNeurons()
     {
         List<float[]> neuronsList = new List<float[]>();
-        for(int i = 0; i < layers.Length; i++)
+        for (int i = 0; i < layers.Length; i++)
         {
             neuronsList.Add(new float[layers[i]]);
         }
         neurons = neuronsList.ToArray();
     }
 
-    void InitBiases()
+    private void InitBiases()
     {
         List<float[]> biasList = new List<float[]>();
-        for(int i = 0; i < layers.Length; i++)
+        for (int i = 0; i < layers.Length; i++)
         {
             float[] bias = new float[layers[i]];
-            for(int j = 0; j < layers[i]; j++)
+            for (int j = 0; j < layers[i]; j++)
             {
                 bias[j] = Random.Range(-0.5f, 0.5f);
             }
@@ -61,17 +61,17 @@ public class NeuralNetwork : IComparable<NeuralNetwork>
         biases = biasList.ToArray();
     }
 
-    void InitWeights()
+    private void InitWeights()
     {
         List<float[][]> weightsList = new List<float[][]>();
-        for(int i = 1; i < layers.Length; i++)
+        for (int i = 1; i < layers.Length; i++)
         {
             List<float[]> layerWeightsList = new List<float[]>();
             int neuronsInPreviousLayer = layers[i - 1];
-            for(int j = 0; j < neurons[i].Length; j++)
+            for (int j = 0; j < neurons[i].Length; j++)
             {
                 float[] neuronWeights = new float[neuronsInPreviousLayer];
-                for(int k = 0; k < neuronsInPreviousLayer; k++)
+                for (int k = 0; k < neuronsInPreviousLayer; k++)
                 {
                     neuronWeights[k] = Random.Range(-0.5f, 0.5f);
                 }
@@ -117,16 +117,16 @@ public class NeuralNetwork : IComparable<NeuralNetwork>
 
     public float[] Forward(float[] inputs)
     {
-        for(int i = 0; i < inputs.Length; i++)
+        for (int i = 0; i < inputs.Length; i++)
         {
             neurons[0][i] = inputs[i];
         }
-        for(int i = 1; i < layers.Length; i++)
+        for (int i = 1; i < layers.Length; i++)
         {
-            for(int j = 0; j < neurons[i].Length; j++)
+            for (int j = 0; j < neurons[i].Length; j++)
             {
                 float value = 0;
-                for(int k = 0; k < neurons[i-1].Length; k++)
+                for (int k = 0; k < neurons[i - 1].Length; k++)
                 {
                     value += weights[i - 1][j][k] * neurons[i - 1][k];
                 }
@@ -138,19 +138,19 @@ public class NeuralNetwork : IComparable<NeuralNetwork>
 
     public void Mutate(float chance, float val)
     {
-        for(int i = 0; i < biases.Length; i++)
+        for (int i = 0; i < biases.Length; i++)
         {
-            for(int j = 0; j < biases[i].Length; j++)
+            for (int j = 0; j < biases[i].Length; j++)
             {
                 biases[i][j] = Random.value < chance ? biases[i][j] += Random.Range(-val, val) : biases[i][j];
             }
         }
 
-        for(int i = 0; i < weights.Length; i++)
+        for (int i = 0; i < weights.Length; i++)
         {
-            for(int j = 0; j < weights[i].Length; j++)
+            for (int j = 0; j < weights[i].Length; j++)
             {
-                for(int k = 0; k < weights[i][j].Length; k++)
+                for (int k = 0; k < weights[i][j].Length; k++)
                 {
                     weights[i][j][k] = Random.value < chance ? weights[i][j][k] += Random.Range(-val, val) : weights[i][j][k];
                 }
@@ -160,16 +160,16 @@ public class NeuralNetwork : IComparable<NeuralNetwork>
 
     public int CompareTo(NeuralNetwork other)
     {
-        if(other == null)
+        if (other == null)
         {
             return 1;
         }
 
-        if(fitness > other.fitness)
+        if (fitness > other.fitness)
         {
             return 1;
         }
-        else if(fitness < other.fitness)
+        else if (fitness < other.fitness)
         {
             return -1;
         }
@@ -182,19 +182,19 @@ public class NeuralNetwork : IComparable<NeuralNetwork>
     public NeuralNetwork Copy(NeuralNetwork into)
     {
         //into.fitness = fitness;
-        for(int i = 0; i < biases.Length; i++)
+        for (int i = 0; i < biases.Length; i++)
         {
-            for(int j = 0; j < biases[i].Length; j++)
+            for (int j = 0; j < biases[i].Length; j++)
             {
                 into.biases[i][j] = biases[i][j];
             }
         }
 
-        for(int i = 0; i < weights.Length; i++)
+        for (int i = 0; i < weights.Length; i++)
         {
-            for(int j = 0; j < weights[i].Length; j++)
+            for (int j = 0; j < weights[i].Length; j++)
             {
-                for(int k = 0; k < weights[i][j].Length; k++)
+                for (int k = 0; k < weights[i][j].Length; k++)
                 {
                     into.weights[i][j][k] = weights[i][j][k];
                 }
@@ -209,19 +209,19 @@ public class NeuralNetwork : IComparable<NeuralNetwork>
         File.WriteAllText(path, string.Empty);
         StreamWriter writer = new StreamWriter(path, true);
 
-        for(int i = 0; i < biases.Length; i++)
+        for (int i = 0; i < biases.Length; i++)
         {
-            for(int j = 0; j < biases[i].Length; j++)
+            for (int j = 0; j < biases[i].Length; j++)
             {
                 writer.WriteLine(biases[i][j]);
             }
         }
 
-        for(int i = 0; i < weights.Length; i++)
+        for (int i = 0; i < weights.Length; i++)
         {
-            for(int j = 0; j < weights[i].Length; j++)
+            for (int j = 0; j < weights[i].Length; j++)
             {
-                for(int k = 0; k < weights[i][j].Length; k++)
+                for (int k = 0; k < weights[i][j].Length; k++)
                 {
                     writer.WriteLine(weights[i][j][k]);
                 }
@@ -238,28 +238,28 @@ public class NeuralNetwork : IComparable<NeuralNetwork>
         string[] ListLines = new string[NumberOfLines];
         int index = 1;
 
-        for(int i = 1; i < NumberOfLines; i++)
+        for (int i = 1; i < NumberOfLines; i++)
         {
             ListLines[i] = tr.ReadLine();
         }
         tr.Close();
 
-        if(new FileInfo(path).Length > 0)
+        if (new FileInfo(path).Length > 0)
         {
-            for(int i = 0; i < biases.Length; i++)
+            for (int i = 0; i < biases.Length; i++)
             {
-                for(int j = 0; j < biases[i].Length; j++)
+                for (int j = 0; j < biases[i].Length; j++)
                 {
                     biases[i][j] = float.Parse(ListLines[index]);
                     index++;
                 }
             }
 
-            for(int i = 0; i < weights.Length; i++)
+            for (int i = 0; i < weights.Length; i++)
             {
-                for(int j = 0; j < weights[i].Length; j++)
+                for (int j = 0; j < weights[i].Length; j++)
                 {
-                    for(int k = 0; k < weights[i][j].Length; k++)
+                    for (int k = 0; k < weights[i][j].Length; k++)
                     {
                         weights[i][j][k] = float.Parse(ListLines[index]);
                         index++;

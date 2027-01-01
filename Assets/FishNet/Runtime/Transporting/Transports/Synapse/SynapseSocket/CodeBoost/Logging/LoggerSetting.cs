@@ -24,7 +24,7 @@ namespace CodeBoost.Logging
         // Do not make readonly so that the field may be serialized.
         // ReSharper disable once FieldCanBeMadeReadOnly.Global
         public LoggerLevel ReleaseBuilds = LoggerLevel.Error;
-            
+
         /// <summary>
         /// Default settings to use.
         /// </summary>

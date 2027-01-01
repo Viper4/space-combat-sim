@@ -141,11 +141,11 @@ namespace FishNet.Example
         {
 #if !ENABLE_INPUT_SYSTEM
             SetEventSystem();
-            #if UNITY_2022_2_OR_NEWER
+#if UNITY_2022_2_OR_NEWER
             BaseInputModule inputModule = FindAnyObjectByType<BaseInputModule>();
-            #else
+#else
             BaseInputModule inputModule = FindObjectOfType<BaseInputModule>();
-            #endif
+#endif
             if (inputModule == null)
                 gameObject.AddComponent<StandaloneInputModule>();
 #else
@@ -153,11 +153,11 @@ namespace FishNet.Example
                 _serverIndicator.gameObject.SetActive(false);
 #endif
 
-            #if UNITY_2022_2_OR_NEWER
+#if UNITY_2022_2_OR_NEWER
             _networkManager = FindAnyObjectByType<NetworkManager>();
-            #else
+#else
             _networkManager = FindObjectOfType<NetworkManager>();
-            #endif
+#endif
             if (_networkManager == null)
             {
                 Debug.LogError("NetworkManager not found, HUD will not function.");
@@ -247,11 +247,11 @@ namespace FishNet.Example
 #if !ENABLE_INPUT_SYSTEM
             if (_eventSystem != null)
                 return;
-            #if UNITY_2022_2_OR_NEWER
+#if UNITY_2022_2_OR_NEWER
             _eventSystem = FindAnyObjectByType<EventSystem>();
-            #else
+#else
             _eventSystem = FindObjectOfType<EventSystem>();
-            #endif
+#endif
             if (_eventSystem == null)
                 _eventSystem = gameObject.AddComponent<EventSystem>();
 #endif

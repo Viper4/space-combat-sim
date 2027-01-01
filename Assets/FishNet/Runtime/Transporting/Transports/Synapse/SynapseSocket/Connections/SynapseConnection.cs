@@ -284,7 +284,7 @@ namespace SynapseSocket.Connections
             NextOutgoingSequence = 0;
             NextExpectedSequence = 0;
             PendingAcks.Clear();
-            
+
             foreach (PendingReliable? value in PendingReliableQueue.Values)
                 ResettableObjectPool<PendingReliable>.Return(value);
 
@@ -297,7 +297,7 @@ namespace SynapseSocket.Connections
 
             ResettableObjectPool<PacketSplitter>.ReturnAndNullifyReference(ref Splitter);
             ResettableObjectPool<PacketReassembler>.ReturnAndNullifyReference(ref Reassembler);
-            
+
             /* Security. */
             _inboundRateCountersResetTick = 0;
             _receivedByPacketCount = 0;

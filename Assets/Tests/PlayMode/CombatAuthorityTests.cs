@@ -4,99 +4,188 @@ using SpaceStuff;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Redshift.Tests.PlayMode
+public sealed class CombatAuthorityTests
 {
-    public sealed class CombatAuthorityTests
+    private GameObject _projectile;
+    private GameObject _target;
+
+    [UnityTearDown]
+    public IEnumerator DisposeObjects()
     {
-        private GameObject _projectile;
-        private GameObject _target;
-
-        [UnityTearDown]
-        public IEnumerator DisposeObjects()
+        if (_projectile != null)
         {
-            if (_projectile != null)
-                Object.Destroy(_projectile);
-            if (_target != null)
-                Object.Destroy(_target);
-            yield return null;
+            Object.Destroy(_projectile);
         }
 
-        [UnityTest]
-        public IEnumerator BulletAppliesDamageOnlyOnceThroughRepeatedCollisionCallbacks()
+        if (_target != null)
         {
-            ScaledRigidbody projectileBody = CreateProjectile(out _);
-            _target = new GameObject("Damageable Target");
-            var stats = _target.AddComponent<StatSystem>();
-            var child = new GameObject("Target Collider");
-            child.transform.SetParent(_target.transform);
-
-            var contact = new ScaledSpacePhysics.CollisionInfo
-            {
-                transformB = child.transform,
-                contactPoint = new Vector3d(1e12, 0.0, 0.0)
-            };
-
-            projectileBody.RaiseCollisionEnter(contact);
-            projectileBody.RaiseCollisionEnter(contact);
-
-            Assert.That(stats.health, Is.EqualTo(90f));
-            yield return null;
-            Assert.That(_projectile == null, Is.True);
+            Object.Destroy(_target);
         }
 
-        [UnityTest]
-        public IEnumerator VisualBulletDisablesContactsAndCannotDamage()
-        {
-            ScaledRigidbody projectileBody = CreateProjectile(out Bullet bullet);
-            _target = new GameObject("Damageable Target");
-            var stats = _target.AddComponent<StatSystem>();
+        yield return null;
+    }
 
-            bullet.MakeVisualOnly();
-            projectileBody.RaiseCollisionEnter(new ScaledSpacePhysics.CollisionInfo
-            {
-                transformB = _target.transform,
-                contactPoint = Vector3d.zero
-            });
+    [Test]
+    public void BulletCollisionDamagesTheTargetParent()
+    {
+        // Arrange
+        ScaledRigidbody body = CreateProjectile(out _);
+        StatSystem stats = CreateTarget();
+        var child = new GameObject("Target Collider");
+        child.transform.SetParent(_target.transform);
+        var contact = CreateContact(child.transform);
 
-            Assert.That(projectileBody.attachedRigidbody.detectCollisions, Is.False);
-            Assert.That(stats.health, Is.EqualTo(100f));
-            yield return null;
-            Assert.That(_projectile != null, Is.True);
-        }
+        // Act
+        body.RaiseCollisionEnter(contact);
 
-        [Test]
-        public void DamageRejectsInvalidAmountsAndPublishesOneDeathWithPositiveOverflow()
-        {
-            _target = new GameObject("Damageable Target");
-            var stats = _target.AddComponent<StatSystem>();
-            stats.OnDeath = new();
-            int deathCount = 0;
-            float overflow = 0f;
-            stats.OnDeath.AddListener(amount =>
-            {
-                deathCount++;
-                overflow = amount;
-            });
+        // Assert
+        Assert.That(stats.health, Is.EqualTo(90f));
+    }
 
-            stats.Damage(float.NaN);
-            stats.Damage(float.PositiveInfinity);
-            stats.Damage(-10f);
-            Assert.That(stats.health, Is.EqualTo(100f));
+    [Test]
+    public void BulletIgnoresDuplicateCollisionCallback()
+    {
+        // Arrange
+        ScaledRigidbody body = CreateProjectile(out _);
+        StatSystem stats = CreateTarget();
+        var contact = CreateContact(_target.transform);
+        body.RaiseCollisionEnter(contact);
 
-            stats.Damage(125f);
-            stats.Damage(5f);
+        // Act
+        body.RaiseCollisionEnter(contact);
 
-            Assert.That(stats.health, Is.Zero);
-            Assert.That(deathCount, Is.EqualTo(1));
-            Assert.That(overflow, Is.EqualTo(25f));
-        }
+        // Assert
+        Assert.That(stats.health, Is.EqualTo(90f));
+    }
 
-        private ScaledRigidbody CreateProjectile(out Bullet bullet)
-        {
-            _projectile = new GameObject("Test Projectile");
-            _projectile.AddComponent<SphereCollider>();
-            bullet = _projectile.AddComponent<Bullet>();
-            return _projectile.GetComponent<ScaledRigidbody>();
-        }
+    [UnityTest]
+    public IEnumerator BulletIsDestroyedAfterImpact()
+    {
+        // Arrange
+        ScaledRigidbody body = CreateProjectile(out _);
+        CreateTarget();
+        var contact = CreateContact(_target.transform);
+
+        // Act
+        body.RaiseCollisionEnter(contact);
+        yield return null;
+
+        // Assert
+        Assert.That(_projectile == null, Is.True);
+    }
+
+    [Test]
+    public void MakingBulletVisualOnlyDisablesUnityCollisions()
+    {
+        // Arrange
+        ScaledRigidbody body = CreateProjectile(out Bullet bullet);
+
+        // Act
+        bullet.MakeVisualOnly();
+
+        // Assert
+        Assert.That(body.attachedRigidbody.detectCollisions, Is.False);
+    }
+
+    [Test]
+    public void VisualBulletCollisionDoesNotDamageTarget()
+    {
+        // Arrange
+        ScaledRigidbody body = CreateProjectile(out Bullet bullet);
+        bullet.MakeVisualOnly();
+        StatSystem stats = CreateTarget();
+        var contact = CreateContact(_target.transform);
+
+        // Act
+        body.RaiseCollisionEnter(contact);
+
+        // Assert
+        Assert.That(stats.health, Is.EqualTo(100f));
+    }
+
+    [UnityTest]
+    public IEnumerator VisualBulletSurvivesCollisionCallback()
+    {
+        // Arrange
+        ScaledRigidbody body = CreateProjectile(out Bullet bullet);
+        bullet.MakeVisualOnly();
+        CreateTarget();
+        var contact = CreateContact(_target.transform);
+
+        // Act
+        body.RaiseCollisionEnter(contact);
+        yield return null;
+
+        // Assert
+        Assert.That(_projectile != null, Is.True);
+    }
+
+    [TestCase(float.NaN)]
+    [TestCase(float.PositiveInfinity)]
+    [TestCase(-10f)]
+    public void InvalidDamageLeavesHealthUnchanged(float amount)
+    {
+        // Arrange
+        StatSystem stats = CreateTarget();
+
+        // Act
+        stats.Damage(amount);
+
+        // Assert
+        Assert.That(stats.health, Is.EqualTo(100f));
+    }
+
+    [Test]
+    public void LethalDamageReportsOverflow()
+    {
+        // Arrange
+        StatSystem stats = CreateTarget();
+        stats.OnDeath = new();
+        float? overflow = null;
+        stats.OnDeath.AddListener(amount => overflow = amount);
+
+        // Act
+        stats.Damage(125f);
+
+        // Assert
+        Assert.That(stats.health, Is.Zero);
+        Assert.That(overflow, Is.EqualTo(25f));
+    }
+
+    [Test]
+    public void DamageAfterDeathDoesNotPublishAnotherDeath()
+    {
+        // Arrange
+        StatSystem stats = CreateTarget();
+        stats.OnDeath = new();
+        int deathCount = 0;
+        stats.OnDeath.AddListener(_ => deathCount++);
+        stats.Damage(125f);
+
+        // Act
+        stats.Damage(5f);
+
+        // Assert
+        Assert.That(deathCount, Is.EqualTo(1));
+    }
+
+    private StatSystem CreateTarget()
+    {
+        _target = new GameObject("Damageable Target");
+        return _target.AddComponent<StatSystem>();
+    }
+
+    private static ScaledSpacePhysics.CollisionInfo CreateContact(Transform target) => new()
+    {
+        transformB = target,
+        contactPoint = new Vector3d(1e12, 0d, 0d)
+    };
+
+    private ScaledRigidbody CreateProjectile(out Bullet bullet)
+    {
+        _projectile = new GameObject("Test Projectile");
+        _projectile.AddComponent<SphereCollider>();
+        bullet = _projectile.AddComponent<Bullet>();
+        return _projectile.GetComponent<ScaledRigidbody>();
     }
 }

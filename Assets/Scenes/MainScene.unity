@@ -280,7 +280,7 @@ PrefabInstance:
       value: Hell Planet
       objectReference: {fileID: 0}
     - target: {fileID: 3915326071955594568, guid: b981d698852623f4b8a6822e592843f0, type: 3}
-      propertyPath: orbitTarget
+      propertyPath: _orbitTarget
       value: 
       objectReference: {fileID: 47489514}
     - target: {fileID: 5936781585265924629, guid: b981d698852623f4b8a6822e592843f0, type: 3}
@@ -337,7 +337,7 @@ PrefabInstance:
       value: -384400000
       objectReference: {fileID: 0}
     - target: {fileID: 2918165397569282482, guid: b434ed6ec76e83f4d91882a7bd6034a8, type: 3}
-      propertyPath: lightSource
+      propertyPath: _lightSource
       value: 
       objectReference: {fileID: 1233195036}
     - target: {fileID: 4255873868048831807, guid: b434ed6ec76e83f4d91882a7bd6034a8, type: 3}
@@ -401,7 +401,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6135734291481996254, guid: b434ed6ec76e83f4d91882a7bd6034a8, type: 3}
-      propertyPath: orbitTarget
+      propertyPath: _orbitTarget
       value: 
       objectReference: {fileID: 47489514}
     - target: {fileID: 6135734291481996254, guid: b434ed6ec76e83f4d91882a7bd6034a8, type: 3}
@@ -722,7 +722,7 @@ PrefabInstance:
       value: -90
       objectReference: {fileID: 0}
     - target: {fileID: 8241638172933148449, guid: 5b9e20a9071cd5f4f889fa3cb9905901, type: 3}
-      propertyPath: orbitTarget
+      propertyPath: _orbitTarget
       value: 
       objectReference: {fileID: 47489514}
     - target: {fileID: 8241638172933148449, guid: 5b9e20a9071cd5f4f889fa3cb9905901, type: 3}
@@ -929,7 +929,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8241638172933148449, guid: 5b9e20a9071cd5f4f889fa3cb9905901, type: 3}
-      propertyPath: orbitTarget
+      propertyPath: _orbitTarget
       value: 
       objectReference: {fileID: 411899792}
     - target: {fileID: 8241638172933148449, guid: 5b9e20a9071cd5f4f889fa3cb9905901, type: 3}
@@ -1318,7 +1318,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12b7d4da67002134d96d5032658c9c84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DestroyDelay
-  delay: 0
+  _delay: 0
 --- !u!1001 &1054780491
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1645,7 +1645,7 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6741833927358446544, guid: 54a98c6b8f2984c489dcec8f982b3162, type: 3}
-      propertyPath: orbitTarget
+      propertyPath: _orbitTarget
       value: 
       objectReference: {fileID: 902054130}
     - target: {fileID: 6741833927358446544, guid: 54a98c6b8f2984c489dcec8f982b3162, type: 3}
@@ -1653,7 +1653,7 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1357176496}
     - target: {fileID: 6741833927358446544, guid: 54a98c6b8f2984c489dcec8f982b3162, type: 3}
-      propertyPath: overrideRotationAxis
+      propertyPath: _overrideRotationAxis
       value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -1936,12 +1936,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e82f5b1952564004db00c040280b8cca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AsteroidField
-  asteroidPrefab: {fileID: 4028611689432565048, guid: ca23d150f78c9944fb2aa1aed5f52fe4, type: 3}
-  orbitTarget: {fileID: 47489514}
-  innerRadius: 2.06
-  outerRadius: 3.27
-  thickness: 1
-  numberOfObjects: 1000
+  _asteroidPrefab: {fileID: 4028611689432565048, guid: ca23d150f78c9944fb2aa1aed5f52fe4, type: 3}
+  _orbitTarget: {fileID: 47489514}
+  _innerRadius: 2.06
+  _outerRadius: 3.27
+  _thickness: 1
+  _numberOfObjects: 1000
 --- !u!1001 &1845956646
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1991,7 +1991,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1208913255037145551, guid: 01fbfa36de7235645a7cdeaa456e6aa6, type: 3}
-      propertyPath: orbitTarget
+      propertyPath: _orbitTarget
       value: 
       objectReference: {fileID: 47489514}
     - target: {fileID: 1329950267029833902, guid: 01fbfa36de7235645a7cdeaa456e6aa6, type: 3}
@@ -2411,15 +2411,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5f8f52e5afeabc45914098acf3dc891, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipSpawner
-  shipPrefab: {fileID: 4653574857950573837, guid: abd2823a3c3a4d34a9c4bc9d3c77e53a, type: 3}
-  spawnCenters:
+  _shipPrefab: {fileID: 4653574857950573837, guid: abd2823a3c3a4d34a9c4bc9d3c77e53a, type: 3}
+  _spawnCenters:
   - x: 0
     y: 0
     z: 0
-  spawnRadii:
+  _spawnRadii:
   - 250
-  bufferRadius: 100
-  collisionLayers:
+  _bufferRadius: 100
+  _collisionLayers:
     serializedVersion: 2
     m_Bits: 31
 --- !u!1660057539 &9223372036854775807

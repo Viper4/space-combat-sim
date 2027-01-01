@@ -35,7 +35,7 @@ namespace CodeBoost.Performance
             //     Logger.LogError(typeof(SortedListPool<,>), $"[{typeof(T0).Name}] or [{typeof(T1).Name}] implements IPoolResettable; use the Resettable pool instead.");
             //     return;
             // }
-                
+
             Wrapper = new(valueFactory: () => new(Flush), trackAllValues: false);
         }
 

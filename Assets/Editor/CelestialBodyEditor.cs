@@ -6,9 +6,9 @@ using UnityEditor;
 [CustomEditor(typeof(CelestialBody))]
 public class CelestialBodyEditor : Editor
 {
-    CelestialBody celestialBody;
-    Editor generationEditor;
-    Editor gravityEditor;
+    private CelestialBody celestialBody;
+    private Editor generationEditor;
+    private Editor gravityEditor;
 
     public override void OnInspectorGUI()
     {
@@ -18,7 +18,7 @@ public class CelestialBodyEditor : Editor
         DrawSettingsEditor(celestialBody.gravitySettings, ref celestialBody.gravitySettingsFoldout, ref gravityEditor);
     }
 
-    void DrawSettingsEditor(Object settings, ref bool foldout, ref Editor editor)
+    private void DrawSettingsEditor(Object settings, ref bool foldout, ref Editor editor)
     {
         if (settings != null)
         {

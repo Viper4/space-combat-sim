@@ -78,7 +78,8 @@ namespace SynapseSocket.Diagnostics
         /// <param name="bytes">Number of bytes in the received packet.</param>
         internal void OnReceived(int bytes)
         {
-            if (!IsEnabled) return;
+            if (!IsEnabled)
+                return;
             Interlocked.Add(ref _bytesIn, bytes);
             Interlocked.Increment(ref _packetsIn);
         }
@@ -89,7 +90,8 @@ namespace SynapseSocket.Diagnostics
         /// <param name="bytes">Number of bytes in the sent packet.</param>
         internal void OnSent(int bytes)
         {
-            if (!IsEnabled) return;
+            if (!IsEnabled)
+                return;
             Interlocked.Add(ref _bytesOut, bytes);
             Interlocked.Increment(ref _packetsOut);
         }
@@ -99,7 +101,8 @@ namespace SynapseSocket.Diagnostics
         /// </summary>
         internal void OnSecurityDroppedReceived()
         {
-            if (!IsEnabled) return;
+            if (!IsEnabled)
+                return;
             Interlocked.Increment(ref _packetsDroppedIn);
         }
 
@@ -108,7 +111,8 @@ namespace SynapseSocket.Diagnostics
         /// </summary>
         internal void OnLatencyDroppedSent()
         {
-            if (!IsEnabled) return;
+            if (!IsEnabled)
+                return;
             Interlocked.Increment(ref _packetsDroppedOut);
         }
 
@@ -117,7 +121,8 @@ namespace SynapseSocket.Diagnostics
         /// </summary>
         internal void OnReliableResend()
         {
-            if (!IsEnabled) return;
+            if (!IsEnabled)
+                return;
             Interlocked.Increment(ref _reliableResends);
         }
 
@@ -126,7 +131,8 @@ namespace SynapseSocket.Diagnostics
         /// </summary>
         internal void OnLost()
         {
-            if (!IsEnabled) return;
+            if (!IsEnabled)
+                return;
             Interlocked.Increment(ref _packetsLost);
         }
     }

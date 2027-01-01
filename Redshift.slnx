@@ -1,6 +1,6 @@
 ﻿<Solution>
-  <Project Path="Redshift.Runtime.csproj" />
   <Project Path="FishNet.Runtime.csproj" />
+  <Project Path="Redshift.Runtime.csproj" />
   <Project Path="FishNet.Codegen.Cecil.csproj" />
   <Project Path="SynapseSocket.csproj" />
   <Project Path="GameKit.Dependencies.csproj" />

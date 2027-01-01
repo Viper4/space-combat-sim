@@ -14,7 +14,7 @@ namespace CodeBoost.Extensions
             if (arraySegment.Array is not null)
                 ArrayPool<byte>.Shared.Return(arraySegment.Array);
         }
-        
+
         /// <summary>
         /// Gets a non-allocating enumerator for an ArraySegment.
         /// </summary>

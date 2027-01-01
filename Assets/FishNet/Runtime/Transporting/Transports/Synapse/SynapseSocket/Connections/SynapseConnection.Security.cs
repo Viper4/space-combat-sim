@@ -56,7 +56,7 @@ namespace SynapseSocket.Connections
         internal bool AllowReceiveBytes(int packetLength, uint maximumBytesPerSecond)
         {
             _receivedByBytesCount += packetLength;
-        
+
             if (_receivedByBytesCount > maximumBytesPerSecond)
                 return false;
 

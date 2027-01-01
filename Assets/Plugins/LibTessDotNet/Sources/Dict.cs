@@ -67,7 +67,7 @@ namespace LibTessDotNet
 
         private IPool _pool;
         private LessOrEqual _leq;
-        Node _head;
+        private Node _head;
 
         public bool Empty { get { return _head._next == _head; } }
 
@@ -98,7 +98,8 @@ namespace LibTessDotNet
 
         public Node InsertBefore(Node node, TValue key)
         {
-            do {
+            do
+            {
                 node = node._prev;
             } while (node._key != null && !_leq(node._key, key));
 
@@ -115,7 +116,8 @@ namespace LibTessDotNet
         public Node Find(TValue key)
         {
             var node = _head;
-            do {
+            do
+            {
                 node = node._next;
             } while (node._key != null && !_leq(key, node._key));
             return node;

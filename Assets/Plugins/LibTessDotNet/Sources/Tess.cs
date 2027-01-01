@@ -228,19 +228,27 @@ namespace LibTessDotNet
 
             for (; v != _mesh._vHead; v = v._next)
             {
-                if (v._coords.X < minVal[0]) { minVal[0] = v._coords.X; minVert[0] = v; }
-                if (v._coords.Y < minVal[1]) { minVal[1] = v._coords.Y; minVert[1] = v; }
-                if (v._coords.Z < minVal[2]) { minVal[2] = v._coords.Z; minVert[2] = v; }
-                if (v._coords.X > maxVal[0]) { maxVal[0] = v._coords.X; maxVert[0] = v; }
-                if (v._coords.Y > maxVal[1]) { maxVal[1] = v._coords.Y; maxVert[1] = v; }
-                if (v._coords.Z > maxVal[2]) { maxVal[2] = v._coords.Z; maxVert[2] = v; }
+                if (v._coords.X < minVal[0])
+                { minVal[0] = v._coords.X; minVert[0] = v; }
+                if (v._coords.Y < minVal[1])
+                { minVal[1] = v._coords.Y; minVert[1] = v; }
+                if (v._coords.Z < minVal[2])
+                { minVal[2] = v._coords.Z; minVert[2] = v; }
+                if (v._coords.X > maxVal[0])
+                { maxVal[0] = v._coords.X; maxVert[0] = v; }
+                if (v._coords.Y > maxVal[1])
+                { maxVal[1] = v._coords.Y; maxVert[1] = v; }
+                if (v._coords.Z > maxVal[2])
+                { maxVal[2] = v._coords.Z; maxVert[2] = v; }
             }
 
             // Find two vertices separated by at least 1/sqrt(3) of the maximum
             // distance between any two vertices
             int i = 0;
-            if (maxVal[1] - minVal[1] > maxVal[0] - minVal[0]) { i = 1; }
-            if (maxVal[2] - minVal[2] > maxVal[i] - minVal[i]) { i = 2; }
+            if (maxVal[1] - minVal[1] > maxVal[0] - minVal[0])
+            { i = 1; }
+            if (maxVal[2] - minVal[2] > maxVal[i] - minVal[i])
+            { i = 2; }
             if (minVal[i] >= maxVal[i])
             {
                 // All vertices are the same -- normal doesn't matter
@@ -261,7 +269,7 @@ namespace LibTessDotNet
                 tNorm.X = d1.Y * d2.Z - d1.Z * d2.Y;
                 tNorm.Y = d1.Z * d2.X - d1.X * d2.Z;
                 tNorm.Z = d1.X * d2.Y - d1.Y * d2.X;
-                tLen2 = tNorm.X*tNorm.X + tNorm.Y*tNorm.Y + tNorm.Z*tNorm.Z;
+                tLen2 = tNorm.X * tNorm.X + tNorm.Y * tNorm.Y + tNorm.Z * tNorm.Z;
                 if (tLen2 > maxLen2)
                 {
                     maxLen2 = tLen2;
@@ -347,10 +355,14 @@ namespace LibTessDotNet
                 }
                 else
                 {
-                    if (v._s < _bminX) _bminX = v._s;
-                    if (v._s > _bmaxX) _bmaxX = v._s;
-                    if (v._t < _bminY) _bminY = v._t;
-                    if (v._t > _bmaxY) _bmaxY = v._t;
+                    if (v._s < _bminX)
+                        _bminX = v._s;
+                    if (v._s > _bmaxX)
+                        _bmaxX = v._s;
+                    if (v._t < _bminY)
+                        _bminY = v._t;
+                    if (v._t > _bmaxY)
+                        _bmaxY = v._t;
                 }
             }
         }
@@ -392,8 +404,10 @@ namespace LibTessDotNet
             var up = face._anEdge;
             Debug.Assert(up._Lnext != up && up._Lnext._Lnext != up);
 
-            while (Geom.VertLeq(up._Dst, up._Org)) up = up._Lprev;
-            while (Geom.VertLeq(up._Org, up._Dst)) up = up._Lnext;
+            while (Geom.VertLeq(up._Dst, up._Org))
+                up = up._Lprev;
+            while (Geom.VertLeq(up._Org, up._Dst))
+                up = up._Lnext;
 
             var lo = up._Lprev;
 
@@ -465,7 +479,8 @@ namespace LibTessDotNet
             {
                 // Since f will be destroyed, save its next pointer.
                 next = f._next;
-                if( ! f._inside ) {
+                if (!f._inside)
+                {
                     _mesh.ZapFace(_pool, f);
                 }
             }
@@ -547,7 +562,8 @@ namespace LibTessDotNet
             for (f = _mesh._fHead._next; f != _mesh._fHead; f = f._next)
             {
                 f._n = Undef;
-                if (!f._inside) continue;
+                if (!f._inside)
+                    continue;
 
                 if (NoEmptyPolygons)
                 {
@@ -560,7 +576,8 @@ namespace LibTessDotNet
 
                 edge = f._anEdge;
                 faceVerts = 0;
-                do {
+                do
+                {
                     v = edge._Org;
                     if (v._n == Undef)
                     {
@@ -601,7 +618,8 @@ namespace LibTessDotNet
             int elementIndex = 0;
             for (f = _mesh._fHead._next; f != _mesh._fHead; f = f._next)
             {
-                if (!f._inside) continue;
+                if (!f._inside)
+                    continue;
 
                 if (NoEmptyPolygons)
                 {
@@ -615,7 +633,8 @@ namespace LibTessDotNet
                 // Store polygon
                 edge = f._anEdge;
                 faceVerts = 0;
-                do {
+                do
+                {
                     v = edge._Org;
                     _elements[elementIndex++] = v._n;
                     faceVerts++;
@@ -657,7 +676,8 @@ namespace LibTessDotNet
 
             for (f = _mesh._fHead._next; f != _mesh._fHead; f = f._next)
             {
-                if (!f._inside) continue;
+                if (!f._inside)
+                    continue;
 
                 start = edge = f._anEdge;
                 do
@@ -680,11 +700,13 @@ namespace LibTessDotNet
 
             for (f = _mesh._fHead._next; f != _mesh._fHead; f = f._next)
             {
-                if (!f._inside) continue;
+                if (!f._inside)
+                    continue;
 
                 vertCount = 0;
                 start = edge = f._anEdge;
-                do {
+                do
+                {
                     _vertices[vertIndex].Position = edge._Org._coords;
                     _vertices[vertIndex].Data = edge._Org._data;
                     ++vertIndex;

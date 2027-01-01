@@ -43,11 +43,11 @@ namespace SynapseSocket.Packets
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int ComputeHeaderSize(PacketType type) => type switch
         {
-            PacketType.Reliable          => TypeSize + SequenceSize,
-            PacketType.Ack               => TypeSize + SequenceSize,
-            PacketType.Segmented         => TypeSize + SegmentSize,
+            PacketType.Reliable => TypeSize + SequenceSize,
+            PacketType.Ack => TypeSize + SequenceSize,
+            PacketType.Segmented => TypeSize + SegmentSize,
             PacketType.ReliableSegmented => TypeSize + SequenceSize + SegmentSize,
-            _                            => TypeSize
+            _ => TypeSize
         };
 
         /// <summary>
@@ -94,7 +94,8 @@ namespace SynapseSocket.Packets
         /// </summary>
         public static int Read(ReadOnlySpan<byte> buffer, out PacketType type, out ushort sequence, out ushort segmentId, out byte segmentIndex, out byte segmentCount)
         {
-            if (buffer.Length < TypeSize) throw new ArgumentException("Buffer too small for header.");
+            if (buffer.Length < TypeSize)
+                throw new ArgumentException("Buffer too small for header.");
 
             int offset = 0;
             type = (PacketType)buffer[offset++];
@@ -105,14 +106,16 @@ namespace SynapseSocket.Packets
 
             if (type == PacketType.Reliable || type == PacketType.Ack || type == PacketType.ReliableSegmented)
             {
-                if (buffer.Length < offset + SequenceSize) throw new ArgumentException("Buffer too small for sequence.");
+                if (buffer.Length < offset + SequenceSize)
+                    throw new ArgumentException("Buffer too small for sequence.");
                 sequence = (ushort)(buffer[offset] | (buffer[offset + 1] << 8));
                 offset += 2;
             }
 
             if (type == PacketType.Segmented || type == PacketType.ReliableSegmented)
             {
-                if (buffer.Length < offset + SegmentSize) throw new ArgumentException("Buffer too small for segment info.");
+                if (buffer.Length < offset + SegmentSize)
+                    throw new ArgumentException("Buffer too small for segment info.");
                 segmentId = (ushort)(buffer[offset] | (buffer[offset + 1] << 8));
                 segmentIndex = buffer[offset + 2];
                 segmentCount = buffer[offset + 3];

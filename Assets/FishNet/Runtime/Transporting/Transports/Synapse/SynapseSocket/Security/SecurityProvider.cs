@@ -135,6 +135,6 @@ namespace SynapseSocket.Security
 
             return FilterResult.Allowed;
         }
-        
+
     }
 }

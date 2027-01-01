@@ -50,7 +50,9 @@ public class ScreenBlurRendererFeature : ScriptableRendererFeature
         ref RenderingData renderingData)
     {
         if (_blurMaterial == null)
+        {
             return;
+        }
 
         CameraType cameraType =
             renderingData.cameraData.cameraType;
@@ -119,7 +121,9 @@ public class ScreenBlurRendererFeature : ScriptableRendererFeature
                 frameData.Get<UniversalResourceData>();
 
             if (resourceData.isActiveTargetBackBuffer)
+            {
                 return;
+            }
 
             TextureHandle cameraColor =
                 resourceData.activeColorTexture;

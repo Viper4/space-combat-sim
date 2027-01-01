@@ -400,7 +400,7 @@ namespace FishNet.Demo.Prediction.CharacterControllers
              * in the reconcile data. */
             _verticalVelocity = rd.VerticalVelocity;
             Stamina = rd.Stamina;
-            
+
             /* It is VERY important to disable the CharacterController
              * component before updating its position. If you do not
              * use the disable/enable work-around below, the Transform
@@ -408,7 +408,7 @@ namespace FishNet.Demo.Prediction.CharacterControllers
              * the CharacterController will remain at it's prior position
              * until the next simulate. */
             _characterController.enabled = false;
-            
+
             /* Even though the platform is traced for in replicate we must also
              * pass the current platform into the reconcile, and set our local value
              * to whatever is provided in the reconcile.
@@ -424,7 +424,7 @@ namespace FishNet.Demo.Prediction.CharacterControllers
              * you would face a potentially huge positional de-sync
              * as mentioned above. */
             transform.localPosition = rd.Position;
-            
+
             _characterController.enabled = true;
         }
 

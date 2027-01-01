@@ -100,7 +100,7 @@ namespace LibTessDotNet
                 pool.Return(ref e._Sym);
                 pool.Return(ref e);
             }
-            
+
             _vHead = null;
             _fHead = null;
             _eHead = _eHeadSym = null;
@@ -349,7 +349,8 @@ namespace LibTessDotNet
             // walk around face, deleting edges whose right face is also NULL
             var eNext = eStart._Lnext;
             MeshUtils.Edge e, eSym;
-            do {
+            do
+            {
                 e = eNext;
                 eNext = e._Lnext;
 
@@ -447,7 +448,8 @@ namespace LibTessDotNet
             for (fPrev = _fHead; (f = fPrev._next) != _fHead; fPrev = f)
             {
                 e = f._anEdge;
-                do {
+                do
+                {
                     Debug.Assert(e._Sym != e);
                     Debug.Assert(e._Sym._Sym == e);
                     Debug.Assert(e._Lnext._Onext._Sym == e);

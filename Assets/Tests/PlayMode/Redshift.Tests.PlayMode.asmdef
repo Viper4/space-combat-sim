@@ -1,6 +1,5 @@
 {
     "name": "Redshift.Tests.PlayMode",
-    "rootNamespace": "Redshift.Tests.PlayMode",
     "references": [
         "Redshift.Runtime",
         "FishNet.Runtime"

@@ -25,7 +25,7 @@ namespace SynapseSocket.Core.Events
         /// True if the packet was delivered via the reliable channel.
         /// </summary>
         public bool IsReliable { get; private set; }
-        
+
         /// <summary>
         /// Initialises a new instance of <see cref="PacketReceivedEventArgs"/>.
         /// </summary>
@@ -34,7 +34,7 @@ namespace SynapseSocket.Core.Events
             Connection = synapseConnection;
             Payload = payload;
             IsReliable = isReliable;
-        }        
+        }
 
     }
 }

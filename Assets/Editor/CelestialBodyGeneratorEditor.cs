@@ -6,9 +6,9 @@ using UnityEditor;
 [CustomEditor(typeof(CelestialBodyGenerator))]
 public class CelestialBodyGeneratorEditor : Editor
 {
-    CelestialBodyGenerator celestialBody;
-    Editor shapeEditor;
-    Editor colorEditor;
+    private CelestialBodyGenerator _celestialBody;
+    private Editor _shapeEditor;
+    private Editor _colorEditor;
 
     public override void OnInspectorGUI()
     {
@@ -16,35 +16,35 @@ public class CelestialBodyGeneratorEditor : Editor
         {
             base.OnInspectorGUI();
 
-            if (celestialBody.autoUpdate && check.changed)
+            if (_celestialBody.autoUpdate && check.changed)
             {
-                celestialBody.GetComponent<ScaledTransform>();
-                celestialBody.GenerateCelestialBody(inEditor: true);
+                _celestialBody.GetComponent<ScaledTransform>();
+                _celestialBody.GenerateCelestialBody(inEditor: true);
             }
         }
 
-        if(GUILayout.Button("Generate"))
+        if (GUILayout.Button("Generate"))
         {
-            celestialBody.GenerateCelestialBody(inEditor: true);
+            _celestialBody.GenerateCelestialBody(inEditor: true);
         }
 
         if (GUILayout.Button("Generate Random"))
         {
-            celestialBody.GenerateCelestialBody(randomizeSeeds: true, inEditor: true);
+            _celestialBody.GenerateCelestialBody(randomizeSeeds: true, inEditor: true);
         }
 
-        if (GUILayout.Button("Generate Colors")) 
+        if (GUILayout.Button("Generate Colors"))
         {
-            celestialBody.GenerateColors();
+            _celestialBody.GenerateColors();
         }
 
-        DrawSettingsEditor(celestialBody.originalShapeSettings, celestialBody.OnShapeSettingsUpdated, ref celestialBody.shapeSettingsFoldout, ref shapeEditor);
-        DrawSettingsEditor(celestialBody.originalColorSettings, celestialBody.OnColorSettingsUpdated, ref celestialBody.colorSettingsFoldout, ref colorEditor);
+        DrawSettingsEditor(_celestialBody.originalShapeSettings, _celestialBody.OnShapeSettingsUpdated, ref _celestialBody.shapeSettingsFoldout, ref _shapeEditor);
+        DrawSettingsEditor(_celestialBody.originalColorSettings, _celestialBody.OnColorSettingsUpdated, ref _celestialBody.colorSettingsFoldout, ref _colorEditor);
     }
 
-    void DrawSettingsEditor(Object settings, System.Action onSettingsUpdated, ref bool foldout, ref Editor editor)
+    private void DrawSettingsEditor(Object settings, System.Action onSettingsUpdated, ref bool foldout, ref Editor editor)
     {
-        if(settings != null)
+        if (settings != null)
         {
             foldout = EditorGUILayout.InspectorTitlebar(foldout, settings);
             using (var check = new EditorGUI.ChangeCheckScope())
@@ -68,6 +68,6 @@ public class CelestialBodyGeneratorEditor : Editor
 
     private void OnEnable()
     {
-        celestialBody = (CelestialBodyGenerator)target;
+        _celestialBody = (CelestialBodyGenerator)target;
     }
 }

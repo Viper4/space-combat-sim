@@ -47,7 +47,7 @@ namespace CodeBoost.Logging
             LoggerSet?.Invoke(logger);
         }
 
-            
+
         public static bool DisableUnconditionalDevelopmentStacktrace()
         {
             if (Logger is not null)

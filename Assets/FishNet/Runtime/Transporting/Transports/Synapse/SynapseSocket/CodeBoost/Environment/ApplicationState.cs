@@ -26,7 +26,7 @@ namespace CodeBoost.Environment
             if (applicationState is not null)
                 applicationState.FocusChanged += ApplicationState_OnFocusChanged;
         }
-            
+
 
         /// <summary>
         /// Called when the application focus state changes.
@@ -38,7 +38,7 @@ namespace CodeBoost.Environment
         /// </summary>
         /// <param name="isFocused"></param>
         private static void ApplicationState_OnFocusChanged(bool isFocused) => FocusChanged?.Invoke(isFocused);
-            
+
         /// <summary>
         /// True if the application is quitting.
         /// </summary>
@@ -47,7 +47,7 @@ namespace CodeBoost.Environment
         /// <summary>
         /// True if the application is playing.
         /// </summary>
-        public static bool IsPlaying() =>  ApplicationStateService.IsPlaying();
+        public static bool IsPlaying() => ApplicationStateService.IsPlaying();
 
         /// <summary>
         /// Quits the application for editor or builds.
@@ -64,12 +64,12 @@ namespace CodeBoost.Environment
         /// </summary>
         /// >
         public static bool IsDevelopmentBuild() => ApplicationStateService.IsDevelopmentBuild();
-            
+
         /// <summary>
         /// True if a GUI build, such as a client build.
         /// </summary>
         public static bool IsGuiBuild() => ApplicationStateService.IsGuiBuild();
-            
+
         /// <summary>
         /// True if a headless build, such as a server build.
         /// </summary>

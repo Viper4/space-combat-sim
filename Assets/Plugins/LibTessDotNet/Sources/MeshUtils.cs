@@ -53,17 +53,24 @@ namespace LibTessDotNet
         {
             get
             {
-                if (index == 0) return X;
-                if (index == 1) return Y;
-                if (index == 2) return Z;
+                if (index == 0)
+                    return X;
+                if (index == 1)
+                    return Y;
+                if (index == 2)
+                    return Z;
                 throw new IndexOutOfRangeException();
             }
             set
             {
-                if (index == 0) X = value;
-                else if (index == 1) Y = value;
-                else if (index == 2) Z = value;
-                else throw new IndexOutOfRangeException();
+                if (index == 0)
+                    X = value;
+                else if (index == 1)
+                    Y = value;
+                else if (index == 2)
+                    Z = value;
+                else
+                    throw new IndexOutOfRangeException();
             }
         }
 
@@ -106,8 +113,10 @@ namespace LibTessDotNet
         public static int LongAxis(ref Vec3 v)
         {
             int i = 0;
-            if (Math.Abs(v.Y) > Math.Abs(v.X)) i = 1;
-            if (Math.Abs(v.Z) > Math.Abs(i == 0 ? v.X : v.Y)) i = 2;
+            if (Math.Abs(v.Y) > Math.Abs(v.X))
+                i = 1;
+            if (Math.Abs(v.Z) > Math.Abs(i == 0 ? v.X : v.Y))
+                i = 2;
             return i;
         }
 
@@ -123,7 +132,7 @@ namespace LibTessDotNet
         void Return(object obj);
     }
 
-    public class DefaultTypePool<T> : ITypePool where T: class, Pooled<T>, new()
+    public class DefaultTypePool<T> : ITypePool where T : class, Pooled<T>, new()
     {
         private Queue<T> _pool = new Queue<T>();
 
@@ -291,7 +300,8 @@ namespace LibTessDotNet
                 {
                     int n = 0;
                     var eCur = _anEdge;
-                    do {
+                    do
+                    {
                         n++;
                         eCur = eCur._Lnext;
                     } while (eCur != _anEdge);
@@ -345,7 +355,7 @@ namespace LibTessDotNet
             internal int _winding;
 
             internal Face _Rface { get { return _Sym._Lface; } set { _Sym._Lface = value; } }
-            internal Vertex _Dst { get { return _Sym._Org; }  set { _Sym._Org = value; } }
+            internal Vertex _Dst { get { return _Sym._Org; } set { _Sym._Org = value; } }
 
             internal Edge _Oprev { get { return _Sym._Lnext; } set { _Sym._Lnext = value; } }
             internal Edge _Lprev { get { return _Onext._Sym; } set { _Onext._Sym = value; } }
@@ -418,7 +428,8 @@ namespace LibTessDotNet
 
             // fix other edges on this vertex loop
             var e = eOrig;
-            do {
+            do
+            {
                 e._Org = vNew;
                 e = e._Onext;
             } while (e != eOrig);
@@ -452,7 +463,8 @@ namespace LibTessDotNet
 
             // fix other edges on this face loop
             var e = eOrig;
-            do {
+            do
+            {
                 e._Lface = fNew;
                 e = e._Lnext;
             } while (e != eOrig);
@@ -530,7 +542,8 @@ namespace LibTessDotNet
 
             // change the origin of all affected edges
             var e = eStart;
-            do {
+            do
+            {
                 e._Org = newOrg;
                 e = e._Onext;
             } while (e != eStart);
@@ -554,7 +567,8 @@ namespace LibTessDotNet
 
             // change the left face of all affected edges
             var e = eStart;
-            do {
+            do
+            {
                 e._Lface = newLFace;
                 e = e._Lnext;
             } while (e != eStart);

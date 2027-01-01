@@ -65,12 +65,12 @@ namespace LibTessDotNet
             _initialized = false;
         }
 
-        struct StackItem
+        private struct StackItem
         {
             internal int p, r;
         };
 
-        static void Swap(ref int a, ref int b)
+        private static void Swap(ref int a, ref int b)
         {
             int tmp = a;
             a = b;
@@ -107,9 +107,12 @@ namespace LibTessDotNet
                     _order[p] = piv;
                     i = p - 1;
                     j = r + 1;
-                    do {
-                        do { ++i; } while (!_leq(_keys[_order[i]], _keys[piv]));
-                        do { --j; } while (!_leq(_keys[piv], _keys[_order[j]]));
+                    do
+                    {
+                        do
+                        { ++i; } while (!_leq(_keys[_order[i]], _keys[piv]));
+                        do
+                        { --j; } while (!_leq(_keys[piv], _keys[_order[j]]));
                         Swap(ref _order[i], ref _order[j]);
                     } while (i < j);
                     Swap(ref _order[i], ref _order[j]);
@@ -182,7 +185,8 @@ namespace LibTessDotNet
                 if (_leq(heapMin, sortMin))
                     return _heap.ExtractMin();
             }
-            do {
+            do
+            {
                 --_size;
             } while (_size > 0 && _keys[_order[_size - 1]] == null);
 

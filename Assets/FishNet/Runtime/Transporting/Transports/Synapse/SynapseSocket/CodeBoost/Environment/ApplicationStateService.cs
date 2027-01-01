@@ -21,7 +21,7 @@ namespace CodeBoost.Environment
         /// Message when trying to access ApplicationState when there is not an instance created.
         /// </summary>
         private static readonly string ApplicationStateIsNullMessage = $"[{nameof(ApplicationState)}] is null. Use [{nameof(ApplicationStateService)}] to set a service.";
-            
+
         static ApplicationStateService()
         {
             UseApplicationState(new IdeApplicationState());
@@ -34,7 +34,7 @@ namespace CodeBoost.Environment
         {
             IApplicationState previousApplicationState = ApplicationState;
             ApplicationState = applicationState;
-                
+
             ApplicationStateSet?.Invoke(previousApplicationState, applicationState);
         }
 
