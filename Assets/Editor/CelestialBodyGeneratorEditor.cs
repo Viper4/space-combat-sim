@@ -56,10 +56,7 @@ public class CelestialBodyGeneratorEditor : Editor
 
                     if (check.changed)
                     {
-                        if (onSettingsUpdated != null)
-                        {
-                            onSettingsUpdated();
-                        }
+                        onSettingsUpdated?.Invoke();
                     }
                 }
             }

@@ -123,7 +123,7 @@ Transform:
   m_GameObject: {fileID: 6316366540338611349}
   serializedVersion: 2
   m_LocalRotation: {x: 6.123234e-17, y: -3.7493994e-33, z: 6.123234e-17, w: -1}
-  m_LocalPosition: {x: 10, y: 0.6, z: 6.6}
+  m_LocalPosition: {x: 0, y: 0.6, z: 6.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -276,7 +276,7 @@ MonoBehaviour:
   inScaledSpace: 0
   worldSpaceThreshold: 3900
   scaledSpaceThreshold: 4100
-  realRadius: 5.052269458770752
+  realRadius: 3.8480541706085205
 --- !u!114 &2821699641902407001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -500,7 +500,7 @@ MonoBehaviour:
   _spectatorInterpolation: 2
   _enableTeleport: 0
   _teleportThreshold: 1
-  <PrefabId>k__BackingField: 19
+  <PrefabId>k__BackingField: 2
   <SpawnableCollectionId>k__BackingField: 0
   <AssetPathHash>k__BackingField: 3485163512132039531
   SceneId: 0
@@ -530,7 +530,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584029452204388962
+  _initializedTimestamp: -8584027425198920377
 --- !u!114 &8610071851412310716
 MonoBehaviour:
   m_ObjectHideFlags: 0

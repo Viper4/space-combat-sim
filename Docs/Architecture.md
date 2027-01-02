@@ -8,7 +8,7 @@ Read [AGENTS.md](../AGENTS.md) for the rules on coordinate frames, authority, as
 | Radar, locks, and HUD | `MainScene`, Gunship prefab | `Runtime/Ships/Targeting` for contacts and locks, `Runtime/Ships/Hud` for display | Edit Mode `AssetWiringTests` covers prefab wiring. No dedicated radar behavior suite. |
 | Turrets, projectile impacts, and damage | `TurretTesting` for turrets, `TorpedoTuning` for tuning, `MainScene` for integrated combat | `Runtime/Ships/Weapons`, `Runtime/Ships/Defense`, `Runtime/Projectiles/{Bullets,Torpedoes,Tuning}` | Edit Mode `AssetWiringTests`, Play Mode `CombatAuthorityTests` |
 | Lobby, spawning, and replication | `StartScene` to `MainScene`, `GameManager.prefab`, `NetworkManager.prefab` | `Runtime/Application/Bootstrap`, `Runtime/Multiplayer/{Lobby,Session,Roster,Replication}`, `Runtime/Presentation/UI/Lobby` | Edit Mode `LobbyValidationTests` and `MovementSnapshotTests`, Play Mode `LobbySceneTests` |
-| Orbits, seeded generation, and terrain | `MainScene`, prefabs and settings under `CelestialBodies` | `CelestialBodies/{Orbits,Generation,Terrain}` | Edit Mode `AssetWiringTests` covers scene wiring. No dedicated terrain behavior suite. |
+| Orbits, seeded generation, and terrain | `MainScene`, prefabs and settings under `CelestialBodies` | `CelestialBodies/{Orbits,Generation,Terrain}` | Edit Mode `AssetWiringTests` covers scene wiring and `TerrainGenerationTests` covers received seeds and crater reproducibility. |
 
 ## Simulation and presentation
 

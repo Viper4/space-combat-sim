@@ -3,8 +3,8 @@
   <Project Path="Redshift.Runtime.csproj" />
   <Project Path="FishNet.Codegen.Cecil.csproj" />
   <Project Path="SynapseSocket.csproj" />
-  <Project Path="GameKit.Dependencies.csproj" />
   <Project Path="Redshift.Tests.EditMode.csproj" />
+  <Project Path="GameKit.Dependencies.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Unity.FishNet.Codegen.csproj" />
   <Project Path="FishNet.Demos.csproj" />

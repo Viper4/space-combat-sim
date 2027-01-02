@@ -1,6 +1,7 @@
 using System;
 using SpaceStuff;
 using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
@@ -38,6 +39,13 @@ public class CelestialBodyGenerator : MonoBehaviour
     [Header("Runtime State")]
     private ShapeGenerator _shapeGenerator;
     private ColorGenerator _colorGenerator;
+    private static long _nextLocalSurfaceBodyId;
+    private ulong _localSurfaceBodyId;
+    private ulong _surfaceGenerationVersion;
+
+    // This component assigns a local body ID. Replication supplies seeds through Init.
+    public TerrainSurfaceSampler SurfaceSampler => _shapeGenerator?.SurfaceSampler;
+    internal ColorGenerator SurfaceColors => _colorGenerator;
 
     [SerializeField]
     [Range(1, 32)]
@@ -62,8 +70,6 @@ public class CelestialBodyGenerator : MonoBehaviour
     {
         _rootChunks = new TerrainChunk[6 * _rootLOD * _rootLOD];
 
-        Vector3[] directions = new Vector3[] { Vector3.up, Vector3.down, Vector3.right, Vector3.left, Vector3.forward, Vector3.back };
-
         int arrayIndex = 0;
         for (int i = 0; i < 6; i++)
         {
@@ -71,7 +77,7 @@ public class CelestialBodyGenerator : MonoBehaviour
             {
                 for (int c = 0; c < _rootLOD; c++)
                 {
-                    _rootChunks[arrayIndex] = new TerrainChunk(_shapeGenerator, _shapeSettings, directions[i], r, c, _rootLOD);
+                    _rootChunks[arrayIndex] = new TerrainChunk(_shapeGenerator, _shapeSettings, (TerrainCubeFace)i, r, c, _rootLOD);
                     if (renderMask == FaceRenderMask.All || (int)renderMask - 1 == i)
                     {
                         _rootChunks[arrayIndex].GenerateEmptyTree(transform, _colorGenerator);
@@ -89,11 +95,11 @@ public class CelestialBodyGenerator : MonoBehaviour
         _colorGenerator = new ColorGenerator();
         _scaledTransform = GetComponent<ScaledTransform>();
         Material bodyMaterial;
-        if (_cloneSettings)
+        if (_cloneSettings || Application.isPlaying || seeds != null)
         {
             _shapeSettings = Instantiate(originalShapeSettings);
             _colorSettings = Instantiate(originalColorSettings);
-            bodyMaterial = Instantiate(_colorSettings.material);
+            bodyMaterial = _colorSettings.material != null ? Instantiate(_colorSettings.material) : null;
         }
         else
         {
@@ -101,78 +107,31 @@ public class CelestialBodyGenerator : MonoBehaviour
             _colorSettings = originalColorSettings;
             bodyMaterial = _colorSettings.material;
         }
-        Vector3 floatRealScale = _scaledTransform.realScale.ToVector3();
-        foreach (ShapeSettings.FilterLayer filterLayer in _shapeSettings.filterLayers)
-        {
-            if (filterLayer.applyScale)
-            {
-                filterLayer.filterSettings.simplexNoiseSettings.scale = floatRealScale;
-                filterLayer.filterSettings.ridgeNoiseSettings.scale = floatRealScale;
-                filterLayer.filterSettings.perlinNoiseSettings.scale = floatRealScale;
-                filterLayer.filterSettings.craterSettings.scale = floatRealScale;
-            }
-        }
-
-        _shapeGenerator.UpdateSettings(_shapeSettings);
-        _colorGenerator.UpdateSettings(_colorSettings, bodyMaterial);
-
-        InitRootChunks();
-
+        ValidateMeshSettings();
         if (seeds != null)
         {
-            _currentSeeds = seeds;
-            return;
+            _currentSeeds = CopyValidatedSeeds(seeds);
+            ApplyFilterSeeds();
         }
-
-        _currentSeeds = new Vector3[_shapeSettings.filterLayers.Length + 1];
-        if (_randomSeed)
+        else
         {
-            RandomizeSeeds();
-            return;
-        }
-
-        for (int i = 0; i < _shapeSettings.filterLayers.Length; i++)
-        {
-            ShapeSettings.FilterLayer noiseLayer = _shapeSettings.filterLayers[i];
-            switch (noiseLayer.filterSettings.filterType)
+            _currentSeeds = new Vector3[_shapeSettings.filterLayers.Length + 1];
+            if (_randomSeed)
             {
-                case FilterSettings.EFilterType.Simplex:
-                    _currentSeeds[i] = noiseLayer.filterSettings.simplexNoiseSettings.seed;
-                    break;
-                case FilterSettings.EFilterType.Ridge:
-                    _currentSeeds[i] = noiseLayer.filterSettings.ridgeNoiseSettings.seed;
-                    break;
-                case FilterSettings.EFilterType.Perlin:
-                    _currentSeeds[i] = noiseLayer.filterSettings.perlinNoiseSettings.seed;
-                    break;
-                case FilterSettings.EFilterType.Crater:
-                    _currentSeeds[i] = noiseLayer.filterSettings.craterSettings.seed;
-                    break;
-                case FilterSettings.EFilterType.Valley:
-                    break;
-                default:
-                    break;
+                RandomizeSeeds();
+            }
+            else
+            {
+                for (int i = 0; i < _shapeSettings.filterLayers.Length; i++)
+                    _currentSeeds[i] = _shapeSettings.filterLayers[i].filterSettings.ActiveSettings.seed;
+
+                _currentSeeds[^1] = _colorSettings.biomeColorSettings.filter.ActiveSettings.seed;
             }
         }
-        switch (_colorSettings.biomeColorSettings.filter.filterType)
-        {
-            case FilterSettings.EFilterType.Simplex:
-                _currentSeeds[^1] = _colorSettings.biomeColorSettings.filter.simplexNoiseSettings.seed;
-                break;
-            case FilterSettings.EFilterType.Ridge:
-                _currentSeeds[^1] = _colorSettings.biomeColorSettings.filter.ridgeNoiseSettings.seed;
-                break;
-            case FilterSettings.EFilterType.Perlin:
-                _currentSeeds[^1] = _colorSettings.biomeColorSettings.filter.perlinNoiseSettings.seed;
-                break;
-            case FilterSettings.EFilterType.Crater:
-                _currentSeeds[^1] = _colorSettings.biomeColorSettings.filter.craterSettings.seed;
-                break;
-            case FilterSettings.EFilterType.Valley:
-                break;
-            default:
-                break;
-        }
+
+        UpdateShapeSampler();
+        _colorGenerator.UpdateSettings(_colorSettings, bodyMaterial);
+        InitRootChunks();
     }
 
     public void DestroyGeneratedChunks()
@@ -222,6 +181,8 @@ public class CelestialBodyGenerator : MonoBehaviour
         if (randomizeSeeds)
         {
             RandomizeSeeds();
+            UpdateShapeSampler();
+            _colorGenerator.UpdateSettings(_colorSettings, _colorGenerator.materialInstance);
         }
 
         if (_rootChunks == null)
@@ -234,59 +195,60 @@ public class CelestialBodyGenerator : MonoBehaviour
         generated = true;
     }
 
-    private void UpdateFilterSeeds()
+    private void ValidateMeshSettings()
+    {
+        if (_rootLOD < 1 || _rootLOD > 32)
+            throw new ArgumentOutOfRangeException(nameof(_rootLOD));
+        if (_shapeSettings.levelOfDetail < 0 || _shapeSettings.levelOfDetail > TerrainTileAddress.MaxLevel)
+            throw new ArgumentOutOfRangeException(nameof(_shapeSettings.levelOfDetail));
+        TerrainTileAddress.ValidateResolution(_shapeSettings.meshFilterResolution);
+        if (_shapeSettings.meshColliderResolution != 0)
+            TerrainTileAddress.ValidateResolution(_shapeSettings.meshColliderResolution);
+    }
+
+    private void UpdateShapeSampler()
+    {
+        if (!float.IsFinite(_shapeSettings.radius) || _shapeSettings.radius <= 0f)
+            throw new ArgumentOutOfRangeException(nameof(_shapeSettings.radius));
+        if (_localSurfaceBodyId == 0)
+            _localSurfaceBodyId = (ulong)Interlocked.Increment(ref _nextLocalSurfaceBodyId);
+
+        Vector3d realScale = _scaledTransform.realScale;
+        ulong nextVersion = _surfaceGenerationVersion + 1;
+        var sampler = new TerrainSurfaceSampler(_localSurfaceBodyId, nextVersion,
+            realScale * _shapeSettings.radius, _shapeSettings, realScale.ToVector3());
+        _shapeGenerator.UpdateSettings(_shapeSettings, sampler);
+        _surfaceGenerationVersion = nextVersion;
+    }
+
+    private Vector3[] CopyValidatedSeeds(Vector3[] seeds)
+    {
+        if (seeds == null || seeds.Length != _shapeSettings.filterLayers.Length + 1)
+            throw new ArgumentException("Expected a seed for each shape filter and the biome filter.", nameof(seeds));
+
+        foreach (Vector3 seed in seeds)
+        {
+            if (!float.IsFinite(seed.x) || !float.IsFinite(seed.y) || !float.IsFinite(seed.z))
+                throw new ArgumentException("Terrain seeds must be finite.", nameof(seeds));
+        }
+
+        return (Vector3[])seeds.Clone();
+    }
+
+    private void ApplyFilterSeeds()
     {
         for (int i = 0; i < _shapeSettings.filterLayers.Length; i++)
-        {
-            ShapeSettings.FilterLayer noiseLayer = _shapeSettings.filterLayers[i];
-            switch (noiseLayer.filterSettings.filterType)
-            {
-                case FilterSettings.EFilterType.Simplex:
-                    noiseLayer.filterSettings.simplexNoiseSettings.seed = _currentSeeds[i];
-                    break;
-                case FilterSettings.EFilterType.Ridge:
-                    noiseLayer.filterSettings.ridgeNoiseSettings.seed = _currentSeeds[i];
-                    break;
-                case FilterSettings.EFilterType.Perlin:
-                    noiseLayer.filterSettings.perlinNoiseSettings.seed = _currentSeeds[i];
-                    break;
-                case FilterSettings.EFilterType.Crater:
-                    noiseLayer.filterSettings.craterSettings.seed = _currentSeeds[i];
-                    break;
-                case FilterSettings.EFilterType.Valley:
-                    break;
-                default:
-                    break;
-            }
-        }
-        switch (_colorSettings.biomeColorSettings.filter.filterType)
-        {
-            case FilterSettings.EFilterType.Simplex:
-                _colorSettings.biomeColorSettings.filter.simplexNoiseSettings.seed = _currentSeeds[^1];
-                break;
-            case FilterSettings.EFilterType.Ridge:
-                _colorSettings.biomeColorSettings.filter.ridgeNoiseSettings.seed = _currentSeeds[^1];
-                break;
-            case FilterSettings.EFilterType.Perlin:
-                _colorSettings.biomeColorSettings.filter.perlinNoiseSettings.seed = _currentSeeds[^1];
-                break;
-            case FilterSettings.EFilterType.Crater:
-                _colorSettings.biomeColorSettings.filter.craterSettings.seed = _currentSeeds[^1];
-                break;
-            case FilterSettings.EFilterType.Valley:
-                break;
-            default:
-                break;
-        }
+            _shapeSettings.filterLayers[i].filterSettings.ActiveSettings.seed = _currentSeeds[i];
+
+        _colorSettings.biomeColorSettings.filter.ActiveSettings.seed = _currentSeeds[^1];
     }
 
     private void RandomizeSeeds()
     {
         for (int i = 0; i < _currentSeeds.Length; i++)
-        {
             _currentSeeds[i] = RandomSeed();
-        }
-        UpdateFilterSeeds();
+
+        ApplyFilterSeeds();
     }
 
     private Vector3 RandomSeed()
@@ -298,6 +260,8 @@ public class CelestialBodyGenerator : MonoBehaviour
     {
         if (autoUpdate)
         {
+            if (_shapeGenerator != null)
+                UpdateShapeSampler();
             GenerateCelestialBody(); // Meshes get reset when changing LOD or mesh size
         }
     }
@@ -312,6 +276,7 @@ public class CelestialBodyGenerator : MonoBehaviour
 
     private void GenerateMeshes()
     {
+        _shapeGenerator.ResetElevationRange();
         // Always construct visual meshes for each root chunk as before.
         for (int i = 0; i < 6 * _rootLOD * _rootLOD; i++)
         {
@@ -348,7 +313,7 @@ public class CelestialBodyGenerator : MonoBehaviour
             RemoveFullBodyCollider();
         }
 
-        _colorGenerator.UpdateElevation(_shapeGenerator.elevationMinMax);
+        _colorGenerator.UpdateElevation(_shapeGenerator.ElevationMinMax);
     }
 
     /* TODO:
@@ -385,14 +350,8 @@ public class CelestialBodyGenerator : MonoBehaviour
         List<Vector3> verts = new List<Vector3>(6 * res * res);
         List<int> tris = new List<int>();
 
-        Vector3[] directions = new Vector3[] { Vector3.up, Vector3.down, Vector3.right, Vector3.left, Vector3.forward, Vector3.back };
-
         for (int f = 0; f < 6; f++)
         {
-            Vector3 localUp = directions[f];
-            Vector3 localRight = new Vector3(localUp.y, localUp.z, localUp.x);
-            Vector3 localForward = Vector3.Cross(localUp, localRight);
-
             int faceVertexStart = verts.Count;
 
             // build vertices for this face (row-major as in TerrainChunk)
@@ -400,9 +359,7 @@ public class CelestialBodyGenerator : MonoBehaviour
             {
                 for (int x = 0; x < res; x++)
                 {
-                    Vector2 percent = new Vector2((float)x / (res - 1), (float)y / (res - 1));
-                    Vector3 pointOnUnitCube = localUp + ((2f * (percent.x - 0.5f) * localRight) + (2f * (percent.y - 0.5f) * localForward));
-                    Vector3 pointOnUnitSphere = pointOnUnitCube.normalized;
+                    Vector3 pointOnUnitSphere = TerrainTileAddress.GridDirection((TerrainCubeFace)f, 1, 0, 0, res - 1, x, y).ToVector3();
                     Vector3 vertex = _shapeGenerator.EvaluatePointOnSphere(pointOnUnitSphere);
                     verts.Add(vertex);
                 }
@@ -470,8 +427,10 @@ public class CelestialBodyGenerator : MonoBehaviour
 
     public void SetSeeds(Vector3[] seeds)
     {
+        _currentSeeds = CopyValidatedSeeds(seeds);
         DestroyGeneratedChunks();
-        _currentSeeds = seeds;
-        UpdateFilterSeeds();
+        ApplyFilterSeeds();
+        UpdateShapeSampler();
+        _colorGenerator.UpdateSettings(_colorSettings, _colorGenerator.materialInstance);
     }
 }

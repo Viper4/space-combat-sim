@@ -4,64 +4,44 @@ using UnityEngine;
 public class TerrainChunk
 {
     private TerrainChunk[] _children;
-    private ShapeGenerator _shapeGenerator;
-    private Vector3 _localPosition;
-    private float _width;
-    private int _maxLOD;
-    private int _detailLevel;
-    private int _filterResolution;
-    private int _colliderResolution;
-    private Vector3 _localUp;
-    private Vector3 _localRight;
-    private Vector3 _localForward;
+    private readonly ShapeGenerator _shapeGenerator;
+    private readonly Vector3 _localPosition;
+    private readonly float _width;
+    private readonly int _maxLOD;
+    private readonly int _detailLevel;
+    private readonly int _filterResolution;
+    private readonly int _colliderResolution;
+    private readonly TerrainCubeFace _face;
+    private readonly int _tilesPerAxis;
+    private readonly int _tileX;
+    private readonly int _tileY;
     private TerrainChunkObject _chunkObject;
     private Vector3[] _vertices;
 
-    public TerrainChunk(ShapeGenerator _shapeGenerator, ShapeSettings settings, Vector3 _localUp, int row, int col, int rootLOD)
+    public TerrainChunk(ShapeGenerator shapeGenerator, ShapeSettings settings, TerrainCubeFace face, int x, int y, int rootLod)
+        : this(shapeGenerator, face, x, y, rootLod, settings.meshFilterResolution,
+            settings.meshColliderResolution, settings.levelOfDetail, 0)
     {
-        this._shapeGenerator = _shapeGenerator;
-        _filterResolution = settings.meshFilterResolution;
-        _colliderResolution = settings.meshColliderResolution;
-        _width = 1f / rootLOD;
-        _maxLOD = settings.levelOfDetail;
-        _detailLevel = 0;
-        this._localUp = _localUp;
-        _localRight = new Vector3(_localUp.y, _localUp.z, _localUp.x);
-        _localForward = Vector3.Cross(_localUp, _localRight);
-        _localPosition = _localUp + (((((2f * row) + 1f) / rootLOD) - 1f) * _localRight) + (((((2f * col) + 1f) / rootLOD) - 1f) * _localForward);
-        _localRight /= rootLOD;
-        _localForward /= rootLOD;
     }
 
-    public TerrainChunk(ShapeGenerator _shapeGenerator, Vector3 _localPosition, float _width, int _filterResolution, int _colliderResolution, int _maxLOD, int _detailLevel, Vector3 _localUp, Vector3 _localRight, Vector3 _localForward)
+    private TerrainChunk(ShapeGenerator shapeGenerator, TerrainCubeFace face, int x, int y, int tilesPerAxis,
+        int filterResolution, int colliderResolution, int maxLod, int detailLevel)
     {
-        this._shapeGenerator = _shapeGenerator;
-        this._localPosition = _localPosition;
-        this._width = _width;
-        this._filterResolution = _filterResolution;
-        this._colliderResolution = _colliderResolution;
-        this._maxLOD = _maxLOD;
-        this._detailLevel = _detailLevel;
-        this._localUp = _localUp;
-        this._localRight = _localRight;
-        this._localForward = _localForward;
+        _shapeGenerator = shapeGenerator;
+        _face = face;
+        _tilesPerAxis = tilesPerAxis;
+        _tileX = x;
+        _tileY = y;
+        _filterResolution = filterResolution;
+        _colliderResolution = colliderResolution;
+        _maxLOD = maxLod;
+        _detailLevel = detailLevel;
+        _width = 1f / tilesPerAxis;
+        _localPosition = TerrainTileAddress.GridCubePoint(face, tilesPerAxis, x, y, 2, 1, 1).ToVector3();
     }
 
-    private Vector3 GetPointOnCubeSphere(Vector2 percent)
-    {
-        /*Vector3 pointOnUnitCube = _localPosition + (2 * (percent.x - 0.5f) * _localRight + 2 * (percent.y - 0.5f) * _localForward);
-        float x2 = pointOnUnitCube.x * pointOnUnitCube.x;
-        float y2 = pointOnUnitCube.y * pointOnUnitCube.y;
-        float z2 = pointOnUnitCube.z * pointOnUnitCube.z;
-        Vector3 pointOnUnitSphere;
-        pointOnUnitSphere.x = pointOnUnitCube.x * Mathf.Sqrt(1f - y2 / 2f - z2 / 2f + y2 * z2 / 3f);
-        pointOnUnitSphere.y = pointOnUnitCube.y * Mathf.Sqrt(1f - x2 / 2f - z2 / 2f + x2 * z2 / 3f);
-        pointOnUnitSphere.z = pointOnUnitCube.z * Mathf.Sqrt(1f - x2 / 2f - y2 / 2f + x2 * y2 / 3f);
-        return pointOnUnitSphere;*/
-
-        Vector3 pointOnUnitCube = _localPosition + ((2f * (percent.x - 0.5f) * _localRight) + (2f * (percent.y - 0.5f) * _localForward));
-        return pointOnUnitCube.normalized;
-    }
+    private Vector3 GetPointOnCubeSphere(int resolution, int x, int y) =>
+        TerrainTileAddress.GridDirection(_face, _tilesPerAxis, _tileX, _tileY, resolution - 1, x, y).ToVector3();
 
     public void ConstructMesh()
     {
@@ -81,7 +61,7 @@ public class TerrainChunk
         {
             for (int x = 0; x < _filterResolution; x++)
             {
-                _vertices[i] = _shapeGenerator.EvaluatePointOnSphere(GetPointOnCubeSphere(new Vector2(x, y) / (_filterResolution - 1)));
+                _vertices[i] = _shapeGenerator.EvaluatePointOnSphere(GetPointOnCubeSphere(_filterResolution, x, y));
 
                 if (x != _filterResolution - 1 && y != _filterResolution - 1)
                 {
@@ -104,6 +84,8 @@ public class TerrainChunk
         }
 
         filterMesh.Clear();
+        filterMesh.indexFormat = _vertices.Length > ushort.MaxValue
+            ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
         filterMesh.vertices = _vertices;
         filterMesh.triangles = triangles;
         filterMesh.RecalculateNormals();
@@ -135,7 +117,7 @@ public class TerrainChunk
         {
             for (int x = 0; x < _colliderResolution; x++)
             {
-                colliderVertices[i] = _shapeGenerator.EvaluatePointOnSphere(GetPointOnCubeSphere(new Vector2(x, y) / (_colliderResolution - 1)));
+                colliderVertices[i] = _shapeGenerator.EvaluatePointOnSphere(GetPointOnCubeSphere(_colliderResolution, x, y));
 
                 if (x != _colliderResolution - 1 && y != _colliderResolution - 1)
                 {
@@ -153,6 +135,8 @@ public class TerrainChunk
         }
 
         colliderMesh.Clear();
+        colliderMesh.indexFormat = colliderVertices.Length > ushort.MaxValue
+            ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
         colliderMesh.vertices = colliderVertices;
         colliderMesh.triangles = triangles;
         colliderMesh.RecalculateNormals();
@@ -172,7 +156,7 @@ public class TerrainChunk
         {
             for (int x = 0; x < _filterResolution; x++)
             {
-                Vector3 vertexPosition = GetPointOnCubeSphere(new Vector2(x, y) / (_filterResolution - 1));
+                Vector3 vertexPosition = GetPointOnCubeSphere(_filterResolution, x, y);
                 // uv[i] = new Vector2(x, y);
                 uv[i] = new Vector2(colorGenerator.BiomePercentFromPoint(vertexPosition), 0f);
                 // uv[i] = Vector2.one;
@@ -294,35 +278,16 @@ public class TerrainChunk
         if (_children == null || _children.Length == 0)
         {
             _children = new TerrainChunk[4];
-            float nextWidth = _width * 0.5f;
-            Vector3 nextLocalRight = _localRight * 0.5f;
-            Vector3 nextLocalForward = _localForward * 0.5f;
-            _children[0] = new TerrainChunk(
-                _shapeGenerator,
-                _localPosition + nextLocalRight - nextLocalForward,
-                nextWidth,
-                _filterResolution, _colliderResolution, _maxLOD, _detailLevel + 1,
-                _localUp, nextLocalRight, nextLocalForward); // Top left
-            _children[1] = new TerrainChunk(
-                _shapeGenerator,
-                _localPosition + nextLocalRight + nextLocalForward,
-                nextWidth,
-                _filterResolution, _colliderResolution, _maxLOD, _detailLevel + 1,
-                _localUp, nextLocalRight, nextLocalForward); // Top right
-            _children[2] = new TerrainChunk(
-                _shapeGenerator,
-                _localPosition - nextLocalRight + nextLocalForward,
-                nextWidth,
-                _filterResolution, _colliderResolution, _maxLOD, _detailLevel + 1,
-                _localUp, nextLocalRight, nextLocalForward); // Bottom right
-            _children[3] = new TerrainChunk(
-                _shapeGenerator,
-                _localPosition - nextLocalRight - nextLocalForward,
-                nextWidth,
-                _filterResolution, _colliderResolution, _maxLOD, _detailLevel + 1,
-                _localUp, nextLocalRight, nextLocalForward); // Bottom left
+            _children[0] = CreateChild(1, 0);
+            _children[1] = CreateChild(1, 1);
+            _children[2] = CreateChild(0, 1);
+            _children[3] = CreateChild(0, 0);
         }
     }
+
+    private TerrainChunk CreateChild(int xOffset, int yOffset) =>
+        new TerrainChunk(_shapeGenerator, _face, (2 * _tileX) + xOffset, (2 * _tileY) + yOffset,
+            2 * _tilesPerAxis, _filterResolution, _colliderResolution, _maxLOD, _detailLevel + 1);
 
     public void GenerateTree(Vector3d realCamPos, ScaledTransform parent, ColorGenerator colorGenerator)
     {

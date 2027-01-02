@@ -1,16 +1,27 @@
-using System.Collections.Generic;
+using System;
 using UnityEngine;
-using System.Collections;
 
 public class CraterFilter : IFilter
 {
-    private FilterSettings.CraterSettings settings;
-    private List<(Vector3, float)> craters = new List<(Vector3, float)>();
+    private readonly FilterSettings.CraterSettings _settings;
+    private readonly (Vector3 Center, float Radius)[] _craters;
 
     public CraterFilter(FilterSettings.CraterSettings settings)
     {
-        this.settings = settings;
-        craters = new List<(Vector3, float)>();
+        _settings = settings;
+        Vector3 seed = settings.seed;
+        int seedBits = unchecked(((BitConverter.SingleToInt32Bits(seed.x) * 397)
+            ^ BitConverter.SingleToInt32Bits(seed.y)) * 397 ^ BitConverter.SingleToInt32Bits(seed.z));
+        var random = new System.Random(seedBits);
+        _craters = new (Vector3, float)[Math.Max(0, settings.craters)];
+        for (int i = 0; i < _craters.Length; i++)
+        {
+            float radius = SamplePowerLaw(settings.minCraterRadius, settings.maxCraterRadius, settings.sizeDistribution, (float)random.NextDouble());
+            float vertical = (float)(2.0 * random.NextDouble() - 1.0);
+            float angle = (float)(2.0 * Math.PI * random.NextDouble());
+            float horizontal = Mathf.Sqrt(1f - vertical * vertical);
+            _craters[i] = (new Vector3(horizontal * Mathf.Cos(angle), vertical, horizontal * Mathf.Sin(angle)), radius);
+        }
     }
 
     // Polynomial smooth max (Inigo Quilez). k = blend width, in the same
@@ -41,19 +52,11 @@ public class CraterFilter : IFilter
 
     public float Evaluate(Vector3 point)
     {
-        if (craters.Count == 0)
-        {
-            for (int i = 0; i < settings.craters; i++)
-            {
-                float radius = SamplePowerLaw(settings.minCraterRadius, settings.maxCraterRadius, settings.sizeDistribution, Random.value);
-                craters.Add((Random.onUnitSphere, radius));
-            }
-        }
-
-        point = new Vector3(point.x * settings.scale.x, point.y * settings.scale.y, point.z * settings.scale.z);
+        FilterSettings.CraterSettings settings = _settings;
+        point = Vector3.Scale(point, settings.scale);
         float height = 0f;
 
-        foreach ((Vector3 center, float radius) in craters)
+        foreach ((Vector3 center, float radius) in _craters)
         {
             float maxInfluence = radius + settings.ridgeWidth;
             float sqrDistance = (center - point).sqrMagnitude;

@@ -36,7 +36,7 @@ Transform:
   m_GameObject: {fileID: 4028611689432565048}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10, y: 0.6, z: 6.6}
+  m_LocalPosition: {x: 0, y: 0.6, z: 6.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -277,7 +277,7 @@ MonoBehaviour:
   <AssetPathHash>k__BackingField: 15123615047952639735
   SceneId: 0
   SerializedTransformProperties:
-    Position: {x: 0, y: -0.39999998, z: 16.6}
+    Position: {x: 10, y: 0.6, z: 6.6}
     Rotation: {x: 0, y: 0, z: 0, w: 1}
     Scale: {x: 1, y: 1, z: 1}
     IsValid: 1
@@ -302,7 +302,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584028377444525579
+  _initializedTimestamp: -8584027425198920377
 --- !u!114 &8419449798854834267
 MonoBehaviour:
   m_ObjectHideFlags: 0

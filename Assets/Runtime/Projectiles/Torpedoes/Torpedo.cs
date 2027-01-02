@@ -70,7 +70,7 @@ public class Torpedo : NetworkBehaviour
     private Radar _alertedRadar;
     private ScaledRigidbody _launchBody;
     private Collider[] _launchColliders;
-    private bool _IsServerOrOffline => IsServerInitialized || IsOffline;
+    private bool IsServerOrOffline => IsServerInitialized || IsOffline;
 
     private void Awake()
     {
@@ -115,7 +115,7 @@ public class Torpedo : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if (!_IsServerOrOffline || _detonating)
+        if (!IsServerOrOffline || _detonating)
         {
             return;
         }
@@ -230,29 +230,29 @@ public class Torpedo : NetworkBehaviour
     }
 
     [ObserversRpc(ExcludeServer = true, BufferLast = true)]
-    private void SetRocketTrailActiveObserversRpc(bool _active)
+    private void SetRocketTrailActiveObserversRpc(bool active)
     {
-        if (_rocketTrail.activeSelf != _active)
+        if (_rocketTrail.activeSelf != active)
         {
-            _rocketTrail.SetActive(_active);
+            _rocketTrail.SetActive(active);
         }
     }
 
-    private void SetRocketTrailActive(bool _active)
+    private void SetRocketTrailActive(bool active)
     {
-        if (_rocketTrail.activeSelf != _active)
+        if (_rocketTrail.activeSelf != active)
         {
-            _rocketTrail.SetActive(_active);
+            _rocketTrail.SetActive(active);
             if (IsServerInitialized)
             {
-                SetRocketTrailActiveObserversRpc(_active);
+                SetRocketTrailActiveObserversRpc(active);
             }
         }
     }
 
     public void Activate(RadarTarget target, float delay, ScaledRigidbody parentRB, Collider[] parentColliders)
     {
-        if (!_IsServerOrOffline || _active || !float.IsFinite(delay) || delay < 0f)
+        if (!IsServerOrOffline || _active || !float.IsFinite(delay) || delay < 0f)
         {
             return;
         }
@@ -311,7 +311,7 @@ public class Torpedo : NetworkBehaviour
 
     public void SetTarget(RadarTarget target)
     {
-        if (!_IsServerOrOffline || _detonating || target == _target || target == _thisRadarTarget)
+        if (!IsServerOrOffline || _detonating || target == _target || target == _thisRadarTarget)
         {
             return;
         }
@@ -404,7 +404,7 @@ public class Torpedo : NetworkBehaviour
 
     public void Detonate(ScaledRigidbody collidedRB)
     {
-        if (!_IsServerOrOffline || _detonating)
+        if (!IsServerOrOffline || _detonating)
         {
             return;
         }
@@ -498,7 +498,7 @@ public class Torpedo : NetworkBehaviour
 
     public void DelayedDetonate(ScaledRigidbody collidedRB, float delay)
     {
-        if (!_IsServerOrOffline || _detonating || _detonationScheduled || !float.IsFinite(delay) || delay < 0f)
+        if (!IsServerOrOffline || _detonating || _detonationScheduled || !float.IsFinite(delay) || delay < 0f)
         {
             return;
         }
@@ -509,7 +509,7 @@ public class Torpedo : NetworkBehaviour
 
     private void ResolveContact(ScaledRigidbody otherBody, Vector3d relativeVelocity, bool proximity)
     {
-        if (!_IsServerOrOffline || !_active || _detonating)
+        if (!IsServerOrOffline || !_active || _detonating)
         {
             return;
         }

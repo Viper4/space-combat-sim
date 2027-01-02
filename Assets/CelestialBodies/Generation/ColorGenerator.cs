@@ -13,7 +13,7 @@ public class ColorGenerator
     public void UpdateSettings(ColorSettings settings, Material materialInstance)
     {
         this.settings = settings;
-        if (texture == null || texture.height != settings.biomeColorSettings.biomes.Length)
+        if (materialInstance != null && (texture == null || texture.height != settings.biomeColorSettings.biomes.Length))
         {
             texture = new Texture2D(textureResolution, settings.biomeColorSettings.biomes.Length, TextureFormat.RGBA32, false);
         }

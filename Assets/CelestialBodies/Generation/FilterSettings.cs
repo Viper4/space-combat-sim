@@ -26,12 +26,24 @@ public class FilterSettings
     [ConditionalHide("filterType", 4)]
     public ValleyNoiseSettings valleyNoiseSettings;
 
+    internal BaseSettings ActiveSettings => filterType switch
+    {
+        EFilterType.Simplex => simplexNoiseSettings,
+        EFilterType.Ridge => ridgeNoiseSettings,
+        EFilterType.Perlin => perlinNoiseSettings,
+        EFilterType.Crater => craterSettings,
+        EFilterType.Valley => valleyNoiseSettings,
+        _ => throw new System.ArgumentOutOfRangeException(nameof(filterType))
+    };
+
     [System.Serializable]
     public class BaseSettings
     {
         public Vector3 scale;
         public Vector3 seed;
         public float strength = 1;
+
+        internal BaseSettings Copy() => (BaseSettings)MemberwiseClone();
     }
 
     [System.Serializable]
